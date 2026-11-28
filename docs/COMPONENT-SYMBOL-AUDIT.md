@@ -35,6 +35,12 @@ The automated inventory covers 10,676 catalog definitions in 26 categories, incl
 
 The live Projects menu opens the published native drawings. The starter workbook covers the three-pole breaker, contactor and overload relay, and the winding comparison covers the six-lead motor. The remaining representative examples include the safety transformer, Finder relay, SM 1223, encoder, multilevel terminal, M12 connector, and the enclosure, plate, rail and trunking sheets. See [the engineering drawing index](CAD-INTERACTION.md#open-engineering-drawings-in-the-editor) for access and model limits.
 
+### Transformer voltage designations
+
+The before image shows separate primary and secondary winding paths with P1/P2 and S1/S2. The after image adds the 230 V and 24 V designations directly above the winding groups. Both captures use the same generic pilot circuit at 85% zoom. The separate SENTRON example uses the manufacturer-specific terminal designations and verifies its nominal 8 V pilot circuit.
+
+[Before](evidence/engineering/engineering-transformer-before.png) · [After](evidence/engineering/engineering-transformer-after.png) · [SENTRON editable drawing](../public/examples/sentron-4ac3716-pilot-panel.json)
+
 The three-pole contactor checkpoint draws linked poles at the existing power anchors and preserves the coil and auxiliary anchors and electrical IDs. Library thumbnails and details reuse the schematic artwork. Detailed previews include terminal designations, and the selected device retains the existing placement controls.
 
 The synthetic performance check indexes 100,000 generated records in test code. One local run indexed them in 44 ms, found an exact order token in 10 ms, and rendered one 40-record category page in 14 ms. These are local server-render timings. Synthetic records contribute zero production parts. Manufacturer identities and ratings require a separate source audit, and this increment adds no manufacturer-verified part records.
