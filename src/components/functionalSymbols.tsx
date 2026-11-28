@@ -359,7 +359,10 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
     const supplyOpen = symbolId === "pneumatic-vovg-no";
     const cell = (center: number, open: boolean) => {
       const port = center + (open ? -11 : 11);
-      return ["M",port,y+20,"L",center,y-20,"M",center-5,y-14,"L",center,y-20,"L",center+5,y-14,
+      const arrow = open
+        ? ["M",port,y+20,"L",center,y-20,"M",center-5,y-14,"L",center,y-20,"L",center+5,y-14]
+        : ["M",center,y-20,"L",port,y+20,"M",port-5,y+14,"L",port,y+20,"L",port+5,y+14];
+      return [...arrow,
         "M",center+(open?7:-15),y+16,"h",8].join(" ");
     };
     return <g className={mark} data-vovg-position={energized ? "energized" : "released"}>
