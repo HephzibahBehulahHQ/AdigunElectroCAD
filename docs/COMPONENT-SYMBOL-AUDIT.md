@@ -105,6 +105,8 @@ The original 240 × 160 mm faceplate drawing includes a 92 × 45 mm instrument o
 
 The production SVG export uses one millimetre per viewBox unit. It retains the 240 × 160 mm blank, the 92 × 45 mm instrument opening and all seven dashed cutouts. The exported sheet includes space around the faceplate for the drawing captions. [Production Studio capture](evidence/engineering/engineering-panel-faceplate.png) · [Exported SVG](evidence/engineering/engineering-panel-faceplate.svg)
 
+The faceplate blank is marked as a **Panel boundary**. In production Studio, moving a round opening into the instrument opening triggered an overlap warning. Moving it beyond the faceplate edge triggered a boundary warning. Each warning opened the affected cutout, and Undo cleared the warning. The **Panel cutout schedule** and project CSV list seven openings with millimetre coordinates and dimensions. [Overlap warning](evidence/engineering/engineering-panel-cutout-overlap.png) · [Boundary warning](evidence/engineering/engineering-panel-boundary-warning.png) · [Exported cutout schedule](evidence/engineering/engineering-panel-cutout-schedule.csv)
+
 ### Automatic routing, bridge sensor and valve
 
 In production Studio, removing the encoder index wire's saved bends exposed the automatic route. The earlier route crossed the meter body. The corrected route clears the face and ends at the same signal pin. A browser check sampled the rendered SVG path against the meter body bounds. [Automatic route after the fix](evidence/engineering/engineering-published-encoder-auto-route-after.png) · [Earlier route](evidence/engineering/engineering-published-encoder-schematic-before.png)
