@@ -35,6 +35,16 @@ The automated inventory covers 10,676 catalog definitions in 26 categories, incl
 
 The live Projects menu opens the published native drawings. The starter workbook covers the three-pole breaker, contactor and overload relay, and the winding comparison covers the six-lead motor. The remaining representative examples include the safety transformer, Finder relay, SM 1223, encoder, multilevel terminal, M12 connector, and the enclosure, plate, rail and trunking sheets. See [the engineering drawing index](CAD-INTERACTION.md#open-engineering-drawings-in-the-editor) for access and model limits.
 
+### Breaker, overload relay, and six-lead motor
+
+| Drawing | What the paired 85% captures show | Evidence |
+| --- | --- | --- |
+| Schneider Acti9 A9F74416 (four-pole) | The earlier bar across the four conductors is replaced by individual protective marks and a dashed mechanical link on the canvas and in the catalog preview. | [Before](evidence/engineering/engineering-breaker-before.png) · [After](evidence/engineering/engineering-breaker-after.png) |
+| Thermal overload F1 | The revised symbol distinguishes the heater paths and the auxiliary contact paths while retaining the connected pins. | [Before](evidence/engineering/engineering-overload-before.png) · [After](evidence/engineering/engineering-overload-after.png) |
+| Six-lead motor M1 | The generic motor outline is replaced by three separate windings between U1/V1/W1 and U2/V2/W2, with separate PE. The later star capture shows the shared junction dot. | [Before](evidence/engineering/engineering-six-lead-motor-before.png) · [After](evidence/engineering/engineering-six-lead-motor-after.png) · [Star junction](evidence/engineering/engineering-six-lead-star-junction.png) |
+
+Exercise the three-pole breaker and overload in the [Siemens starter workbook](../public/examples/siemens-dol-starter-panel.json). Open the [six-lead comparison](../public/examples/siemens-six-lead-winding-connections.json) for the star and delta drawings.
+
 ### Transformer voltage designations
 
 The before image shows separate primary and secondary winding paths with P1/P2 and S1/S2. The after image adds the 230 V and 24 V designations directly above the winding groups. Both captures use the same generic pilot circuit at 85% zoom. The separate SENTRON example uses the manufacturer-specific terminal designations and verifies its nominal 8 V pilot circuit.
