@@ -107,25 +107,25 @@
   "continuations": [
     {
       "id": "continuation-7",
-      "label": "S34",
+      "label": "REMOTE_RESET",
       "conductorColor": "#7c3aed",
       "points": [
         {
-          "sheetId": "sheet-1",
-          "gridReference": "Z22",
-          "role": "source",
-          "endpoint": {
-            "componentId": "safety",
-            "terminalId": "s34"
-          }
-        },
-        {
           "sheetId": "control",
           "gridReference": "T24",
-          "role": "destination",
+          "role": "source",
           "endpoint": {
             "componentId": "reset",
             "terminalId": "out"
+          }
+        },
+        {
+          "sheetId": "sheet-1",
+          "gridReference": "Z22",
+          "role": "destination",
+          "endpoint": {
+            "componentId": "safety",
+            "terminalId": "s34"
           }
         }
       ]
