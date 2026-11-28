@@ -48,6 +48,8 @@ Exercise the three-pole breaker and overload in the [Siemens starter workbook](.
 
 The rendered pole audit matched upper and lower wire anchors across 9,789 selectable breaker definitions, including 1,696 with switched neutral. In production Studio, four Schneider, Siemens, ABB and Eaton samples matched all 18 contact endpoints. A wire to the Siemens neutral stayed on the same terminal through a mirror, and Undo restored its original position. [Studio comparison](evidence/engineering/engineering-breaker-neutral-wire.png)
 
+The switch-disconnector audit covers all 36 selectable definitions. In production Studio, ABB's one- through four-pole samples matched all 20 contact endpoints to the wire anchors. On the four-pole symbol, clearing **Closed** opened the artwork, and Undo restored its closed state. [Studio comparison](evidence/engineering/engineering-disconnector-pole-audit.png)
+
 ### Transformer voltage designations
 
 The before image shows separate primary and secondary winding paths with P1/P2 and S1/S2. The after image adds the 230 V and 24 V designations directly above the winding groups. Both captures use the same generic pilot circuit at 85% zoom. The separate SENTRON example uses the manufacturer-specific terminal designations and verifies its nominal 8 V pilot circuit.
