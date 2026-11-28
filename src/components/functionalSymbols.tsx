@@ -69,6 +69,11 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <path d={`M ${x + 47} ${y} H ${x + phaseOffset + 6}`} />
     </g>;
   }
+  if (symbolId === "motor-bodine-pmdc") return <g className={mark} aria-label="Bodine permanent-magnet DC motor" transform={`translate(${x} ${y})`}>
+    <circle r={21} fill="none" />
+    <path d="M -47 -12 H -17 M -47 12 H -17 M 21 0 H 47 M -7 7 H 7 M -7 11 H -4 M -1 11 H 2 M 5 11 H 7" />
+    <text x={0} y={1} textAnchor="middle" className={text}>M</text>
+  </g>;
   if (symbolId === "motor-sureservo2-absolute") return <g className={mark} aria-label="SureServo2 motor and absolute encoder" transform={`translate(${x} ${y})`}>
     <circle cx={-13} r={19} fill="none" />
     <path d="M -47 -27 H -24 V -16 M -47 -9 H -30 M -47 9 H -30 M -47 27 H -24 V 16 M 6 0 H 18" />
