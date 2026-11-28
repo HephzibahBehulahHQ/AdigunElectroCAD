@@ -53,7 +53,10 @@ function anchor(componentId: string, terminalId: string, x: number, y: number): 
 
 export function terminalGridReference(document: CircuitDocument, endpoint: TerminalEndpoint): string {
   const anchorPoint = terminalAnchors(document).find((item) => item.endpoint.componentId === endpoint.componentId && item.endpoint.terminalId === endpoint.terminalId);
-  if (!anchorPoint) return "A1";
+  return anchorPoint ? terminalAnchorGridReference(anchorPoint) : "A1";
+}
+
+export function terminalAnchorGridReference(anchorPoint: Pick<TerminalAnchor, "x" | "y">): string {
   let columnIndex = Math.max(0, Math.round(anchorPoint.x / 20));
   let column = "";
   while (columnIndex >= 0) {
