@@ -347,9 +347,9 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
         line(2,-20,2,20), line(-52,-11,-34,-11), line(-52,11,-34,11),
         line(8,-36,8,-20), line(32,-36,32,-20), ...[6,20,34].map(port => line(port,20,port,38)),
         line(20,20,32,-20), line(8,-20,6,20), line(28,-15,32,-20), line(33,-14,32,-20),
-        line(2,14,6,20), line(10,14,6,20), line(30,16,38,16),
+        line(2,14,6,20), line(10,14,6,20), line(34,20,34,16), line(30,16,38,16),
         line(-16,20,-28,-20), line(-4,-20,-2,20), line(-29,-14,-28,-20), line(-23,-15,-28,-20),
-        line(-6,14,-2,20), line(2,14,-2,20), line(-34,16,-26,16),
+        line(-6,14,-2,20), line(2,14,-2,20), line(-30,20,-30,16), line(-34,16,-26,16),
         ["M",x+38,y,"l",3,-5,3,10,3,-10,3,5].join(" "),
       ].join(" ")} />
     </g>;
@@ -363,7 +363,7 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
         ? ["M",port,y+20,"L",center,y-20,"M",center-5,y-14,"L",center,y-20,"L",center+5,y-14]
         : ["M",center,y-20,"L",port,y+20,"M",port-5,y+14,"L",port,y+20,"L",port+5,y+14];
       return [...arrow,
-        "M",center+(open?7:-15),y+16,"h",8].join(" ");
+        "M",center+(open?11:-11),y+20,"v",-4,"M",center+(open?7:-15),y+16,"h",8].join(" ");
     };
     return <g className={mark} data-vovg-position={energized ? "energized" : "released"}>
       <rect x={x-34} y={y-20} width={72} height={40} />
