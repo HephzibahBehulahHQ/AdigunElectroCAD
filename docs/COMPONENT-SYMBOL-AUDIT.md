@@ -103,6 +103,8 @@ On a millimetre sheet, Properties measures the total length of an open polyline 
 
 The original 240 × 160 mm faceplate drawing includes a 92 × 45 mm instrument opening, two Ø22 mm control openings and four Ø5.5 mm mounting bores. Each opening is individually editable with the existing shape controls and appears dashed when marked **Panel cutout**. The production cutout check verified Undo and native reopen. [Editable faceplate](../public/examples/control-panel-faceplate-cut-plan.json) · [Cutout control evidence](evidence/engineering/engineering-panel-cutout.png)
 
+The production SVG export uses one millimetre per viewBox unit. It retains the 240 × 160 mm blank, the 92 × 45 mm instrument opening and all seven dashed cutouts. The exported sheet includes space around the faceplate for the drawing captions. [Production Studio capture](evidence/engineering/engineering-panel-faceplate.png) · [Exported SVG](evidence/engineering/engineering-panel-faceplate.svg)
+
 ### Automatic routing, bridge sensor and valve
 
 In production Studio, removing the encoder index wire's saved bends exposed the automatic route. The earlier route crossed the meter body. The corrected route clears the face and ends at the same signal pin. A browser check sampled the rendered SVG path against the meter body bounds. [Automatic route after the fix](evidence/engineering/engineering-published-encoder-auto-route-after.png) · [Earlier route](evidence/engineering/engineering-published-encoder-schematic-before.png)
