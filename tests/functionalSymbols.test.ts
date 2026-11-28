@@ -9,6 +9,19 @@ import { modeledCatalog } from "../src/catalog/modeledCatalog";
 import { FunctionalSymbol, hasDedicatedFunctionalSymbol } from "../src/components/functionalSymbols";
 import { powerTerminalOffset } from "../src/cad/componentGeometry";
 
+it("draws all four safety relay contacts with the same open or closed state as the model", () => {
+  for (const armed of [false, true]) {
+    const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+      symbolId: "safety-relay-01", x: 0, y: 0,
+      properties: { channelAClosed: true, channelBClosed: true, runtimeSafetyArmed: armed },
+    }));
+    for (const pair of ["13-14", "23-24", "33-34", "41-42"]) {
+      const state = armed !== (pair === "41-42") ? "closed" : "open";
+      expect(markup).toContain(`data-safety-contact="${pair}" data-state="${state}"`);
+    }
+  }
+});
+
 it("joins three-phase motor artwork to its existing phase and earth anchors", () => {
   for (const [symbolId, modelId] of [["motor-3p", "induction-motor-educational-v1"], ["motor-01", "catalog-induction-motor"]]) {
     const markup = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId, x: 100, y: 100 }));
