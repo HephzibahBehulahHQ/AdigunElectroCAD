@@ -26,7 +26,7 @@ export function createWeighStationProject(): ProjectTemplate {
     document: {
       id, name, description, revision: 1,
       components: [
-        { id: "load-cell", definitionId: "sensor.load-cell", reference: "B1", x: 150, y: 360, rotation: 0, properties: { forceN: 0, capacityN: 1000 } },
+        { id: "load-cell", definitionId: "sensor.load-cell-four-wire", reference: "B1", x: 150, y: 360, rotation: 0, properties: { forceN: 0, capacityN: 1000 } },
         { id: "lower", definitionId: "logic.comparator-greater-than", reference: "CMP1", x: 390, y: 235, rotation: 0, properties: { left: 0, right: 4.5 } },
         { id: "upper", definitionId: "logic.comparator-less-than", reference: "CMP2", x: 390, y: 485, rotation: 0, properties: { left: 0, right: 5.5 } },
         { id: "window", definitionId: "logic.gate-and", reference: "G1", x: 640, y: 360, rotation: 0, properties: { inputA: false, inputB: false } },

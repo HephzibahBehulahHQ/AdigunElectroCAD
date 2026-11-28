@@ -211,6 +211,20 @@ export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
     standardsReferences: ["IEC 61537"],
   },
   {
+    id: "sensor.load-cell-four-wire", name: "Load cell · four-wire bridge", category: "Advanced Sensors & Instrumentation", referencePrefix: "B",
+    symbolId: "sensor-load-cell-four-wire", description: "Strain-gauge bridge with separate excitation and differential signal terminals.",
+    terminals: [
+      { id: "exc-plus", label: "EXC+", kind: "control", direction: "input", position: { x: -47, y: -24 } },
+      { id: "exc-minus", label: "EXC−", kind: "control", direction: "input", position: { x: -47, y: 24 } },
+      { id: "signal", label: "SIG+", kind: "control", direction: "output", position: { x: 47, y: 0 } },
+      { id: "signal-minus", label: "SIG−", kind: "control", direction: "output", position: { x: -47, y: 0 } },
+    ],
+    propertiesSchema: { forceN: 500, capacityN: 1000, excitationV: 5, sensitivityMvPerV: 2 },
+    simulationModelId: "sensor-load-cell", simulationSupport: "numerical",
+    documentation: "The ideal bridge model uses configured excitation and reports the differential result on SIG+. The remaining three terminals are available for drafting.",
+    standardsReferences: ["https://cloud.hbkworld.com/en/knowledge/resource-center/articles/force-glossary"],
+  },
+  {
     id: "sensor.window-current-transformer", name: "Window current transformer · S1/S2", category: "Advanced Sensors & Instrumentation", referencePrefix: "TA",
     symbolId: "sensor-ct-window", description: "Window-type current transformer with an isolated secondary and two physical secondary terminals.",
     terminals: [

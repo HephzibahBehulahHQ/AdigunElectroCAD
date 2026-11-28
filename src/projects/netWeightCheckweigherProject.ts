@@ -28,8 +28,8 @@ export function createNetWeightCheckweigherProject(): ProjectTemplate {
     document: {
       id, name, description, revision: 1,
       components: [
-        { id: "gross", definitionId: "sensor.load-cell", reference: "B1", x: 130, y: 210, rotation: 0, properties: { forceN: 100, capacityN: 1000 } },
-        { id: "tare", definitionId: "sensor.load-cell", reference: "B2", x: 130, y: 500, rotation: 0, properties: { forceN: 100, capacityN: 1000 } },
+        { id: "gross", definitionId: "sensor.load-cell-four-wire", reference: "B1", x: 130, y: 210, rotation: 0, properties: { forceN: 100, capacityN: 1000 } },
+        { id: "tare", definitionId: "sensor.load-cell-four-wire", reference: "B2", x: 130, y: 500, rotation: 0, properties: { forceN: 100, capacityN: 1000 } },
         { id: "net", definitionId: "logic.math-subtract", reference: "MTH1", x: 330, y: 360, rotation: 0, properties: { left: 0, right: 0 } },
         { id: "minimum", definitionId: "logic.comparator-greater-than", reference: "CMP1", x: 525, y: 210, rotation: 0, properties: { left: 0, right: 4 } },
         { id: "maximum", definitionId: "logic.comparator-less-than", reference: "CMP2", x: 525, y: 500, rotation: 0, properties: { left: 0, right: 6 } },
