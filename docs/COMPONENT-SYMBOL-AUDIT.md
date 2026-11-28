@@ -1,6 +1,6 @@
 # Component symbol audit
 
-The automated inventory covers 10,678 catalog definitions in 26 categories, including 10,119 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
+The automated inventory covers 10,679 catalog definitions in 26 categories, including 10,119 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
 
 | Electrical family | Definitions | Selectable | Symbol and anchor coverage |
 | --- | ---: | ---: | ---: |
@@ -11,7 +11,7 @@ The automated inventory covers 10,678 catalog definitions in 26 categories, incl
 | Motors | 45 | 6 | 45 / 45 |
 | Switches and pushbuttons | 38 | 3 | 38 / 38 |
 | Logic and control | 20 | 20 | 20 / 20 |
-| Advanced sensors and instrumentation | 171 | 168 | 171 / 171 |
+| Advanced sensors and instrumentation | 172 | 168 | 172 / 172 |
 | Pneumatics and hydraulics | 9 | 9 | 9 / 9 |
 | HVAC | 6 | 6 | 6 / 6 |
 | Solar and renewable energy | 5 | 5 | 5 / 5 |
@@ -100,6 +100,10 @@ The paired 147% Studio captures show the flow, level and vibration symbols with 
 ### Window current transformer
 
 The **CT metering and high-current indication** library project uses the window CT symbol with S1 and S2. In production Studio, 50 A entered primary current produced 2.500 A secondary and K1 stayed off. At 100 A, the wired meter read 5 A and K1 energized. Setting the primary rating to zero sent a fault to K1, and restoring the rating restored its output. The model treats the secondary current as an ideal instrumentation signal. [Studio capture](evidence/engineering/engineering-window-ct.png)
+
+### Four-wire load-cell bridge
+
+The **Weigh station acceptance window** project opens from the Studio Projects menu and loads into an editable Free Sheet. In production Studio, the bridge showed EXC+, EXC−, SIG+ and SIG−. Changing **Force N** yielded 0.000 mV at zero load and 5.000 mV at 500 N. The wired acceptance gate was on at 500 N, off at the 550 N upper boundary, and on again after restoring 500 N. The numerical model uses configured excitation and carries the differential result through SIG+. [Studio capture](evidence/engineering/engineering-four-wire-load-cell.png)
 
 ### Exact metric line geometry
 
