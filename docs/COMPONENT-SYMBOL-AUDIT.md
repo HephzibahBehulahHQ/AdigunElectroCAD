@@ -70,6 +70,10 @@ In the live editor, M12 connector X1 pin 5 remained wired to indicator H1 termin
 
 Remaining acceptance includes visual lead-to-anchor verification family by family, manufacturer provenance by order number, and operating state and export checks where the representative drawings lack browser evidence.
 
+### Finder changeover relay and Siemens PLC input
+
+Both published drawings were opened in production Studio and their linked mechanical views were checked. The Finder 38.51 transferred the 24 V DC indication from H2 to H1 when S1 was pressed, then restored H2 when released. The Siemens SM 1223 example retained nine wires and lit the external pilot when S1 was pressed. Releasing S1 switched the pilot off. [Finder drawing](../public/examples/finder-3851-changeover-panel.json) · [Live Finder capture](evidence/engineering/engineering-finder-pilot-lit.png) · [SM 1223 drawing](../public/examples/siemens-sm1223-input-wiring.json) · [Live SM 1223 capture](evidence/engineering/engineering-sm1223-pilot-lit.png)
+
 The deployed analog loopback on `968c7bc` loaded in the editor. With simulation running, PLC1 displayed `AI0 0` and `Q0 ON` for `EQ AI0 0; OUT Q0`. Stop and Undo restored the blank test canvas.
 
 On production release `e0eedd9`, the existing Insert command placed a three-phase supply and a generic variable-frequency drive selected through the catalog. Wiring connected supply L1 to drive L1. Wire Properties changed the conductor to `#1565c0` and reconnected its target to drive L2. Editing X moved the drive from 180 to 367 drawing units. After browser reload and File → Load local save, the canvas still showed the drive at X 367, Y 280, and the wire inspector showed the saved color and both terminal IDs. This was a local drafting check with one conductor. Full three-phase operation and pointer drag were outside this check.
