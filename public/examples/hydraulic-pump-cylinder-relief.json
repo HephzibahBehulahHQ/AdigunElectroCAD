@@ -87,16 +87,10 @@
               "componentId": "valve",
               "terminalId": "pressure"
             },
-            "points": [
-              {
-                "x": 340,
-                "y": 350
-              },
-              {
-                "x": 340,
-                "y": 470
-              }
-            ]
+            "points": [],
+            "branchOfWireId": "pressure-cylinder",
+            "branchSource": "from",
+            "branchPosition": 0.18491921005385996
           }
         ]
       }
