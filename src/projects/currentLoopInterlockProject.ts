@@ -37,7 +37,7 @@ export function createCurrentLoopInterlockProject(): ProjectTemplate {
     document: {
       id, name, description, revision: 1,
       components: [
-        { id: "ct", definitionId: "sensor.current-transformer", reference: "TA1", x: 140, y: 330, rotation: 0, properties: { primaryA: 0, ratedPrimaryA: 100 } },
+        { id: "ct", definitionId: "sensor.window-current-transformer", reference: "TA1", x: 140, y: 330, rotation: 0, properties: { primaryA: 0, ratedPrimaryA: 100 } },
         { id: "tx", definitionId: "signal.current-transmitter", reference: "TX1", x: 340, y: 330, rotation: 0, properties: { lowerAmps: 0, upperAmps: 5, requireWiredInput: true } },
         { id: "adc", definitionId: "signal.adc", reference: "ADC1", x: 540, y: 330, rotation: 0, properties: { requireWiredInput: true, faultOnOutOfRange: true } },
         { id: "plc", definitionId: "iec.plc-digital-io.01", reference: "PLC1", x: 740, y: 330, rotation: 0, properties: { program: "GT AI0 13824; OUT Q0", requireWiredAi0: true } },
