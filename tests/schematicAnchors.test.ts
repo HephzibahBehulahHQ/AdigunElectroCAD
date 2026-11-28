@@ -1526,3 +1526,15 @@ it("marks only the two HBK excitation and sense junctions on the bridge artwork"
   expect(markup).toContain('data-bridge-sense-junction="negative" cx="71" cy="128"');
   expect(markup).toContain('data-bridge-shield="" cx="135" cy="110"');
 });
+
+it("highlights the selected Festo spool cell in both coil states", () => {
+  for (const symbolId of ["pneumatic-vovg-five-way", "pneumatic-vovg-no", "pneumatic-vovg-nc"]) {
+    for (const runtimeCoilEnergized of [false, true]) {
+      const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+        symbolId, x: 100, y: 100, properties: { runtimeCoilEnergized },
+      }));
+      expect(markup).toContain(runtimeCoilEnergized ? 'data-vovg-position="energized"' : 'data-vovg-position="released"');
+      expect(markup).toMatch(new RegExp('<rect x="' + (runtimeCoilEnergized ? 66 : 102) + '" y="80" width="36" height="40"[^>]+data-vovg-active-cell'));
+    }
+  }
+});

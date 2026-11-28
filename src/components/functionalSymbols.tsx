@@ -338,9 +338,11 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
   if (symbolId === "sensor-vibration") return <g className={mark}><path d={`M ${x - 28} ${cy} H ${x - 20} L ${x - 13} ${cy - 12} L ${x - 3} ${cy + 12} L ${x + 7} ${cy - 12} L ${x + 17} ${cy + 12} L ${x + 25} ${cy}`} /></g>;
   if (symbolId === "sensor-encoder") return <g className={mark}><circle cx={x} cy={cy} r="14" />{[0, 90, 180, 270].map((angle) => <path key={angle} d={`M ${x} ${cy - 14} V ${cy - 8}`} transform={`rotate(${angle} ${x} ${cy})`} />)}<circle cx={x} cy={cy} r="3" /></g>;
   if (symbolId === "pneumatic-vovg-five-way") {
+    const energized = properties.runtimeCoilEnergized === true;
     const line = (x1: number, y1: number, x2: number, y2: number) => ["M", x+x1, y+y1, "L", x+x2, y+y2].join(" ");
-    return <g className={mark}>
+    return <g className={mark} data-vovg-position={energized ? "energized" : "released"}>
       <rect x={x-34} y={y-20} width={72} height={40} />
+      <rect x={x + (energized ? -34 : 2)} y={y - 20} width={36} height={40} style={{ fill: "#93c5fd", fillOpacity: 0.28, stroke: "none" }} data-vovg-active-cell="" />
       <path d={[
         line(2,-20,2,20), line(-52,-11,-34,-11), line(-52,11,-34,11),
         line(8,-36,8,-20), line(32,-36,32,-20), ...[6,20,34].map(port => line(port,20,port,38)),
@@ -353,14 +355,16 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
     </g>;
   }
   if (symbolId === "pneumatic-vovg-no" || symbolId === "pneumatic-vovg-nc") {
+    const energized = properties.runtimeCoilEnergized === true;
     const supplyOpen = symbolId === "pneumatic-vovg-no";
     const cell = (center: number, open: boolean) => {
       const port = center + (open ? -11 : 11);
       return ["M",port,y+20,"L",center,y-20,"M",center-5,y-14,"L",center,y-20,"L",center+5,y-14,
         "M",center+(open?7:-15),y+16,"h",8].join(" ");
     };
-    return <g className={mark}>
+    return <g className={mark} data-vovg-position={energized ? "energized" : "released"}>
       <rect x={x-34} y={y-20} width={72} height={40} />
+      <rect x={x + (energized ? -34 : 2)} y={y - 20} width={36} height={40} style={{ fill: "#93c5fd", fillOpacity: 0.28, stroke: "none" }} data-vovg-active-cell="" />
       <path d={["M",x+2,y-20,"v",40,"M",x+20,y-36,"v",16,"M",x+9,y+20,"v",18,"M",x+31,y+20,"v",18,
         "M",x-52,y-11,"h",18,"M",x-52,y+11,"h",18,"M",x+38,y,"l",3,-5,3,10,3,-10,3,5].join(" ")} />
       <path d={cell(x+20, supplyOpen) + " " + cell(x-16, !supplyOpen)} />
