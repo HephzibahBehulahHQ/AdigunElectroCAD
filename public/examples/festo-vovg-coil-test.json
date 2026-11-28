@@ -176,6 +176,280 @@
           }
         ]
       }
+    },
+    {
+      "id": "normally-closed",
+      "name": "3/2 normally closed",
+      "kind": "free-schematic",
+      "document": {
+        "id": "normally-closed",
+        "name": "3/2 normally closed",
+        "description": "Run the simulation and use S1 to switch the 24 V DC coil. Select V2 to inspect the resulting pneumatic path.",
+        "revision": 8,
+        "components": [
+          {
+            "id": "ac",
+            "definitionId": "supply.control",
+            "reference": "X1",
+            "x": 155,
+            "y": 350,
+            "rotation": 0,
+            "properties": {
+              "voltageV": 230,
+              "frequencyHz": 50
+            }
+          },
+          {
+            "id": "dc",
+            "definitionId": "iec.dc-control-supply.01",
+            "reference": "T1",
+            "x": 345,
+            "y": 350,
+            "rotation": 0,
+            "properties": {
+              "inputVoltageV": 230,
+              "nominalVoltageV": 24,
+              "ratedCurrentA": 4,
+              "outputEnabled": true
+            }
+          },
+          {
+            "id": "command",
+            "definitionId": "pushbutton.start-no",
+            "reference": "S1",
+            "x": 555,
+            "y": 260,
+            "rotation": 0,
+            "properties": {
+              "pressed": false
+            }
+          },
+          {
+            "id": "breaker",
+            "definitionId": "festo.vovg.560697",
+            "reference": "V2",
+            "x": 785,
+            "y": 350,
+            "rotation": 0,
+            "properties": {
+              "coilVoltageV": 24
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "line",
+            "netName": "L",
+            "from": {
+              "componentId": "ac",
+              "terminalId": "line"
+            },
+            "to": {
+              "componentId": "dc",
+              "terminalId": "line-in"
+            },
+            "points": []
+          },
+          {
+            "id": "neutral",
+            "netName": "N",
+            "from": {
+              "componentId": "ac",
+              "terminalId": "neutral"
+            },
+            "to": {
+              "componentId": "dc",
+              "terminalId": "neutral-in"
+            },
+            "points": []
+          },
+          {
+            "id": "command-feed",
+            "netName": "DC_PLUS",
+            "from": {
+              "componentId": "dc",
+              "terminalId": "plus-out"
+            },
+            "to": {
+              "componentId": "command",
+              "terminalId": "13"
+            },
+            "points": []
+          },
+          {
+            "id": "coil-feed",
+            "netName": "COIL_PLUS",
+            "from": {
+              "componentId": "command",
+              "terminalId": "14"
+            },
+            "to": {
+              "componentId": "breaker",
+              "terminalId": "a1"
+            },
+            "points": []
+          },
+          {
+            "id": "coil-return",
+            "netName": "DC_RETURN",
+            "from": {
+              "componentId": "breaker",
+              "terminalId": "a2"
+            },
+            "to": {
+              "componentId": "dc",
+              "terminalId": "zero-out"
+            },
+            "points": [
+              {
+                "x": 690,
+                "y": 400
+              },
+              {
+                "x": 455,
+                "y": 400
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "normally-open",
+      "name": "3/2 normally open",
+      "kind": "free-schematic",
+      "document": {
+        "id": "normally-open",
+        "name": "3/2 normally open",
+        "description": "Run the simulation and use S1 to switch the 24 V DC coil. Select V2 to inspect the resulting pneumatic path.",
+        "revision": 8,
+        "components": [
+          {
+            "id": "ac",
+            "definitionId": "supply.control",
+            "reference": "X1",
+            "x": 155,
+            "y": 350,
+            "rotation": 0,
+            "properties": {
+              "voltageV": 230,
+              "frequencyHz": 50
+            }
+          },
+          {
+            "id": "dc",
+            "definitionId": "iec.dc-control-supply.01",
+            "reference": "T1",
+            "x": 345,
+            "y": 350,
+            "rotation": 0,
+            "properties": {
+              "inputVoltageV": 230,
+              "nominalVoltageV": 24,
+              "ratedCurrentA": 4,
+              "outputEnabled": true
+            }
+          },
+          {
+            "id": "command",
+            "definitionId": "pushbutton.start-no",
+            "reference": "S1",
+            "x": 555,
+            "y": 260,
+            "rotation": 0,
+            "properties": {
+              "pressed": false
+            }
+          },
+          {
+            "id": "breaker",
+            "definitionId": "festo.vovg.560699",
+            "reference": "V2",
+            "x": 785,
+            "y": 350,
+            "rotation": 0,
+            "properties": {
+              "coilVoltageV": 24
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "line",
+            "netName": "L",
+            "from": {
+              "componentId": "ac",
+              "terminalId": "line"
+            },
+            "to": {
+              "componentId": "dc",
+              "terminalId": "line-in"
+            },
+            "points": []
+          },
+          {
+            "id": "neutral",
+            "netName": "N",
+            "from": {
+              "componentId": "ac",
+              "terminalId": "neutral"
+            },
+            "to": {
+              "componentId": "dc",
+              "terminalId": "neutral-in"
+            },
+            "points": []
+          },
+          {
+            "id": "command-feed",
+            "netName": "DC_PLUS",
+            "from": {
+              "componentId": "dc",
+              "terminalId": "plus-out"
+            },
+            "to": {
+              "componentId": "command",
+              "terminalId": "13"
+            },
+            "points": []
+          },
+          {
+            "id": "coil-feed",
+            "netName": "COIL_PLUS",
+            "from": {
+              "componentId": "command",
+              "terminalId": "14"
+            },
+            "to": {
+              "componentId": "breaker",
+              "terminalId": "a1"
+            },
+            "points": []
+          },
+          {
+            "id": "coil-return",
+            "netName": "DC_RETURN",
+            "from": {
+              "componentId": "breaker",
+              "terminalId": "a2"
+            },
+            "to": {
+              "componentId": "dc",
+              "terminalId": "zero-out"
+            },
+            "points": [
+              {
+                "x": 690,
+                "y": 400
+              },
+              {
+                "x": 455,
+                "y": 400
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "schemaVersion": 1

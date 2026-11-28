@@ -28,3 +28,16 @@ it("operates the published 5/2 valve from the linked mounting drawing", () => {
   ], catalogById);
   expect([released, energized, fault, repaired, stopped].map(step => step.failures)).toEqual([[], [], [], [], []]);
 });
+
+it("switches the normally closed and normally open 3/2 coil examples in opposite directions", () => {
+  const file = new URL("../public/examples/festo-vovg-coil-test.json", import.meta.url);
+  const { sheets } = parseProjectJson(readFileSync(file, "utf8"));
+  for (const [index, path] of [[2, ["2 ↔ 3", "1 ↔ 2"]], [3, ["1 ↔ 2", "2 ↔ 3"]]] as const) {
+    const results = verifyCircuitSequence(sheets[index].document, [false, true, false].map((pressed, step) => ({
+      name: "Coil step " + step,
+      changes: [{ reference: "S1", properties: { pressed } }],
+      expectations: [{ reference: "V2", label: "Open pneumatic path", exact: path[Number(pressed)] }],
+    })), catalogById);
+    expect(results.flatMap(step => step.failures)).toEqual([]);
+  }
+});

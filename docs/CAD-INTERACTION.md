@@ -76,7 +76,7 @@ Import the [HBK Z6 mounting comparison](../public/examples/hbk-z6-mounting-compa
 
 ## Festo VOVG coil test and plan
 
-Import the [Festo VOVG 5/2 valve coil test](../public/examples/festo-vovg-coil-test.json). Select the 49 × 25 mm plan outline and choose **Go to schematic device**. Run the simulation and operate S1 to switch V2 between its released and energized port pairs. The example verifies coil continuity and nominal spool paths. It leaves the external pneumatic circuit unwired.
+Import the [Festo VOVG 5/2 valve coil test](../public/examples/festo-vovg-coil-test.json). Select the 49 × 25 mm plan outline and choose **Go to schematic device**. Run the simulation and operate S1 to switch V2 between its released and energized port pairs. The example verifies coil continuity and nominal spool paths. Two additional sheets compare normally closed and normally open 3/2 valves using the same 24 V coil circuit. It leaves the external pneumatic circuit unwired.
 
 ## SITOP PSU100C pilot panel
 
