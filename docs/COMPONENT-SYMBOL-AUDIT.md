@@ -105,6 +105,10 @@ The **CT metering and high-current indication** library project uses the window 
 
 The **Weigh station acceptance window** project opens from the Studio Projects menu and loads into an editable Free Sheet. In production Studio, the bridge showed EXC+, EXC−, SIG+ and SIG−. Changing **Force N** yielded 0.000 mV at zero load and 5.000 mV at 500 N. The wired acceptance gate was on at 500 N, off at the 550 N upper boundary, and on again after restoring 500 N. The numerical model uses configured excitation and carries the differential result through SIG+. [Studio capture](evidence/engineering/engineering-four-wire-load-cell.png)
 
+### Four-wire bipolar stepper
+
+The selectable symbol shows separate A and B windings with A+, A−, B+ and B− drafting terminals. In production Studio, placing the motor from the component bank exposed four distinct terminal IDs. An A+ connection to a power junction stayed attached after dragging the motor. The symbol supports wiring and drafting. [Manufacturer wiring diagram](https://cdn.automationdirect.com/static/manuals/surestepmanual/stp_mtr_ds.pdf) · [Studio capture](evidence/engineering/engineering-four-wire-stepper.png)
+
 ### Hydraulic pump, cylinder and relief
 
 The editable drawing shows six hydraulic ports and a pump outlet branched to the cylinder cap end and the relief inlet. Production Studio showed 9.00 L/min at 1,000 rpm, 19,635.0 N at 100 bar with a 50 mm bore, and relief setpoint activation at 180 bar. The pump calculation assumes 90% volumetric efficiency. Each device calculates from its configured properties. [Editable drawing](../public/examples/hydraulic-pump-cylinder-relief.json) · [Studio capture](evidence/engineering/engineering-hydraulic-ports.png)
