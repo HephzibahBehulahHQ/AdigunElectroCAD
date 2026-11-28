@@ -83,6 +83,14 @@ The published Omron E6B2 drawing opened with its Ø40 mm front and side views. S
 
 In production Studio, both M12 housing views navigated to X2 and the two-level terminal example passed its linked body dimension and live pilot checks. [Editable M12 project](../public/examples/phoenix-m12-housing-and-pinout.json) · [M12 schematic](evidence/engineering/engineering-published-m12-schematic.png) · [Editable PTTB project](../public/examples/phoenix-pttb-two-level-pilot.json) · [Live PTTB capture](evidence/engineering/engineering-pttb-pilot-lit.png)
 
+### Automatic routing, bridge sensor and valve
+
+In production Studio, removing the encoder index wire's saved bends exposed the automatic route. The earlier route crossed the meter body. The corrected route clears the face and ends at the same signal pin. A browser check sampled the rendered SVG path against the meter body bounds. [Automatic route after the fix](evidence/engineering/engineering-published-encoder-auto-route-after.png) · [Earlier route](evidence/engineering/engineering-published-encoder-schematic-before.png)
+
+The HBK mounting view navigated to the five-wire bridge circuit. Entering a force of 490.3325 N produced 5.000 mV and energized K1 in the simulation. [Editable HBK drawing](../public/examples/hbk-z6-mounting-comparison.json) · [Live bridge capture](evidence/engineering/engineering-hbk-acceptance.png)
+
+The Festo mounting view linked to the five-wire coil test. Energizing V2 changed the pneumatic paths from 1 ↔ 2 and 4 ↔ 5 to 1 ↔ 4 and 2 ↔ 3. Releasing the command restored the original paths. [Editable Festo drawing](../public/examples/festo-vovg-coil-test.json) · [Energized valve capture](evidence/engineering/engineering-festo-coil-energized.png)
+
 The deployed analog loopback on `968c7bc` loaded in the editor. With simulation running, PLC1 displayed `AI0 0` and `Q0 ON` for `EQ AI0 0; OUT Q0`. Stop and Undo restored the blank test canvas.
 
 On production release `e0eedd9`, the existing Insert command placed a three-phase supply and a generic variable-frequency drive selected through the catalog. Wiring connected supply L1 to drive L1. Wire Properties changed the conductor to `#1565c0` and reconnected its target to drive L2. Editing X moved the drive from 180 to 367 drawing units. After browser reload and File → Load local save, the canvas still showed the drive at X 367, Y 280, and the wire inspector showed the saved color and both terminal IDs. This was a local drafting check with one conductor. Full three-phase operation and pointer drag were outside this check.
