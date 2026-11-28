@@ -1561,3 +1561,14 @@ it("points Festo 3/2 flow arrows from supply to work and from work to exhaust", 
   expect(render("pneumatic-vovg-no")).toContain("M 109 120 L 120 80 M 115 86 L 120 80 L 125 86");
   expect(render("pneumatic-vovg-nc")).toContain("M 120 80 L 131 120 M 126 114 L 131 120 L 136 114");
 });
+
+it("connects each blocked pneumatic port to its stop bar", () => {
+  const render = (symbolId: string) => renderToStaticMarkup(createElement(FunctionalSymbol, {
+    symbolId, x: 100, y: 100, properties: {},
+  }));
+  const fiveWay = render("pneumatic-vovg-five-way");
+  expect(fiveWay).toContain("M 134 120 L 134 116 M 130 116 L 138 116");
+  expect(fiveWay).toContain("M 70 120 L 70 116 M 66 116 L 74 116");
+  expect(render("pneumatic-vovg-nc")).toContain("M 109 120 v -4 M 105 116 h 8");
+  expect(render("pneumatic-vovg-no")).toContain("M 131 120 v -4 M 127 116 h 8");
+});
