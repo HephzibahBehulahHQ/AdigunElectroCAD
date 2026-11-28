@@ -52,6 +52,10 @@ The before image shows separate primary and secondary winding paths with P1/P2 a
 
 [Before](evidence/engineering/engineering-transformer-before.png) · [After](evidence/engineering/engineering-transformer-after.png) · [SENTRON editable drawing](../public/examples/sentron-4ac3716-pilot-panel.json)
 
+### SITOP 24 V power supply
+
+The updated supply symbol draws leads to L, N, PE, +24 V and both 0 V anchors. The paired production captures show the same pilot circuit, with the revised symbol connecting each visible pin to the supply body. The production check compared all six SVG lead coordinates with their terminal markers and verified the pilot through the second return. [Before](evidence/engineering/engineering-sitop-leads-before.png) · [After](evidence/engineering/engineering-sitop-leads-after.png) · [Editable pilot project](../public/examples/sitop-psu100c-pilot-panel.json)
+
 ### Three-pole contactor and panel hardware
 
 The three-pole contactor draws linked poles at the existing power anchors and preserves the coil and auxiliary anchors and electrical IDs. The paired 85% captures show revised spacing around the pole designations in the wired auxiliary status circuit. Library thumbnails and details reuse the schematic artwork, and detailed previews include terminal designations. [Before](evidence/engineering/engineering-siemens-contactor-before.png) · [After](evidence/engineering/engineering-siemens-contactor-after.png)

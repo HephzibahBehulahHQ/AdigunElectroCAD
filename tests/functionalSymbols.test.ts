@@ -9,6 +9,12 @@ import { modeledCatalog } from "../src/catalog/modeledCatalog";
 import { FunctionalSymbol, hasDedicatedFunctionalSymbol } from "../src/components/functionalSymbols";
 import { powerTerminalOffset } from "../src/cad/componentGeometry";
 
+it("renders distinct leads at the AC control source line and neutral anchors", () => {
+  const markup = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId: "control-supply", x: 100, y: 100 }));
+  expect(markup).toContain('data-ac-supply-lead="line" d="M 147 88 H 124 V 82 H 112"');
+  expect(markup).toContain('data-ac-supply-lead="neutral" d="M 147 112 H 124 V 92 H 112"');
+});
+
 it("draws all four safety relay contacts with the same open or closed state as the model", () => {
   for (const armed of [false, true]) {
     const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
