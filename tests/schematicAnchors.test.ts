@@ -692,6 +692,12 @@ it("renders a connectable three-pole fuse switch with its three real pole anchor
   const svg = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId: definition.symbolId, x: 320, y: 260, properties: { fuseHealthy: false } }));
   expect(svg).toContain('aria-label="Three-pole fuse switch, fuse open"');
   expect(svg).toContain('data-state="open"');
+  const phaseFault = renderToStaticMarkup(createElement(FunctionalSymbol, {
+    symbolId: definition.symbolId, x: 320, y: 260, properties: { fuseHealthy: true, fuseL2Open: true },
+  }));
+  expect(phaseFault).toMatch(/data-fuse-pole="l1" data-state="closed"[^]*?data-fuse-element="" d="M 288 250 V 270"/);
+  expect(phaseFault).toMatch(/data-fuse-pole="l2" data-state="open"[^]*?data-fuse-element="" d="M 320 250 V 257 M 320 263 V 270"/);
+  expect(phaseFault).toMatch(/data-fuse-pole="l3" data-state="closed"[^]*?data-fuse-element="" d="M 352 250 V 270"/);
 });
 
 it("positions and draws interface relay coil and changeover contacts", () => {
