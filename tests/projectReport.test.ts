@@ -253,6 +253,9 @@ it("flags overlapping equipment outlines on millimetre sheets and allows shared 
   ];
   const warnings = () => createProjectReport(document, catalogById).validation.filter(issue => issue.code === "panel-outline-overlap");
   expect(warnings()).toMatchObject([{ message: "Linked panel outlines overlap: Breaker and Contactor.", drawingTarget: { graphicId: "g2" } }]);
+  document.graphics[1].panelCutout = true;
+  expect(warnings()).toEqual([]);
+  delete document.graphics[1].panelCutout;
   document.graphics[1].x1 = 50;
   expect(warnings()).toEqual([]);
   document.graphics[1].x1 = 45;
