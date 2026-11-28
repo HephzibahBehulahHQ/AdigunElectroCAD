@@ -211,6 +211,17 @@ export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
     standardsReferences: ["IEC 61537"],
   },
   {
+    id: "sensor.window-current-transformer", name: "Window current transformer · S1/S2", category: "Advanced Sensors & Instrumentation", referencePrefix: "TA",
+    symbolId: "sensor-ct-window", description: "Window-type current transformer with an isolated secondary and two physical secondary terminals.",
+    terminals: [
+      { id: "signal", label: "S1", kind: "control", direction: "output", position: { x: 47, y: -16 } },
+      { id: "return", label: "S2", kind: "control", direction: "bidirectional", position: { x: 47, y: 16 } },
+    ],
+    propertiesSchema: { primaryA: 50, ratedPrimaryA: 100 }, simulationModelId: "sensor-current-transformer", simulationSupport: "numerical",
+    documentation: "The primary conductor passes through the window. The simulator uses entered primary current and supplies an ideal secondary current value through S1. S2 is available for drafting. Burden, saturation and secondary continuity are outside the model.",
+    standardsReferences: ["IEC 61869-2", "https://download.se.com/files?filename=Catalog&p_Doc_Ref=PLSED309005EN_Web"],
+  },
+  {
     id: "sensor.pt100-two-lead", name: "Pt100 RTD · two leads", category: "Advanced Sensors & Instrumentation", referencePrefix: "B",
     symbolId: "sensor-pt100-two-lead", description: "Passive platinum resistance element with two physical connections.",
     terminals: [

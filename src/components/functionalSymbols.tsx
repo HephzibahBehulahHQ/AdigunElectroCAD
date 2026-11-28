@@ -450,6 +450,11 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
   </g>;
   if (symbolId === "sensor-load-cell") return <g className={mark}><path d={`M ${x - 25} ${cy - 10} H ${x + 25} M ${x - 16} ${cy + 10} H ${x + 16}`} /><path d={`M ${x - 12} ${cy - 10} L ${x - 6} ${cy + 10} M ${x + 12} ${cy - 10} L ${x + 6} ${cy + 10}`} /></g>;
   if (symbolId === "sensor-ct") return <g className={mark} aria-label="Current transformer with simulated secondary current output"><circle cx={x} cy={cy} r="14" /><path d={`M ${x - 28} ${cy} H ${x + 28} M ${x + 14} ${cy + 7} H ${x + 27} V ${y} H ${x + 47}`} /><text x={x} y={cy + 5} textAnchor="middle" className={text}>CT</text></g>;
+  if (symbolId === "sensor-ct-window") return <g className={mark} aria-label="Window current transformer with S1 and S2">
+    <path d={`M ${x - 18} ${y - 25} V ${y + 25}`} />
+    <circle cx={x - 18} cy={y} r="13" />
+    <path d={`M ${x + 1} ${y - 11} V ${y + 11} M ${x + 47} ${y - 16} H ${x + 8} q 12 4 0 8 q 12 4 0 8 q 12 4 0 8 q 12 4 0 8 H ${x + 47}`} />
+  </g>;
   if (symbolId === "signal-adc" || symbolId === "signal-dac") return <g className={mark} aria-label={symbolId === "signal-adc" ? "Analog to digital converter" : "Digital to analog converter"}>
     <rect x={x - 24} y={cy - 15} width="48" height="30" rx="3" />
     {["in", "out", "common"].map((terminalId) => {
