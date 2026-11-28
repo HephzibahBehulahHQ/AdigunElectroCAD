@@ -163,6 +163,11 @@ export function controlTerminalOffset(modelId: string, terminalId: string): { x:
     if (terminalId === "signal") return { x: 47, y: 0 };
     if (terminalId === "common") return { x: -47, y: 14 };
   }
+  if (["hvac-thermostat", "hvac-humidistat", "hvac-damper"].includes(modelId)) {
+    if (terminalId === "in") return { x: -47, y: -18 };
+    if (terminalId === "out") return { x: 47, y: -18 };
+    if (terminalId === "common") return { x: -47, y: -6 };
+  }
   const logic = modelId.startsWith("logic-");
   const cylinder = modelId === "pneumatic-cylinder-single" || modelId === "pneumatic-cylinder-double";
   const valve = modelId === "pneumatic-valve-5-2" || modelId === "pneumatic-valve-3-2";
