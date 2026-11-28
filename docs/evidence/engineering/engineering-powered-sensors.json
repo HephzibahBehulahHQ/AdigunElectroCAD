@@ -1,0 +1,50 @@
+{
+  "id": "untitled-electrical-project",
+  "name": "Powered sensor terminal inspection",
+  "description": "New blank electrical project.",
+  "revision": 6,
+  "sheets": [
+    {
+      "id": "sheet-1",
+      "name": "Sheet 1",
+      "kind": "free-schematic",
+      "document": {
+        "id": "sheet-1",
+        "name": "Sheet 1",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 6,
+        "components": [
+          {
+            "id": "sensor-0",
+            "definitionId": "sensor.flow-pulse",
+            "reference": "B1",
+            "x": 290,
+            "y": 390,
+            "rotation": 0,
+            "properties": {}
+          },
+          {
+            "id": "sensor-1",
+            "definitionId": "sensor.level-4-20",
+            "reference": "B2",
+            "x": 540,
+            "y": 390,
+            "rotation": 0,
+            "properties": {}
+          },
+          {
+            "id": "sensor-2",
+            "definitionId": "sensor.vibration",
+            "reference": "B3",
+            "x": 790,
+            "y": 390,
+            "rotation": 0,
+            "properties": {}
+          }
+        ],
+        "wires": []
+      }
+    }
+  ],
+  "schemaVersion": 1
+}
