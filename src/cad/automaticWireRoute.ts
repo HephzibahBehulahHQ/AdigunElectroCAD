@@ -1,12 +1,28 @@
-import { instanceFootprint } from "./componentGeometry";
+import { instanceFootprint, panelMeterBodyRadius } from "./componentGeometry";
 import { orthogonalWireVertices, wireBranchRoute } from "./wirePath";
 import { endpointKey, type TerminalAnchor } from "./terminalAnchors";
 import type { ComponentInstance, SchematicGraphicPoint, Wire } from "../types/electrical";
 
-type Obstacle = ReturnType<typeof instanceFootprint> & { componentId: string };
+type Bounds = ReturnType<typeof instanceFootprint>;
+type Obstacle = Bounds & { componentId: string; endpointBody?: Bounds };
 
 export function wireRouteObstacles(components: readonly ComponentInstance[], millimetres = false): Obstacle[] {
-  return components.map((component) => ({ ...instanceFootprint(component, millimetres), componentId: component.id }));
+  return components.map((component) => {
+    const obstacle: Obstacle = { ...instanceFootprint(component, millimetres), componentId: component.id };
+    if (component.definitionId === "generic.iec.panel-meter" && !component.customSymbolGraphics?.length) {
+      const radius = panelMeterBodyRadius * (component.size ?? 1);
+      const { x, y } = component;
+      obstacle.endpointBody = { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
+    }
+    return obstacle;
+  });
+}
+
+function obstaclesForEndpoints(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[]): Obstacle[] {
+  return obstacles.flatMap((obstacle) => {
+    if (obstacle.componentId !== from.endpoint.componentId && obstacle.componentId !== to.endpoint.componentId) return [obstacle];
+    return obstacle.endpointBody ? [{ ...obstacle.endpointBody, componentId: obstacle.componentId }] : [];
+  });
 }
 
 function segmentIsClear(start: SchematicGraphicPoint, end: SchematicGraphicPoint, obstacles: readonly Obstacle[]): boolean {
@@ -58,14 +74,13 @@ function searchCorridorGrid(from: SchematicGraphicPoint, to: SchematicGraphicPoi
 
 export function wireRouteObstructions(from: TerminalAnchor, to: TerminalAnchor, bends: readonly SchematicGraphicPoint[], obstacles: readonly Obstacle[]): string[] {
   const vertices = orthogonalWireVertices(from, to, bends, from.vertical, to.vertical);
-  return obstacles.filter((obstacle) => obstacle.componentId !== from.endpoint.componentId &&
-    obstacle.componentId !== to.endpoint.componentId && !routeIsClear(vertices, [obstacle]))
+  return obstaclesForEndpoints(from, to, obstacles).filter((obstacle) => !routeIsClear(vertices, [obstacle]))
     .map(({ componentId }) => componentId);
 }
 
 /** Preserve the standard center route when clear. Search nearby orthogonal corridors when it is blocked. */
 export function findAutomaticWireBends(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[]): SchematicGraphicPoint[] | null {
-  const otherSymbols = obstacles.filter(({ componentId }) => componentId !== from.endpoint.componentId && componentId !== to.endpoint.componentId);
+  const otherSymbols = obstaclesForEndpoints(from, to, obstacles);
   const vertices = (bends: SchematicGraphicPoint[]) => orthogonalWireVertices(from, to, bends, from.vertical, to.vertical);
   if (routeIsClear(vertices([]), otherSymbols)) return [];
   const candidates: SchematicGraphicPoint[][] = [];
