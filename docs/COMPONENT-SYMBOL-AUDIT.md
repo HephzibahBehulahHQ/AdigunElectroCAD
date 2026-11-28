@@ -109,6 +109,8 @@ The **Weigh station acceptance window** project opens from the Studio Projects m
 
 The editable drawing shows six hydraulic ports and a pump outlet branched to the cylinder cap end and the relief inlet. Production Studio showed 9.00 L/min at 1,000 rpm, 19,635.0 N at 100 bar with a 50 mm bore, and relief setpoint activation at 180 bar. The pump calculation assumes 90% volumetric efficiency. Each device calculates from its configured properties. [Editable drawing](../public/examples/hydraulic-pump-cylinder-relief.json) · [Studio capture](evidence/engineering/engineering-hydraulic-ports.png)
 
+The relief branch now attaches at a visible junction on the solid parent line. In production Studio, moving a parent route point with the keyboard moved the junction, and Undo restored its original coordinates. The selected line retained its highlight. [Before](evidence/engineering/engineering-hydraulic-ports.png) · [After](evidence/engineering/engineering-hydraulic-junction.png)
+
 ### Exact metric line geometry
 
 On a millimetre sheet, select a line and edit **Length (mm)** or **Angle (° clockwise)** under **Panel geometry**. The first endpoint stays fixed. Angles start at the rightward horizontal axis and increase clockwise. With the length field, production Studio resized a diagonal datum from 100 to 125 mm, preserved its direction and restored both lengths through Undo and Redo. [Earlier line](evidence/engineering/engineering-metric-line-before.png) · [Length edited in Studio](evidence/engineering/engineering-metric-line-after.png)
