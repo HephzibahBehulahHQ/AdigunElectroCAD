@@ -309,7 +309,7 @@ export function PlacedSymbol({ component, millimetres = false, evaluatedProperti
     onPointerCancel={() => { origin.current = null; setDelta({ x: 0, y: 0 }); onMovePreview?.(component.id, null); }}
     onLostPointerCapture={() => { origin.current = null; setDelta({ x: 0, y: 0 }); onMovePreview?.(component.id, null); }}
     className={(selectedComponentIds.length ? selectedComponentIds.includes(component.id) : component.id === selectedComponentId) ? "schematic-component selected" : "schematic-component"}>
-    {hardware ? <g transform={`rotate(${component.rotation} ${component.x} ${component.y})`} stroke={draftingStyle.draftingColor} strokeWidth={draftingStyle.lineWeight} strokeDasharray={draftingDashArray(draftingStyle.lineType)} data-panel-hardware="">
+    {hardware ? <g transform={`rotate(${component.rotation} ${component.x} ${component.y})`} stroke={draftingStyle.draftingColor ?? "#2272ad"} strokeWidth={draftingStyle.lineWeight ?? 2.4} strokeDasharray={draftingDashArray(draftingStyle.lineType)} data-panel-hardware="">
       <rect x={component.x - hardware.length / 2} y={component.y - hardware.width / 2}
         width={hardware.length} height={hardware.width} fill="none" />
       <rect x={component.x - hardware.length / 2} y={component.y - hardware.width / 2}
