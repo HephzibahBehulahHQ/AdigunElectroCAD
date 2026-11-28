@@ -479,7 +479,16 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
     })}
     <text x={x} y={y - 5} textAnchor="middle" className={text}>PILZ</text>
     <text x={x} y={y + 15} textAnchor="middle" className={text}>PNOZ X2.7P</text>
-    <path d={`M ${x - 44} ${y - 26} H ${x - 30} M ${x - 30} ${y - 26} L ${x - 20} ${y - 34} M ${x - 10} ${y - 26} H ${x + 4} M ${x + 4} ${y - 26} L ${x + 14} ${y - 34} M ${x + 24} ${y - 26} H ${x + 40} M ${x - 40} ${y + 28} H ${x - 26} M ${x - 26} ${y + 28} H ${x - 10}`} />
+    {([["13", "14"], ["23", "24"], ["33", "34"], ["41", "42"]] as const).map(([common, output]) => {
+      const start = controlTerminalOffset("catalog-safety-relay", common)!;
+      const end = controlTerminalOffset("catalog-safety-relay", output)!;
+      const closed = evaluateFunctionalSignal("catalog-safety-relay", properties, output)?.value === true;
+      const bladeX = x + 33;
+      return <g key={common} data-safety-contact={`${common}-${output}`} data-state={closed ? "closed" : "open"}>
+        <path d={`M ${x + 54} ${y + start.y} H ${bladeX} M ${x + 54} ${y + end.y} H ${bladeX}`} />
+        <path d={`M ${bladeX} ${y + start.y} L ${closed ? bladeX : bladeX - 6} ${y + end.y}`} />
+      </g>;
+    })}
   </g>;
   if (symbolId === "safety-light-curtain") return <g className={mark}><path d={`M ${x - 18} ${cy - 16} V ${cy + 16} M ${x + 18} ${cy - 16} V ${cy + 16}`} />{[-8, 0, 8].map((offset) => <path key={offset} d={`M ${x - 13} ${cy + offset} H ${x + 13}`} />)}</g>;
   if (symbolId === "safety-pull-cord") return <g className={mark}><path d={`M ${x - 28} ${cy - 8} H ${x + 18} M ${x + 8} ${cy - 8} V ${cy + 12} M ${x} ${cy + 12} H ${x + 16}`} /></g>;
