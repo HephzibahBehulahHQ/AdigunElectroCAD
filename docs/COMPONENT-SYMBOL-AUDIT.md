@@ -1,6 +1,6 @@
 # Component symbol audit
 
-The automated inventory covers 10,686 catalog definitions in 26 categories, including 10,123 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
+The automated inventory covers 10,687 catalog definitions in 26 categories, including 10,124 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
 
 | Electrical family | Definitions | Selectable | Symbol and anchor coverage |
 | --- | ---: | ---: | ---: |
@@ -23,7 +23,7 @@ The automated inventory covers 10,686 catalog definitions in 26 categories, incl
 | Pneumatic systems | 18 | 18 | 18 / 18 |
 | Relays | 47 | 2 | 47 / 47 |
 | Terminal blocks | 38 | 3 | 38 / 38 |
-| Sensors | 36 | 1 | 36 / 36 |
+| Sensors | 37 | 2 | 37 / 37 |
 | Timers and counters | 33 | 1 | 33 / 33 |
 | Measuring and indication | 26 | 1 | 26 / 26 |
 | Drives and power electronics | 33 | 1 | 33 / 33 |

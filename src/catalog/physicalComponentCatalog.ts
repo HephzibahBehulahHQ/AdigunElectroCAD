@@ -47,6 +47,23 @@ const originalProductPages = {
 
 export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
   {
+    id: "omron.e2e-x5mb1d12-m1", name: "Omron E2E-X5MB1D12-M1 proximity sensor", category: "Sensors", referencePrefix: "B",
+    symbolId: "sensor-omron-e2e-m12", description: "M12 inductive proximity sensor with normally open PNP output.",
+    terminals: [
+      { id: "supply", label: "1 +V", kind: "control", direction: "input" },
+      { id: "common", label: "3 0V", kind: "control", direction: "bidirectional" },
+      { id: "signal", label: "4 OUT", kind: "control", direction: "output" },
+    ],
+    propertiesSchema: { detected: false, outputType: "PNP", sensingDistanceMm: 5, minSupplyVoltageV: 10, maxSupplyVoltageV: 30 },
+    simulationModelId: "catalog-proximity-sensor", simulationSupport: "control-logic",
+    documentation: "Pin 2 is unused in the documented normally open pinout. The ideal detection model reports the configured object state. Supply interruption and IO-Link protocol are outside this model.",
+    standardsReferences: ["https://www.fa.omron.co.jp/product/item/E2E-X5MB1D12-M1/en/pdf/", "https://www.ia.omron.com/data_pdf/cat/e2e_d121-e1_3_5_csm1067251.pdf?id=3791"],
+    manufacturerRecord: {
+      manufacturer: "Omron", series: "E2E NEXT", orderCode: "E2E-X5MB1D12-M1",
+      sourceUrl: "https://www.ia.omron.com/data_pdf/cat/e2e_d121-e1_3_5_csm1067251.pdf?id=3791", terminalMap: "verified", documentRevision: "D121-E1-3-5",
+    },
+  },
+  {
     id: "bodine.34r-wx.1025", name: "Bodine 34R-WX single-phase gearmotor 1025", category: "Motors", referencePrefix: "M",
     symbolId: "motor-bodine-psc", description: "115 V single-phase reversible permanent-split-capacitor gearmotor with three motor leads and frame earth.",
     terminals: [
