@@ -224,7 +224,10 @@
               "componentId": "index-meter",
               "terminalId": "signal"
             },
-            "points": []
+            "points": [
+              { "x": 610, "y": 505 },
+              { "x": 800, "y": 450 }
+            ]
           }
         ]
       }
