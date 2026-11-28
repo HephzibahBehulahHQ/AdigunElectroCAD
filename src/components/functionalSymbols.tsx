@@ -369,9 +369,20 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
   </g>;
   if (symbolId === "sensor-thermocouple-two-lead") return <g className={mark}><path d={["M", x - 47, y - 18, "H", x - 25, "L", x, y + 4, "L", x + 25, y - 18, "H", x + 47].join(" ")} /><circle cx={x} cy={y + 4} r={3} /></g>;
   if (symbolId === "sensor-thermocouple") return <g className={mark}><path d={`M ${x - 24} ${cy - 12} V ${cy + 12} M ${x + 24} ${cy - 12} V ${cy + 12} M ${x - 16} ${cy - 12} L ${x + 16} ${cy + 12}`} /><circle cx={x} cy={cy} r="4" /></g>;
-  if (symbolId === "sensor-flow") return <g className={mark}><circle cx={x} cy={cy} r="14" /><path d={`M ${x - 28} ${cy} H ${x + 20} M ${x + 13} ${cy - 7} L ${x + 20} ${cy} L ${x + 13} ${cy + 7}`} /></g>;
-  if (symbolId === "sensor-level") return <g className={mark}><path d={`M ${x - 15} ${cy - 17} V ${cy + 17} H ${x + 15} V ${cy - 17}`} /><path d={`M ${x - 13} ${cy + 7} H ${x + 13}`} /></g>;
-  if (symbolId === "sensor-vibration") return <g className={mark}><path d={`M ${x - 28} ${cy} H ${x - 20} L ${x - 13} ${cy - 12} L ${x - 3} ${cy + 12} L ${x + 7} ${cy - 12} L ${x + 17} ${cy + 12} L ${x + 25} ${cy}`} /></g>;
+  if (symbolId === "sensor-flow" || symbolId === "sensor-level" || symbolId === "sensor-vibration") {
+    const modelId = symbolId === "sensor-level" ? "sensor-level-4-20" : symbolId;
+    const label = symbolId === "sensor-flow" ? "Pulse-output flow sensor" : symbolId === "sensor-level" ? "4–20 mA level sensor" : "Vibration sensor";
+    return <g className={mark} aria-label={label}>
+      <rect x={x - 30} y={cy - 20} width="60" height="40" rx="3" />
+      {["supply", "signal", "common"].map(id => {
+        const offset = controlTerminalOffset(modelId, id)!;
+        return <path key={id} data-sensor-lead={id} d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 30}`} />;
+      })}
+      {symbolId === "sensor-flow" && <><circle cx={x} cy={cy} r="13" /><path d={`M ${x - 18} ${cy} H ${x + 18} m -7 -6 l 7 6 -7 6`} /></>}
+      {symbolId === "sensor-level" && <path d={`M ${x - 15} ${cy - 13} V ${cy + 13} H ${x + 15} V ${cy - 13} M ${x - 14} ${cy + 5} H ${x + 14}`} />}
+      {symbolId === "sensor-vibration" && <path d={`M ${x - 21} ${cy} h 6 l 7 -10 8 20 8 -20 8 20 5 -10`} />}
+    </g>;
+  }
   if (symbolId === "sensor-encoder") return <g className={mark}><circle cx={x} cy={cy} r="14" />{[0, 90, 180, 270].map((angle) => <path key={angle} d={`M ${x} ${cy - 14} V ${cy - 8}`} transform={`rotate(${angle} ${x} ${cy})`} />)}<circle cx={x} cy={cy} r="3" /></g>;
   if (symbolId === "pneumatic-vovg-five-way") {
     const energized = properties.runtimeCoilEnergized === true;
