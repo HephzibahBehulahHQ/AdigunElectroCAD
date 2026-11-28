@@ -757,6 +757,10 @@ it("draws and exposes all six terminals of the sourced 24 V control power supply
   expect(hasDedicatedFunctionalSymbol(definition.symbolId)).toBe(true);
   const svg = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId: definition.symbolId, x: 500, y: 300, properties: definition.propertiesSchema }));
   expect(svg).toContain('aria-label="Siemens SITOP PSU100C 24 V DC power supply"');
+  const supply = document.components.find(({ id }) => id === "control-psu")!;
+  for (const anchor of anchors) {
+    expect(svg).toContain(`data-supply-lead="${anchor.endpoint.terminalId}" d="M ${500 + anchor.x - supply.x} ${300 + anchor.y - supply.y} H`);
+  }
 });
 
 it("renders the sourced Siemens DOL motor with all four connectable power terminals", () => {
