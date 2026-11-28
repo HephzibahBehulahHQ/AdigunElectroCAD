@@ -195,6 +195,8 @@ The deployed analog loopback on `968c7bc` loaded in the editor. With simulation 
 
 On production release `e0eedd9`, the existing Insert command placed a three-phase supply and a generic variable-frequency drive selected through the catalog. Wiring connected supply L1 to drive L1. Wire Properties changed the conductor to `#1565c0` and reconnected its target to drive L2. Editing X moved the drive from 180 to 367 drawing units. After browser reload and File → Load local save, the canvas still showed the drive at X 367, Y 280, and the wire inspector showed the saved color and both terminal IDs. This was a local drafting check with one conductor. Full three-phase operation and pointer drag were outside this check.
 
+The catalog lead audit covers all 33 drive definitions. In production Studio at release `ceeb4c4`, all seven visible leads of the generic drive matched their named wiring anchors: L1, L2, L3, U1, V1, W1 and PE. [Drive lead alignment in Studio](evidence/engineering/engineering-vfd-lead-alignment.png)
+
 On production release `ae8edae` (bundle `index-DAUfie8n.js`), the editable three-phase VFD feeder ran at a 25 Hz command and showed 750 rpm at M1. Removing `L2_VFD` and restarting produced `INPUT SUPPLY INCOMPLETE` at U1 and `STANDBY` at M1. Undo restored the conductor and the motor returned to 750 rpm. Stop and Undo restored the blank workspace. This verifies the generic feeder's simulated frequency and phase continuity through the deployed editor.
 
 Production browser checks continued with the wired examples:
