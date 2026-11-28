@@ -1826,7 +1826,7 @@ export function App() {
       setNotice(result.reason);
       return;
     }
-    updateDocument(result.document);
+    if (!updateDocument(result.document)) input.value = String(base[axis]);
   };
 
   const addCustomTerminal = () => {
@@ -1835,7 +1835,7 @@ export function App() {
     if (terminals.length >= 8) { setNotice("User-defined symbols support up to 8 terminals."); return; }
     const id = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"].find((candidate) => !terminals.some((terminal) => terminal.id === candidate)) ?? "t8";
     const next = [...terminals, { id, label: id.toUpperCase(), kind: "control" as const, direction: "bidirectional" as const }];
-    updateDocument({ ...document, components: document.components.map((component) => component.id === selectedComponent.id ? { ...component, customTerminals: next } : component), revision: document.revision + 1 });
+    if (!updateDocument({ ...document, components: document.components.map((component) => component.id === selectedComponent.id ? { ...component, customTerminals: next } : component), revision: document.revision + 1 })) return;
     setNotice(`${id.toUpperCase()} added. Choose its type, direction, label, and wire connections in Properties.`);
   };
 
@@ -1848,7 +1848,7 @@ export function App() {
     if (continuation) { setNotice(`Disconnect ${selectedComponent.reference}.${terminalId.toUpperCase()} from continuation ${continuation.label} before removing it.`); return; }
     const customTerminals = terminals.filter((terminal) => terminal.id !== terminalId);
     const terminalLabels = { ...(selectedComponent.terminalLabels ?? {}) }; delete terminalLabels[terminalId];
-    updateDocument({ ...document, components: document.components.map((component) => { if (component.id !== selectedComponent.id) return component; const next = { ...component, customTerminals } as ComponentInstance; if (Object.keys(terminalLabels).length) next.terminalLabels = terminalLabels; else delete next.terminalLabels; const customTerminalOffsets = { ...(component.customTerminalOffsets ?? {}) }; delete customTerminalOffsets[terminalId]; if (Object.keys(customTerminalOffsets).length) next.customTerminalOffsets = customTerminalOffsets; else delete next.customTerminalOffsets; return next; }), revision: document.revision + 1 });
+    if (!updateDocument({ ...document, components: document.components.map((component) => { if (component.id !== selectedComponent.id) return component; const next = { ...component, customTerminals } as ComponentInstance; if (Object.keys(terminalLabels).length) next.terminalLabels = terminalLabels; else delete next.terminalLabels; const customTerminalOffsets = { ...(component.customTerminalOffsets ?? {}) }; delete customTerminalOffsets[terminalId]; if (Object.keys(customTerminalOffsets).length) next.customTerminalOffsets = customTerminalOffsets; else delete next.customTerminalOffsets; return next; }), revision: document.revision + 1 })) return;
     setNotice(`${terminalId.toUpperCase()} removed.`);
   };
 
