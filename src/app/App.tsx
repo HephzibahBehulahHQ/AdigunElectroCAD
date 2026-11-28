@@ -2613,6 +2613,8 @@ function ComponentReplacementForm({ project, sheet, instance, definitionId, onCa
   onCancel: () => void; onApply: (mapping: ReadonlyMap<string, string>) => string | undefined;
 }) {
   const [error, setError] = useState("");
+  const [destinations, setDestinations] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const sourceByDestination = new Map([...destinations].map(([source, destination]) => [destination, source]));
   const target = catalogById.get(definitionId)!;
   const connected = connectedComponentTerminals(project, sheet, instance.id);
   const original = (instance.customTerminals ?? catalogById.get(instance.definitionId)?.terminals ?? []).filter(pin => connected.has(pin.id));
@@ -2633,9 +2635,13 @@ function ComponentReplacementForm({ project, sheet, instance, definitionId, onCa
   }}>
     <strong>Replace {instance.reference} with {target.name}</strong>
     {original.map(pin => <label key={pin.id}>Destination for {instance.terminalLabels?.[pin.id] ?? pin.label}
-      <select name={pin.id} defaultValue="" required>
+      <select name={pin.id} defaultValue="" required onChange={event => {
+        const value = event.currentTarget.value;
+        setDestinations(current => new Map(current).set(pin.id, value));
+        setError("");
+      }}>
         <option value="">Choose a terminal</option>
-        {target.terminals.filter(next => next.kind === pin.kind).map(next => <option key={next.id} value={next.id}>{next.label} · {next.id}</option>)}
+        {target.terminals.filter(next => next.kind === pin.kind).map(next => <option key={next.id} value={next.id} disabled={sourceByDestination.has(next.id) && sourceByDestination.get(next.id) !== pin.id}>{next.label} · {next.id}</option>)}
       </select>
     </label>)}
     {unavailable.length > 0 && <p role="alert">No compatible destination for {unavailable.join(", ")}. Choose a different replacement component.</p>}
