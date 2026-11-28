@@ -80,9 +80,19 @@ export const renewableDcTerminals: TerminalDefinition[] = [
 ];
 
 const dcRenewables = entries.filter(({ symbolId }) => symbolId === "solar-panel" || symbolId === "solar-battery");
+export const inverterTerminals: TerminalDefinition[] = [
+  { id: "dc-positive", label: "DC+", kind: "power", direction: "input", position: { x: -47, y: -25 } },
+  { id: "dc-negative", label: "DC−", kind: "power", direction: "input", position: { x: -47, y: -1 } },
+  { id: "ac-line", label: "AC L", kind: "power", direction: "output", position: { x: 47, y: -25 } },
+  { id: "ac-neutral", label: "AC N", kind: "power", direction: "output", position: { x: 47, y: -1 } },
+  { id: "pe", label: "PE", kind: "protective-earth", direction: "bidirectional", position: { x: 0, y: 23, vertical: true } },
+];
+const inverter = entries.find(({ id }) => id === "renewable.inverter")!;
 export const functionalCatalog = [
   ...entries.map(entry),
   ...dcRenewables.map((item) => entry({
     ...item, id: item.id + "-dc", symbolId: item.symbolId + "-dc", terminals: () => renewableDcTerminals,
   })),
+  entry({ ...inverter, id: "renewable.inverter-single-phase", symbolId: "solar-inverter-single-phase",
+    name: "DC to AC inverter · single phase", terminals: () => inverterTerminals }),
 ];

@@ -66,6 +66,7 @@ it.each([
   "hvac.thermostat", "hvac.humidistat", "hvac.damper",
   "renewable.charge-controller",
   "renewable.solar-panel-dc", "renewable.battery-bank-dc",
+  "renewable.inverter-single-phase",
   ...componentCatalog.filter(({ symbolId }) => /^vfd(?:-|$)/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^timer(?:-|$)/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^terminal-\d+$/.test(symbolId)).map(({ id }) => id),
