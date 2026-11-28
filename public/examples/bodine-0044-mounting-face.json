@@ -6,12 +6,12 @@
   "sheets": [
     {
       "id": "mounting",
-      "name": "Mounting face",
+      "name": "Mounting views",
       "kind": "free-schematic",
       "document": {
         "id": "mounting",
-        "name": "Mounting face",
-        "description": "Nominal face reference from INFM0041 A. Four radial slots use the midpoint of the published length and pitch ranges. The shaft flat and manufacturing tolerances are omitted.",
+        "name": "Mounting views",
+        "description": "Nominal face reference from INFM0041 A. Four radial slots use the midpoint of the published length and pitch ranges. The shaft flat and manufacturing tolerances are omitted. The side envelope shows the maximum body and nominal output projection, omitting brush caps and cable exit.",
         "revision": 1,
         "components": [],
         "wires": [],
@@ -556,6 +556,72 @@
               {
                 "x": 572.6329395,
                 "y": 339.11620778
+              }
+            ]
+          },
+          {
+            "id": "side-envelope",
+            "name": "Motor side envelope",
+            "kind": "polygon",
+            "x1": 667.652,
+            "y1": 334.266,
+            "x2": 808.876,
+            "y2": 395.734,
+            "color": "#19324f",
+            "fillColor": null,
+            "strokeWidth": 1,
+            "deviceLink": {
+              "sheetId": "schematic",
+              "componentId": "motor"
+            },
+            "points": [
+              {
+                "x": 667.652,
+                "y": 334.266
+              },
+              {
+                "x": 785,
+                "y": 334.266
+              },
+              {
+                "x": 785,
+                "y": 352.3381
+              },
+              {
+                "x": 788.175,
+                "y": 352.3381
+              },
+              {
+                "x": 788.175,
+                "y": 361.0376
+              },
+              {
+                "x": 808.876,
+                "y": 361.0376
+              },
+              {
+                "x": 808.876,
+                "y": 368.9624
+              },
+              {
+                "x": 788.175,
+                "y": 368.9624
+              },
+              {
+                "x": 788.175,
+                "y": 377.6619
+              },
+              {
+                "x": 785,
+                "y": 377.6619
+              },
+              {
+                "x": 785,
+                "y": 395.734
+              },
+              {
+                "x": 667.652,
+                "y": 395.734
               }
             ]
           }
