@@ -94,14 +94,16 @@ it("places every selectable catalog terminal at a distinct wireable canvas point
 it("renders a user-selected component name beside its editable indication", () => {
   const project = addFreeSchematicSheet(createStarterProject());
   const document = project.sheets[1].document;
-  const lamp = { id: "named-lamp", definitionId: "user.indicator-lamp", reference: "H1", x: 500, y: 350, rotation: 0 as const, displayName: "Pump room", properties: { indication: "Ready" }, terminalLabels: { t1: "LEFT" } };
+  const lamp = { id: "named-lamp", definitionId: "user.indicator-lamp", reference: "H1", x: 500, y: 350, rotation: 90 as const, mirrored: true, size: 1.5, displayName: "Pump room", properties: { indication: "Ready" }, terminalLabels: { t1: "LEFT" } };
   document.components.push(lamp);
   const markup = renderToStaticMarkup(createElement(Schematic, {
     document, selectedComponentId: lamp.id, selectedWireId: "", simulation: initialDolState(), wireMode: false, wireStart: null,
     onSelect: () => {}, onWireSelect: () => {}, onTerminalSelect: () => {},
   }));
   expect(markup).toContain("Pump room · Ready");
-  expect(markup).toContain(">LEFT</text>");
+  expect(markup.match(/>LEFT<\/text>/g)).toHaveLength(1);
+  expect(markup).toMatch(/class="free-terminal-label"[^>]*>LEFT<\/text>/);
+  expect(markup).toMatch(/class="free-terminal-label"[^>]*>T2<\/text>/);
 });
 
 it("shows a user terminal label while preserving the real endpoint identity", () => {

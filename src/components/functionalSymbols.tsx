@@ -15,7 +15,7 @@ export function hasDedicatedFunctionalSymbol(symbolId: string) {
   return ["pushbutton-no", "pushbutton-nc", "control-supply", "contactor-3p", "breaker", "breaker-3p", "overload", "overload-3p", "supply-ac", "supply-3p", "motor-3p", "motor-3phase", "power-supply", "power-supply-01", "starter", "relay", "fuse", "transformer", "plc-io", "vfd", "timer", "switch", "terminal", "actuator", "meter", "sensor"].includes(symbolId) || symbolId === "motor" || symbolId.startsWith("supply-ac-") || (symbolId.startsWith("motor-") && !symbolId.startsWith("motor-ac-")) || symbolId.startsWith("breaker-") || symbolId.startsWith("starter-") || symbolId.startsWith("relay-") || symbolId.startsWith("fuse-") || symbolId.startsWith("transformer-") || symbolId.startsWith("plc-io-") || symbolId.startsWith("vfd-") || symbolId.startsWith("timer-") || symbolId.startsWith("switch-") || symbolId.startsWith("terminal-") || symbolId.startsWith("actuator-") || symbolId.startsWith("meter-") || /^(logic|sensor|signal|pneumatic|hydraulic|hvac|solar|safety|panel|cable|user)-/.test(symbolId);
 }
 
-export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string }) {
+export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName, showIndicatorTerminalLabels = true }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string; showIndicatorTerminalLabels?: boolean }) {
   const disconnector = /^switch-disconnector-([1-4])p$/.exec(symbolId);
   if (disconnector) {
     const poles = Number(disconnector[1]);
@@ -36,7 +36,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const terminal1 = typeof properties.terminalLabel1 === "string" ? properties.terminalLabel1.slice(0, 8) : "T1";
     const terminal2 = typeof properties.terminalLabel2 === "string" ? properties.terminalLabel2.slice(0, 8) : "T2";
     const lit = properties.runtimeLampLit === true;
-    return <g className={mark} aria-label={lit ? "Indicator lamp lit" : "Indicator lamp off"}><path d={`M ${x - 32} ${cy} H ${x - 12} M ${x + 12} ${cy} H ${x + 32}`} /><circle cx={x} cy={cy} r="12" fill={color} fillOpacity={lit ? 1 : .32} /><path d={`M ${x - 6} ${cy - 6} L ${x + 6} ${cy + 6} M ${x - 6} ${cy + 6} L ${x + 6} ${cy - 6}`} /><text x={x - 24} y={cy + 24} textAnchor="middle" className={text} textLength="32" lengthAdjust="spacingAndGlyphs">{terminal1}</text><text x={x + 24} y={cy + 24} textAnchor="middle" className={text} textLength="32" lengthAdjust="spacingAndGlyphs">{terminal2}</text></g>;
+    return <g className={mark} aria-label={lit ? "Indicator lamp lit" : "Indicator lamp off"}><path d={`M ${x - 32} ${cy} H ${x - 12} M ${x + 12} ${cy} H ${x + 32}`} /><circle cx={x} cy={cy} r="12" fill={color} fillOpacity={lit ? 1 : .32} /><path d={`M ${x - 6} ${cy - 6} L ${x + 6} ${cy + 6} M ${x - 6} ${cy + 6} L ${x + 6} ${cy - 6}`} />{showIndicatorTerminalLabels && <><text x={x - 24} y={cy + 24} textAnchor="middle" className={text} textLength="32" lengthAdjust="spacingAndGlyphs">{terminal1}</text><text x={x + 24} y={cy + 24} textAnchor="middle" className={text} textLength="32" lengthAdjust="spacingAndGlyphs">{terminal2}</text></>}</g>;
   }
   if (symbolId === "supply-ac" || symbolId === "supply-3p" || symbolId.startsWith("supply-ac-")) {
     const referenceSupply = symbolId === "supply-3p";
