@@ -530,4 +530,6 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 .wire.manual-wire.hydraulic-wire:not(.selected-wire) { stroke: #21658c; }
 
 [data-mirrored-symbol] text { transform-box: fill-box; transform-origin: center; transform: scaleX(-1); }
-.graphic-geometry.graphic-device-properties { grid-template-columns: minmax(0, 1fr); }
+.graphic-geometry.graphic-device-properties { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+.graphic-device-properties label,
+.graphic-device-properties select { min-inline-size: 0; max-inline-size: 100%; }
