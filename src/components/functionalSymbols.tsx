@@ -243,7 +243,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <text x={x - 12} y={y + 18} textAnchor="middle" className={text}>AI</text>
     <text x={x + 12} y={y + 4} textAnchor="middle" className={text}>Q</text>
   </g>;
-if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
+  if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
     return <g className={mark} aria-label="Transformer with primary and secondary windings">
       {([{ side: "primary", sign: -1, volts: properties.primaryVoltageV },
         { side: "secondary", sign: 1, volts: properties.secondaryVoltageV }] as const).map(({ side, sign, volts }) => {
@@ -252,7 +252,8 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
         const terminalX = x + sign * 47;
         const turns = Array.from({ length: 6 }, () => `q ${sign * 20} 4 0 8`).join(" ");
         return <g key={side} data-transformer-winding={side}>
-          <path d={`M ${terminalX} ${y - 12} H ${bendX} V ${y - 24} H ${windingX} ${turns} H ${bendX} V ${y + 12} H ${terminalX}`} />
+          <path d={`M ${terminalX} ${y - 12} H ${bendX} V ${y - 24} H ${windingX} ${turns} H ${bendX} V ${y + 12} H ${terminalX}`}
+            data-winding-start={sign < 0 ? "p1" : "s1"} data-winding-end={sign < 0 ? "p2" : "s2"} />
           {typeof volts === "number" && volts > 0 && <text x={x + sign * 27} y={y - 30} textAnchor="middle" className={text}>{volts} V</text>}
         </g>;
       })}
