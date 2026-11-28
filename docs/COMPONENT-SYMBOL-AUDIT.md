@@ -123,6 +123,8 @@ The 0044 native example links the editable mounting-face envelope, pilot and sha
 
 In production Studio, the square face measured 61.214 mm per side, the pilot diameter measured 25.3238 mm, and the shaft envelope measured 7.9248 mm in diameter. Selecting the face and choosing **Go to schematic device** opened M1 with its white, black and frame-earth terminals. [Studio mounting view](evidence/engineering/engineering-bodine-0044-mounting-face.png)
 
+A live editor check selected the face, pilot and shaft independently. Editing the pilot diameter to 27 mm was reversible with Undo and Redo. Exporting and reopening native JSON preserved the edited diameter, millimetre units and all three device links. The reopened pilot still navigated to M1. The linked-device selector fit inside Properties and exposed the full part name on hover. [Updated Properties panel](evidence/engineering/engineering-bodine-footprint-properties-fit.png)
+
 ### Hydraulic pump, cylinder and relief
 
 The editable drawing shows six hydraulic ports and a pump outlet branched to the cylinder cap end and the relief inlet. Production Studio showed 9.00 L/min at 1,000 rpm, 19,635.0 N at 100 bar with a 50 mm bore, and relief setpoint activation at 180 bar. The pump calculation assumes 90% volumetric efficiency. Each device calculates from its configured properties. [Editable drawing](../public/examples/hydraulic-pump-cylinder-relief.json) · [Studio capture](evidence/engineering/engineering-hydraulic-ports.png)
