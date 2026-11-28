@@ -1553,3 +1553,11 @@ it("routes Festo 3/2 air lines along the drawn port axes while keeping coil lead
     expect(rotated.every(({ vertical }) => !vertical)).toBe(true);
   }
 });
+
+it("points Festo 3/2 flow arrows from supply to work and from work to exhaust", () => {
+  const render = (symbolId: string) => renderToStaticMarkup(createElement(FunctionalSymbol, {
+    symbolId, x: 100, y: 100, properties: {},
+  }));
+  expect(render("pneumatic-vovg-no")).toContain("M 109 120 L 120 80 M 115 86 L 120 80 L 125 86");
+  expect(render("pneumatic-vovg-nc")).toContain("M 120 80 L 131 120 M 126 114 L 131 120 L 136 114");
+});
