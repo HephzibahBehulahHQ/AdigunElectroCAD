@@ -73,4 +73,16 @@ const entries: Entry[] = [
   { id: "cable.tray", name: "Cable tray / trunking", category: "Wiring & Cables", referencePrefix: "CT", symbolId: "cable-tray", simulationModelId: "cable-tray", simulationSupport: "numerical", propertiesSchema: { usedAreaMm2: 40, availableAreaMm2: 100 }, standardsReferences: ["IEC 61537"], terminals: control },
 ];
 
-export const functionalCatalog = entries.map(entry);
+export const renewableDcTerminals: TerminalDefinition[] = [
+  { id: "dc-positive", label: "+", kind: "power", direction: "bidirectional", position: { x: -47, y: -13 } },
+  { id: "dc-negative", label: "−", kind: "power", direction: "bidirectional", position: { x: 47, y: -13 } },
+  { id: "pe", label: "PE", kind: "protective-earth", direction: "bidirectional", position: { x: 0, y: 23, vertical: true } },
+];
+
+const dcRenewables = entries.filter(({ symbolId }) => symbolId === "solar-panel" || symbolId === "solar-battery");
+export const functionalCatalog = [
+  ...entries.map(entry),
+  ...dcRenewables.map((item) => entry({
+    ...item, id: item.id + "-dc", symbolId: item.symbolId + "-dc", terminals: () => renewableDcTerminals,
+  })),
+];

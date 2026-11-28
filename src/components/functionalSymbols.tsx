@@ -1,5 +1,6 @@
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
+import { renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed } from "../simulation/industrialDevices";
 import { controlTerminalOffset, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
@@ -577,6 +578,23 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   }
   if (symbolId === "hvac-chiller") return <g className={mark}><circle cx={x} cy={cy} r="15" />{[0, 60, 120].map((angle) => <path key={angle} d={`M ${x - 13} ${cy} H ${x + 13}`} transform={`rotate(${angle} ${x} ${cy})`} />)}</g>;
 
+  if (symbolId === "solar-panel-dc" || symbolId === "solar-battery-dc") {
+    const panel = symbolId === "solar-panel-dc";
+    return <g className={mark} aria-label={panel ? "DC photovoltaic panel" : "DC battery bank"}>
+      {renewableDcTerminals.map(({ id, position }) => {
+        const offset = position!;
+        const end = id === "pe" ? `V ${cy + 15}` : `H ${x + Math.sign(offset.x) * (panel ? 20 : 5)}`;
+        return <path key={id} data-renewable-dc-lead={id} d={`M ${x + offset.x} ${y + offset.y} ${end}`} />;
+      })}
+      {panel ? <>
+        <rect x={x - 20} y={cy - 15} width="40" height="30" rx="2" />
+        {[-7, 7].map((offset) => <path key={offset} d={`M ${x + offset} ${cy - 15} V ${cy + 15} M ${x - 20} ${cy + offset} H ${x + 20}`} />)}
+      </> : <>
+        <path d={`M ${x - 5} ${cy - 12} V ${cy + 12} M ${x + 5} ${cy - 7} V ${cy + 7}`} />
+        <path d={`M ${x - 20} ${cy + 15} H ${x + 20}`} strokeDasharray="3 2" />
+      </>}
+    </g>;
+  }
   if (symbolId === "solar-panel") return <g className={mark}><rect x={x - 20} y={cy - 15} width="40" height="30" rx="2" />{[-7, 7].map((offset) => <path key={offset} d={`M ${x + offset} ${cy - 15} V ${cy + 15} M ${x - 20} ${cy + offset} H ${x + 20}`} />)}</g>;
   if (symbolId === "solar-controller") return <g className={mark} aria-label="Solar charge controller">
     <rect x={x - 21} y={cy - 14} width="42" height="28" rx="3" />

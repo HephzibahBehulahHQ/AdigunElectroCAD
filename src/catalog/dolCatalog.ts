@@ -111,7 +111,7 @@ export const genericThreePhaseMotor: ElectricalComponentDefinition = {
 
 export const componentLibraryCatalog: ElectricalComponentDefinition[] = [
   ...dolCatalog,
-  ...functionalCatalog.filter(({ id }) => !["panel.din-rail", "cable.tray", "sensor.thermocouple", "sensor.pt100", "sensor.current-transformer", "sensor.load-cell", "hydraulic.pump", "hydraulic.cylinder", "hydraulic.relief-valve"].includes(id)),
+  ...functionalCatalog.filter(({ id }) => !["panel.din-rail", "cable.tray", "sensor.thermocouple", "sensor.pt100", "sensor.current-transformer", "sensor.load-cell", "hydraulic.pump", "hydraulic.cylinder", "hydraulic.relief-valve", "renewable.solar-panel", "renewable.battery-bank"].includes(id)),
   ...physicalComponentCatalog.filter(({ manufacturerRecord }) =>
     !(manufacturerRecord?.series === "S200MT" && /^2CDS27[1-4]006R/.test(manufacturerRecord.orderCode)),
   ),
