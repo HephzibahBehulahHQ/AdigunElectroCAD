@@ -210,3 +210,7 @@ Production browser checks continued with the wired examples:
 - `e35a37c` (`index-DPEQi79_.js`): Exported the three-phase VFD feeder while Wiring was active. The downloaded SVG parsed as XML and contained 22 passive terminal markers, nine power wire paths, solid power-conductor styling, and no interactive anchor groups. Both SVG and PNG were 1100 × 780. Undo restored the blank workspace.
 
 Production browser checks on release `26e070c` verified the wired pilot circuit. START closed its blade and lit the lamp; STOP opened its blade and extinguished the lamp; releasing STOP relit it with START held. Stop restored both default blades. Exact order-number search opened the Siemens contactor preview with coil and auxiliary terminal designations, and the wired Siemens DOL example changed KM1 from de-energized to energized on START. The browser check also exposed crowded vertical pole designations, addressed by fitting their labels to the pole pitch in the preview and canvas.
+
+### Panel meter
+
+Production Studio release `472e83d` matched the Generic Panel meter’s supply, common and signal lead endpoints to their named wiring anchors. [Panel meter lead alignment in Studio](evidence/engineering/engineering-panel-meter-lead-alignment.png)
