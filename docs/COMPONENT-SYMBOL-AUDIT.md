@@ -93,6 +93,10 @@ The selectable Pt100 uses two drawn leads. The existing alarm, transmitter, and 
 
 The Pt100 transmitter example also exercises the resistance transmitter's three leads. Their visible start points match the existing input, output and common pins. The production example still reported 27,648 ADC counts and energized K1 at 100 °C. [Earlier artwork](evidence/engineering/engineering-rtd-transmitter-before.png) · [Updated artwork](evidence/engineering/engineering-rtd-transmitter-after.png)
 
+### Powered flow, level and vibration sensors
+
+The paired 147% Studio captures show the flow, level and vibration symbols with distinct device marks. Each now draws a lead from the body to its existing supply, signal and common anchors. The browser checked all nine lead coordinates and the three simulated readings at the default settings: 16.67 Hz, 12.00 mA and 2.000 m/s². [Before](evidence/engineering/engineering-powered-sensors-before.png) · [After](evidence/engineering/engineering-powered-sensors-after.png) · [Editable comparison](evidence/engineering/engineering-powered-sensors.json)
+
 ### Exact metric line geometry
 
 On a millimetre sheet, select a line and edit **Length (mm)** or **Angle (° clockwise)** under **Panel geometry**. The first endpoint stays fixed. Angles start at the rightward horizontal axis and increase clockwise. With the length field, production Studio resized a diagonal datum from 100 to 125 mm, preserved its direction and restored both lengths through Undo and Redo. [Earlier line](evidence/engineering/engineering-metric-line-before.png) · [Length edited in Studio](evidence/engineering/engineering-metric-line-after.png)
