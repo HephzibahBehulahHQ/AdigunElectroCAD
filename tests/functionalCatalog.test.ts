@@ -28,8 +28,8 @@ describe("functional component catalog", () => {
     expect(markup).toContain("<rect");
   });
   it("contains only executable requested component definitions", () => {
-    expect(functionalCatalog.length).toBe(71);
-    expect(Object.fromEntries(Array.from(new Set(functionalCatalog.map((definition) => definition.category))).map((category) => [category, functionalCatalog.filter((definition) => definition.category === category).length]))).toMatchObject({ "Logic & Control": 20, "Advanced Sensors & Instrumentation": 12, "Pneumatics & Hydraulics": 9, HVAC: 6, "Solar & Renewable Energy": 7, "Safety & Monitoring Devices": 6, "Distribution & Panel Hardware": 7, "Wiring & Cables": 4 });
+    expect(functionalCatalog.length).toBe(72);
+    expect(Object.fromEntries(Array.from(new Set(functionalCatalog.map((definition) => definition.category))).map((category) => [category, functionalCatalog.filter((definition) => definition.category === category).length]))).toMatchObject({ "Logic & Control": 20, "Advanced Sensors & Instrumentation": 12, "Pneumatics & Hydraulics": 9, HVAC: 6, "Solar & Renewable Energy": 8, "Safety & Monitoring Devices": 6, "Distribution & Panel Hardware": 7, "Wiring & Cables": 4 });
     for (const definition of functionalCatalog) {
       expect(definition.simulationSupport).not.toBe("symbol-only");
       expect(hasDedicatedFunctionalSymbol(definition.symbolId)).toBe(true);

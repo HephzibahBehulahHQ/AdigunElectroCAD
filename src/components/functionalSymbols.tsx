@@ -1,6 +1,6 @@
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
-import { renewableDcTerminals } from "../catalog/functionalCatalog";
+import { inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed } from "../simulation/industrialDevices";
 import { controlTerminalOffset, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
@@ -606,6 +606,17 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <text x={x} y={cy + 5} textAnchor="middle" className={text}>CC</text>
   </g>;
   if (symbolId === "solar-battery") return <g className={mark}><path d={`M ${x - 24} ${cy} H ${x - 5} M ${x + 5} ${cy} H ${x + 24} M ${x - 5} ${cy - 12} V ${cy + 12} M ${x + 5} ${cy - 7} V ${cy + 7}`} /></g>;
+  if (symbolId === "solar-inverter-single-phase") return <g className={mark} aria-label="Single-phase DC to AC inverter">
+    <rect x={x - 24} y={cy - 20} width="48" height="40" rx="2" />
+    {inverterTerminals.map(({ id, position }) => {
+      const offset = position!;
+      const end = id === "pe" ? `V ${cy + 20}` : `H ${x + Math.sign(offset.x) * 24}`;
+      return <path key={id} data-inverter-lead={id} d={`M ${x + offset.x} ${y + offset.y} ${end}`} />;
+    })}
+    <path d={`M ${x} ${cy - 20} V ${cy + 20}`} />
+    <text x={x - 12} y={cy + 4} textAnchor="middle" className={text}>DC</text>
+    <text x={x + 12} y={cy + 4} textAnchor="middle" className={text}>~</text>
+  </g>;
   if (symbolId === "solar-inverter") return <g className={mark}><rect x={x - 23} y={cy - 14} width="46" height="28" rx="3" /><text x={x} y={cy + 5} textAnchor="middle" className={text}>DC~</text></g>;
   if (symbolId === "solar-grid-tie") return <g className={mark}><path d={`M ${x - 25} ${cy} H ${x - 7} M ${x + 7} ${cy} H ${x + 25} M ${x - 7} ${cy + 10} L ${x + 7} ${cy - 10}`} /><path d={`M ${x + 20} ${cy - 14} V ${cy + 14}`} /></g>;
 
