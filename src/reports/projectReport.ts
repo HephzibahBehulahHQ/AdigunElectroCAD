@@ -45,11 +45,12 @@ export interface ProjectReport {
   bom: BomLine[];
   wires: WireLine[];
   terminals: TerminalLine[];
+  cutouts: PanelCutoutLine[];
   validation: Array<TopologyIssue & { sheet?: string; drawingTarget?: { graphicId: string; sheetId?: string } }>;
   simulation?: ReturnType<typeof simulationResultsTable>;
 }
 
-export type ReportSection = "bom" | "wires" | "terminals" | "cables" | "validation" | "simulation";
+export type ReportSection = "bom" | "wires" | "terminals" | "cables" | "cutouts" | "validation" | "simulation";
 
 export function simulationResultsTable(
   runs: readonly ProjectCircuitModelRun[], sheets: ElectricalProject["sheets"],
@@ -121,6 +122,8 @@ type PanelShape = {
   points?: SchematicGraphicPoint[];
   bounds: { left: number; top: number; right: number; bottom: number };
 };
+
+type PanelCutoutLine = Pick<PanelShape, "kind" | "bounds"> & { name: string; sheet?: string };
 
 function panelShape(graphic: SchematicGraphic): (PanelShape & { id: string; name: string }) | undefined {
   if (graphic.kind !== "rectangle" && graphic.kind !== "ellipse" && graphic.kind !== "polygon") return undefined;
@@ -277,15 +280,19 @@ function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validat
   return warnings;
 }
 
-function panelCutoutWarnings(document: CircuitDocument): ProjectReport["validation"] {
+function panelCutouts(document: CircuitDocument) {
+  if (document.drawingGrid?.units !== "mm") return [];
+  return (document.graphics ?? []).flatMap(graphic => {
+    const shape = panelShape(graphic);
+    return graphic.panelCutout && shape ? [shape] : [];
+  });
+}
+
+function panelCutoutWarnings(document: CircuitDocument, cutouts: ReturnType<typeof panelCutouts>): ProjectReport["validation"] {
   if (document.drawingGrid?.units !== "mm") return [];
   const boundaries = (document.graphics ?? []).flatMap(graphic => {
     const shape = panelShape(graphic);
     return graphic.panelBoundary && shape?.kind === "rectangle" ? [shape.bounds] : [];
-  });
-  const cutouts = (document.graphics ?? []).flatMap(graphic => {
-    const shape = panelShape(graphic);
-    return graphic.panelCutout && shape ? [shape] : [];
   });
   const warnings: ProjectReport["validation"] = [];
   for (const [index, cutout] of cutouts.entries()) {
@@ -340,6 +347,7 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
     return component && terminal ? `${component.reference}.${terminal.terminal}` : `${componentId}.${terminalId}`;
   };
 
+  const cutouts = panelCutouts(document);
   return {
     bom: [...bomByDefinition.values()].sort((left, right) => left.category.localeCompare(right.category) || left.component.localeCompare(right.component)),
     wires: document.wires.map((wire) => ({
@@ -350,7 +358,8 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
       draftingColor: resolveDraftingStyle(wire, document.draftingLayers).draftingColor,
     })),
     terminals: [...terminals.values()].sort((left, right) => left.reference.localeCompare(right.reference) || left.terminal.localeCompare(right.terminal)),
-    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document), ...panelCutoutWarnings(document)],
+    cutouts,
+    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document), ...panelCutoutWarnings(document, cutouts)],
   };
 }
 
@@ -365,11 +374,27 @@ export function reportCsv(report: ProjectReport, section: ReportSection): string
     const { headers, rows } = cableScheduleTable(report);
     return toCsv(headers, rows);
   }
+  if (section === "cutouts") {
+    const { headers, rows } = panelCutoutTable(report);
+    return toCsv(headers, rows);
+  }
   if (section === "validation") {
     const { headers, rows } = electricalValidationTable(report);
     return toCsv(headers, rows);
   }
   return report.terminals.some((line) => line.sheet) ? toCsv(["Sheet", "Reference", "Terminal", "Kind", "Direction"], report.terminals.map((line) => [line.sheet ?? "", line.reference, line.terminal, line.kind, line.direction])) : toCsv(["Reference", "Terminal", "Kind", "Direction"], report.terminals.map((line) => [line.reference, line.terminal, line.kind, line.direction]));
+}
+
+export function panelCutoutTable(report: ProjectReport): { headers: string[]; rows: string[][] } {
+  const columns = ["Opening", "Shape", "Bounds centre X (mm)", "Bounds centre Y (mm)", "Width (mm)", "Height (mm)"];
+  return {
+    headers: report.projectWide ? ["Sheet", ...columns] : columns,
+    rows: report.cutouts.map(({ name, kind, sheet, bounds: { left, right, top, bottom } }) => {
+      const dimensions = [(left + right) / 2, (top + bottom) / 2, right - left, bottom - top].map(value => String(Number(value.toFixed(4))));
+      const row = [name, kind, ...dimensions];
+      return report.projectWide ? [sheet ?? "", ...row] : row;
+    }),
+  };
 }
 
 export function electricalValidationTable(report: ProjectReport): { headers: string[]; rows: string[][] } {
@@ -429,6 +454,7 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
   const bomByDefinition = new Map<string, BomLine>();
   const wires: WireLine[] = [];
   const terminals: TerminalLine[] = [];
+  const cutouts: PanelCutoutLine[] = [];
   const validation: ProjectReport["validation"] = [];
   const sheetLocations = new Map(sheets.map((sheet, index) => [sheet.id, {
     name: `${sheet.name} · Sheet ${index + 1}`,
@@ -445,6 +471,7 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
     }
     wires.push(...report.wires.map((wire) => ({ ...wire, sheet: name })));
     terminals.push(...report.terminals.map((terminal) => ({ ...terminal, sheet: name })));
+    cutouts.push(...report.cutouts.map(cutout => ({ ...cutout, sheet: name })));
     validation.push(...report.validation.map(issue => ({ ...issue, sheet: name,
       ...(issue.drawingTarget && { drawingTarget: { ...issue.drawingTarget, sheetId: sheet.id } }),
     })));
@@ -526,6 +553,7 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
     bom: [...bomByDefinition.values()].sort((left, right) => left.category.localeCompare(right.category) || left.component.localeCompare(right.component)),
     wires,
     terminals,
+    cutouts,
     validation: [...validation, ...projectContinuationSignalWarnings(project), ...projectSignalDriverConflicts(project).map((message): TopologyIssue => ({ severity: "warning", code: "project-signal-driver-conflict", message })), ...validateProjectContinuations(project).map((message): TopologyIssue => ({ severity: "error", code: "invalid-project-continuation", message }))],
   };
 }

@@ -57,7 +57,7 @@ import { connectedComponentTerminals, replaceCatalogComponent } from "../project
 import { assignProjectCableCore, createProjectContinuation, extendProjectContinuation, findTerminalContinuation, introducedDriverConflict, removeProjectContinuation, updateProjectContinuation, type ProjectTerminalReference } from "../projects/projectContinuations";
 import { prepareStandaloneSchematicSvg, snapshotSchematicSvg } from "../projects/schematicExport";
 import { schematicPrintHtml, workbookPrintHtml } from "../projects/schematicPrint";
-import { componentClearanceWarnings, cableScheduleTable, createProjectReport, createProjectWideReport, electricalValidationTable, reportCsv, simulationResultsTable, wireReportTable, type ProjectReport, type ReportSection } from "../reports/projectReport";
+import { componentClearanceWarnings, cableScheduleTable, createProjectReport, createProjectWideReport, electricalValidationTable, panelCutoutTable, reportCsv, simulationResultsTable, wireReportTable, type ProjectReport, type ReportSection } from "../reports/projectReport";
 import { initialDolState, transitionDol, type DolAction, type DolSimulationState } from "../simulation/dolSimulator";
 import { compare, dacMilliamp, edgeTrigger, levelToMilliamp, logicGate, mathBlock, milliampToPlcRaw, normallyClosed, normallyOpen, outputCoil, setResetLatch, type Comparator, type LogicGate, type MathOperation } from "../simulation/controlLogic";
 import { batteryStateOfCharge, compressorDeliveryLpm, cylinderPosition, damperPosition, directionalValve52, earthLeakageTripped, frlOutletPressureBar, gridTieClosed, humidistatOn, hydraulicCylinderForceN, inverterAcPowerW, lightCurtainClear, phaseHealthy, pumpFlowLpm, reliefValveOpen, safetyRelayEnergized, solarPowerW, thermostatOn, thermalStep, threePhaseCableLossW, threePhaseVoltageDropV, type Direction } from "../simulation/industrialDevices";
@@ -1482,7 +1482,7 @@ export function App() {
     anchor.download = `adigun-electro-cad-${scope}-${section}.csv`;
     anchor.click();
     URL.revokeObjectURL(url);
-    const name = { bom: "BOM", wires: "wire list", terminals: "terminal list", cables: "cable schedule", validation: "electrical validation", simulation: "simulation results" }[section];
+    const name = { bom: "BOM", wires: "wire list", terminals: "terminal list", cables: "cable schedule", cutouts: "panel cutout schedule", validation: "electrical validation", simulation: "simulation results" }[section];
     setNotice(`${scope === "project" ? "Project" : "Active-sheet"} ${name} CSV exported.`);
   };
 
@@ -2871,6 +2871,7 @@ function ProjectReports({ projectName, sheetName, sheetReport, projectReport, si
         <button onClick={() => onExport("wires", scope)}>Export wires CSV</button>
         <button onClick={() => onExport("terminals", scope)}>Export terminals CSV</button>
         {projectScope && <button onClick={() => onExport("cables", "project")}>Export cable schedule CSV</button>}
+        {report.cutouts.length > 0 && <button onClick={() => onExport("cutouts", scope)}>Export cutout schedule CSV</button>}
         <button onClick={() => onExport("validation", scope)}>Export validation CSV</button>
         <button onClick={() => onExport("simulation", scope)}>Export simulation CSV</button>
         <button onClick={onClose}>Close reports</button>
@@ -2880,6 +2881,7 @@ function ProjectReports({ projectName, sheetName, sheetReport, projectReport, si
       <ReportTable title="Bill of materials" headers={["Component", "Category", "Qty", "References"]} rows={report.bom.map((line) => [line.component, line.category, String(line.quantity), line.references.join(", ")])} />
       <ReportTable title="Wire list" {...wireReportTable(report)} />
       {projectScope && <ReportTable title="Cable schedule" {...cableScheduleTable(report)} />}
+      {report.cutouts.length > 0 && <ReportTable title="Panel cutout schedule" {...panelCutoutTable(report)} />}
       <ReportTable title="Electrical validation" emptyMessage="No topology findings in this scope." {...electricalValidationTable(report)} />
       <ReportTable title="Simulation results" emptyMessage="No placed model results in this scope." {...simulationReportFor(scope)} />
       <ReportTable title="Terminal list" headers={projectScope ? ["Sheet", "Reference", "Terminal", "Kind", "Direction"] : ["Reference", "Terminal", "Kind", "Direction"]} rows={report.terminals.map((line) => projectScope ? [line.sheet ?? "", line.reference, line.terminal, line.kind, line.direction] : [line.reference, line.terminal, line.kind, line.direction])} />
