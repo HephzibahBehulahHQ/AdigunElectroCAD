@@ -109,6 +109,10 @@ The **Weigh station acceptance window** project opens from the Studio Projects m
 
 The selectable symbol shows separate A and B windings with A+, A−, B+ and B− drafting terminals. In production Studio, placing the motor from the component bank exposed four distinct terminal IDs. An A+ connection to a power junction stayed attached after dragging the motor. The symbol supports wiring and drafting. [Manufacturer wiring diagram](https://cdn.automationdirect.com/static/manuals/surestepmanual/stp_mtr_ds.pdf) · [Studio capture](evidence/engineering/engineering-four-wire-stepper.png)
 
+### SureServo2 motor and absolute encoder
+
+The SV2L-207N symbol separates its four power-connector positions from the seven connected positions of the motor-side encoder connector. In production Studio, placing the part showed all eleven labeled terminals. A test wire to U stayed attached as the motor moved, and a separate test wire attached to encoder position 7. The screenshot is a drafting fixture for terminal selection and attachment. [Manufacturer wiring manual](https://cdn.automationdirect.com/static/manuals/sureservo2/ch3.pdf) · [Studio capture](evidence/engineering/engineering-sureservo2.png)
+
 ### Hydraulic pump, cylinder and relief
 
 The editable drawing shows six hydraulic ports and a pump outlet branched to the cylinder cap end and the relief inlet. Production Studio showed 9.00 L/min at 1,000 rpm, 19,635.0 N at 100 bar with a 50 mm bore, and relief setpoint activation at 180 bar. The pump calculation assumes 90% volumetric efficiency. Each device calculates from its configured properties. [Editable drawing](../public/examples/hydraulic-pump-cylinder-relief.json) · [Studio capture](evidence/engineering/engineering-hydraulic-ports.png)
