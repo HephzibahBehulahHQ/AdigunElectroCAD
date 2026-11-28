@@ -69,6 +69,14 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <path d={`M ${x + 47} ${y} H ${x + phaseOffset + 6}`} />
     </g>;
   }
+  if (symbolId === "motor-sureservo2-absolute") return <g className={mark} aria-label="SureServo2 motor and absolute encoder" transform={`translate(${x} ${y})`}>
+    <circle cx={-13} r={19} fill="none" />
+    <path d="M -47 -27 H -24 V -16 M -47 -9 H -30 M -47 9 H -30 M -47 27 H -24 V 16 M 6 0 H 18" />
+    <rect x={18} y={-43} width={17} height={86} rx={3} fill="none" />
+    {[-39, -26, -13, 0, 13, 26, 39].map((pinY) => <path key={pinY} d={`M 35 ${pinY} H 47`} />)}
+    <text x={-13} y={4} textAnchor="middle" className={text}>M</text>
+    <text x={26} y={4} textAnchor="middle" className={text}>E</text>
+  </g>;
   if (symbolId === "motor-stepper-bipolar") return <g className={mark} aria-label="Four-wire bipolar stepper motor" transform={`translate(${x} ${y})`}>
     <circle r={25} fill="none" />
     {[-13, 13].map((phaseY) => <path key={phaseY} transform={`translate(0 ${phaseY}) scale(1 ${phaseY < 0 ? 1 : -1})`}

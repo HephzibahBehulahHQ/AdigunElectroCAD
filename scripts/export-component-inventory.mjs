@@ -32,7 +32,7 @@ const records = catalog.componentCatalog.map(definition => {
     recordKind: verified ? "manufacturer-part" : orderCode ? "manufacturer-candidate" : id.startsWith("user.") ? "custom-profile" : visible.has(id) ? "engineering-profile" : "legacy-definition",
     manufacturer: manufacturer ?? null, series: series ?? null, orderCode: orderCode ?? null,
     sources: links, references: standardsReferences, symbolFamily: symbolId,
-    terminals, verifiedPhysicalTerminalMap: !!verified, internalTopology: verified?.topology ?? (verified ? { nodes: [], branches: [], reason: verified.terminalMap } : null), sourceRevision: verified?.documentRevision ?? null,
+    terminals, verifiedPhysicalTerminalMap: verified?.terminalMap === "verified", internalTopology: verified?.topology ?? (verified ? { nodes: [], branches: [], reason: verified.terminalMap } : null), sourceRevision: verified?.documentRevision ?? null,
     model: simulationModelId, support: simulationSupport, simulationNotes: documentation, properties: propertiesSchema,
     status: verified ? (verified.terminalMap === "none-mechanical" ? "source-verified mechanical CAD part" : "source-verified physical terminal map") : orderCode ? "source-referenced; full acceptance pending" : "engineering profile; no manufacturer order code",
   };
@@ -54,8 +54,8 @@ const summary = {
   distinctCandidateOrderCodes: new Set(records.filter(record => record.recordKind === "manufacturer-candidate").map(record => record.manufacturer + ":" + record.orderCode)).size,
   sourceVerifiedManufacturerParts: verifiedParts.filter(record => record.visible).length,
   sourceVerifiedLegacyManufacturerRecords: verifiedParts.filter(record => !record.visible).length,
-  sourceVerifiedMechanicalParts: verifiedParts.filter(record => record.visible && record.support === "symbol-only").length,
-  verifiedPhysicalTerminalMaps: verifiedParts.filter(record => record.visible && record.terminals.length > 0).length,
+  sourceVerifiedMechanicalParts: verifiedParts.filter(record => record.visible && !record.verifiedPhysicalTerminalMap).length,
+  verifiedPhysicalTerminalMaps: verifiedParts.filter(record => record.visible && record.verifiedPhysicalTerminalMap).length,
   customProfiles: records.filter(record => record.recordKind === "custom-profile").length,
   nonSelectableDefinitions: records.filter(record => !record.visible).length,
 };

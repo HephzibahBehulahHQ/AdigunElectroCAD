@@ -47,6 +47,30 @@ const originalProductPages = {
 
 export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
   {
+    id: "automationdirect.sureservo2.sv2l-207n", name: "AutomationDirect SureServo2 SV2L-207N", category: "Motors", referencePrefix: "M",
+    symbolId: "motor-sureservo2-absolute", description: "750 W brushless AC servo motor with an absolute encoder and no holding brake.",
+    terminals: [
+      { id: "u", label: "1 U", kind: "power", direction: "input", position: { x: -47, y: -27 } },
+      { id: "v", label: "2 V", kind: "power", direction: "input", position: { x: -47, y: -9 } },
+      { id: "w", label: "3 W", kind: "power", direction: "input", position: { x: -47, y: 9 } },
+      { id: "pe", label: "4 FG", kind: "protective-earth", direction: "bidirectional", position: { x: -47, y: 27 } },
+      { id: "enc-1", label: "1 T+", kind: "control", direction: "bidirectional", position: { x: 47, y: -39 } },
+      { id: "enc-2", label: "2 BAT+", kind: "control", direction: "input", position: { x: 47, y: -26 } },
+      { id: "enc-4", label: "4 T−", kind: "control", direction: "bidirectional", position: { x: 47, y: -13 } },
+      { id: "enc-5", label: "5 BAT−", kind: "control", direction: "input", position: { x: 47, y: 0 } },
+      { id: "enc-7", label: "7 +5V", kind: "control", direction: "input", position: { x: 47, y: 13 } },
+      { id: "enc-8", label: "8 GND", kind: "control", direction: "bidirectional", position: { x: 47, y: 26 } },
+      { id: "enc-9", label: "9 SH", kind: "shield", direction: "bidirectional", position: { x: 47, y: 39 } },
+    ],
+    propertiesSchema: { ratedPowerW: 750, encoderBits: 24 }, simulationModelId: "none", simulationSupport: "symbol-only",
+    documentation: "Left: power connector positions per SV2C-PA-CON. Right: connected pins of the absolute encoder motor-side quick connector. Positions 3 and 6 are reserved. Drive commutation and encoder protocol are outside the drafting model.",
+    standardsReferences: ["https://cdn.automationdirect.com/static/manuals/sureservo2/ch3.pdf", "https://cdn.automationdirect.com/static/specs/ss2motors.pdf"],
+    manufacturerRecord: {
+      manufacturer: "AutomationDirect", series: "SureServo2", orderCode: "SV2L-207N",
+      sourceUrl: "https://cdn.automationdirect.com/static/manuals/sureservo2/ch3.pdf", terminalMap: "verified", documentRevision: "1st Ed, Rev A",
+    },
+  },
+  {
     id: "motor.stepper-bipolar-four-wire", name: "Bipolar stepper motor · four wire", category: "Motors", referencePrefix: "M",
     symbolId: "motor-stepper-bipolar", description: "Stepper motor with two isolated phase windings and four driver connections.",
     terminals: [
