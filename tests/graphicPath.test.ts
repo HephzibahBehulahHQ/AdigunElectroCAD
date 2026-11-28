@@ -1,5 +1,12 @@
 import { expect, it } from "vitest";
-import { deleteGraphicPathVertex, insertGraphicPathVertex, moveGraphicPathVertex } from "../src/cad/graphicPath";
+import { deleteGraphicPathVertex, graphicPathLength, insertGraphicPathVertex, moveGraphicPathVertex } from "../src/cad/graphicPath";
+
+it("measures diagonal segments and adds the closing edge only for closed profiles", () => {
+  const points = [{ x: -10, y: 0 }, { x: 20, y: 40 }, { x: -10, y: 40 }];
+  expect(graphicPathLength(points)).toBe(80);
+  expect(graphicPathLength(points, true)).toBe(120);
+  expect(graphicPathLength([], true)).toBe(0);
+});
 
 it("inserts a snapped vertex on the nearest polyline segment and ignores distant clicks", () => {
   const points = [{ x: 0, y: 0 }, { x: 100, y: 0 }];

@@ -28,7 +28,7 @@ import type { DrawingGuide } from "../types/electrical";
 import { applyGenericTopologyTerminals, genericTopologyChoices, genericTopologyTerminalsForChange } from "../cad/componentTopology";
 import { toggleComponentSelection } from "../cad/componentSelection";
 import { appendWireRoutePoint, type WireBranchSource } from "../cad/wirePath";
-import { deleteGraphicPathVertex, graphicPathBounds, insertGraphicPathVertex, moveGraphicPathVertex } from "../cad/graphicPath";
+import { deleteGraphicPathVertex, graphicPathBounds, graphicPathLength, insertGraphicPathVertex, moveGraphicPathVertex } from "../cad/graphicPath";
 import { componentsInStackOrder, reorderComponents } from "../cad/componentStack";
 import { circularMountingMarks, duplicateSchematicGraphic, canReorderSchematicGraphics, reorderSchematicGraphic, setSchematicGraphicBounds, type GraphicStackCapabilities, type GraphicStackOrder } from "../cad/graphicOps";
 import { recordProjectEdit, redoProject, undoProject, type ProjectHistory } from "../cad/projectHistory";
@@ -2817,6 +2817,10 @@ function GraphicProperties({ graphic, millimetres, deviceSheets, onAddMountingMa
     <label>Name / tag<input defaultValue={graphic.name} key={`${graphic.id}:${graphic.name}`} maxLength={80} onBlur={(event) => onChange({ name: event.target.value })} /></label>
     <label><input type="checkbox" checked={!graphic.labelHidden} onChange={event => onChange({ labelHidden: !event.target.checked })} /> Show canvas label</label>
     {millimetres && (graphic.kind === "line" || graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon") && <PanelGraphicDimensions graphic={graphic} onGeometryChange={onGeometryChange} />}
+    {millimetres && graphic.points && (graphic.kind === "polyline" || graphic.kind === "polygon") && <label>
+      {graphic.kind === "polygon" ? "Perimeter (mm)" : "Path length (mm)"}
+      <input readOnly value={Number(graphicPathLength(graphic.points, graphic.kind === "polygon").toFixed(4))} />
+    </label>}
     {!graphic.points && <fieldset className="graphic-geometry"><legend>Exact geometry</legend>{(["x1", "y1", "x2", "y2"] as const).map((key) => <label key={key}>{key.toUpperCase()}<input type="number" step="1" defaultValue={graphic[key]} key={`${graphic.id}:${key}:${graphic[key]}`} onBlur={(event) => { if (!event.currentTarget.value.trim()) return; const value = Number(event.currentTarget.value); if (!Number.isFinite(value)) return; const next = { x1: graphic.x1, y1: graphic.y1, x2: graphic.x2, y2: graphic.y2, [key]: value }; onGeometryChange(next.x1, next.y1, next.x2, next.y2); }} /></label>)}</fieldset>}
     <label>Color<input type="color" value={graphic.color} onChange={(event) => onChange({ color: event.target.value })} /></label>
     <div className="annotation-palette" aria-label="Graphic color palette">{palette.map((color) => <button key={color} type="button" aria-label={`Set graphic color ${color}`} title={color} style={{ backgroundColor: color }} onClick={() => onChange({ color })} />)}</div>

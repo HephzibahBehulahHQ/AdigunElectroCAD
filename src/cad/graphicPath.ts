@@ -3,6 +3,17 @@ import { snapDrawingCoordinate } from "./drawingGrid";
 
 export type GraphicPathKind = "polyline" | "polygon";
 
+export function graphicPathLength(points: readonly SchematicGraphicPoint[], closed = false): number {
+  const segmentCount = closed ? points.length : points.length - 1;
+  let length = 0;
+  for (let index = 0; index < segmentCount; index++) {
+    const from = points[index];
+    const to = points[(index + 1) % points.length];
+    length += Math.hypot(to.x - from.x, to.y - from.y);
+  }
+  return length;
+}
+
 export const polygonHasArea = (points: SchematicGraphicPoint[]) => Math.abs(points.reduce((sum, point, index) => { const next = points[(index + 1) % points.length]; return sum + point.x * next.y - next.x * point.y; }, 0)) >= 8;
 
 export function graphicPathBounds(points: SchematicGraphicPoint[]) {
