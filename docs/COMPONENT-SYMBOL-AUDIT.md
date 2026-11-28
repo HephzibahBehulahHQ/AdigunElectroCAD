@@ -1,6 +1,6 @@
 # Component symbol audit
 
-The automated inventory covers 10,685 catalog definitions in 26 categories, including 10,122 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
+The automated inventory covers 10,686 catalog definitions in 26 categories, including 10,123 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
 
 | Electrical family | Definitions | Selectable | Symbol and anchor coverage |
 | --- | ---: | ---: | ---: |
@@ -8,7 +8,7 @@ The automated inventory covers 10,685 catalog definitions in 26 categories, incl
 | Circuit breakers | 43 | 3 | 43 / 43 |
 | Contactors and starters | 3 | 3 | 3 / 3 |
 | Protection devices | 9927 | 9824 | 9927 / 9927 |
-| Motors | 48 | 9 | 48 / 48 |
+| Motors | 49 | 10 | 49 / 49 |
 | Switches and pushbuttons | 38 | 3 | 38 / 38 |
 | Logic and control | 20 | 20 | 20 / 20 |
 | Advanced sensors and instrumentation | 172 | 168 | 172 / 172 |
@@ -112,6 +112,10 @@ The selectable symbol shows separate A and B windings with A+, A−, B+ and B−
 ### SureServo2 motor and absolute encoder
 
 The SV2L-207N symbol separates its four power-connector positions from the seven connected positions of the motor-side encoder connector. In production Studio, placing the part showed all eleven labeled terminals. A test wire to U stayed attached as the motor moved, and a separate test wire attached to encoder position 7. The screenshot is a drafting fixture for terminal selection and attachment. [Manufacturer wiring manual](https://cdn.automationdirect.com/static/manuals/sureservo2/ch3.pdf) · [Studio capture](evidence/engineering/engineering-sureservo2.png)
+
+### Bodine brushed DC motor
+
+In production Studio, the Bodine 0044 showed distinct white, black and frame-earth terminals. A wire to the white lead stayed attached when the motor was moved. [Studio capture](evidence/engineering/engineering-bodine-0044.png)
 
 ### Hydraulic pump, cylinder and relief
 
