@@ -53,7 +53,19 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "motor-01" || symbolId === "motor" || symbolId === "motor-3p" || symbolId === "motor-3phase" || (symbolId.startsWith("motor-") && !symbolId.startsWith("motor-ac-"))) {
     const identifiedMotor = "Siemens SIMOTICS GP 1LE1003-1CB23-4AA4, 7.5 kW, 400 V delta, 14.3 A, 4-pole induction motor";
     const name = componentName?.startsWith("Generic ") ? `${componentName}, three-phase induction motor` : componentName?.startsWith("Siemens SIMOTICS") ? identifiedMotor : componentName ?? (symbolId === "motor-01" ? identifiedMotor : "Three-phase induction motor");
-    return <g className={mark} aria-label={name}><circle cx={x} cy={y} r="20" /><text x={x} y={y - 1} textAnchor="middle" className={text}>M</text><text x={x} y={y + 13} textAnchor="middle" className={text}>3~</text></g>;
+    const modelId = symbolId === "motor-3p" ? "induction-motor-educational-v1" : "catalog-induction-motor";
+    return <g className={mark} aria-label={name}>
+      {["u1", "v1", "w1"].map((id, index) => {
+        const terminal = powerTerminalOffset(modelId, id)!;
+        const rimX = [-12, 0, 12][index];
+        const rimY = rimX === 0 ? -20 : -16;
+        return <path key={id} data-motor-lead={id} d={`M ${x + terminal.x} ${y + terminal.y} V ${y - 23} L ${x + rimX} ${y + rimY}`} />;
+      })}
+      <path data-motor-lead="pe" d={`M ${x + powerTerminalOffset(modelId, "pe")!.x} ${y} H ${x + 20}`} />
+      <circle cx={x} cy={y} r="20" />
+      <text x={x} y={y - 1} textAnchor="middle" className={text}>M</text>
+      <text x={x} y={y + 13} textAnchor="middle" className={text}>3~</text>
+    </g>;
   }
   if (symbolId === "meter" || symbolId.startsWith("meter-")) {
     const kind = typeof properties.measurementKind === "string" ? properties.measurementKind : "Voltage";

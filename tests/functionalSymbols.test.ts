@@ -7,6 +7,17 @@ import { initialDolState } from "../src/simulation/dolSimulator";
 import { genericComponentProfiles } from "../src/catalog/dolCatalog";
 import { modeledCatalog } from "../src/catalog/modeledCatalog";
 import { FunctionalSymbol, hasDedicatedFunctionalSymbol } from "../src/components/functionalSymbols";
+import { powerTerminalOffset } from "../src/cad/componentGeometry";
+
+it("joins three-phase motor artwork to its existing phase and earth anchors", () => {
+  for (const [symbolId, modelId] of [["motor-3p", "induction-motor-educational-v1"], ["motor-01", "catalog-induction-motor"]]) {
+    const markup = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId, x: 100, y: 100 }));
+    for (const id of ["u1", "v1", "w1", "pe"]) {
+      const anchor = powerTerminalOffset(modelId, id)!;
+      expect(markup).toContain(`data-motor-lead="${id}" d="M ${100 + anchor.x} ${100 + anchor.y}`);
+    }
+  }
+});
 
 it("renders each modeled electrical catalog family with a dedicated device symbol", () => {
   const genericOnly = [...new Set(modeledCatalog.map((definition) => definition.symbolId))]
