@@ -266,7 +266,9 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
       {poles.map(({ phase, offset, closed }) => <g key={phase} data-fuse-pole={phase} data-state={closed ? "closed" : "open"}>
         <path d={`M ${x + offset} ${y - 27} V ${y - 10} M ${x + offset} ${y + 10} V ${y + 27}`} />
         <rect x={x + offset - 5} y={y - 10} width="10" height="20" />
-        <path d={closed ? `M ${x + offset - 2} ${y + 7} L ${x + offset + 2} ${y - 7}` : `M ${x + offset} ${y - 6} V ${y + 6}`} />
+        <path data-fuse-element="" d={closed
+          ? `M ${x + offset} ${y - 10} V ${y + 10}`
+          : `M ${x + offset} ${y - 10} V ${y - 3} M ${x + offset} ${y + 3} V ${y + 10}`} />
       </g>)}
     </g>;
   }
