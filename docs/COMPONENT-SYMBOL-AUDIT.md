@@ -95,6 +95,8 @@ Opening the published drawing from the Projects menu reproduced OFF → ON → O
 
 The mounting sheet adds nominal 48 mm side and Ø12 mm thread-envelope references linked to B1. The mounting nuts, thread form and mating connector clearance are beyond this envelope. [Omron E2E NEXT dimensions](https://assets.omron.eu/downloads/latest/datasheet/en/d120_e2e_next_series_datasheet_en.pdf)
 
+The live editor rendered the 48 × 12 mm side and Ø12 mm face. Following the side view's link opened B1 on the detection sheet. The drawing-library test checks both dimensions and both links. [Studio mounting capture](evidence/engineering/engineering-omron-e2e-mounting.png)
+
 ### Passive Pt100 RTD
 
 The selectable Pt100 uses two drawn leads. The existing alarm, transmitter, and dual-probe projects now use this definition for new example instances. The schematic signal carries ideal element resistance, and the second lead remains available for drafting. The production editor displayed 138.51 Ω at 100 °C. [Editor capture](evidence/engineering/engineering-pt100-two-lead.png)

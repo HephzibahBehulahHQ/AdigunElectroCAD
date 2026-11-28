@@ -63,3 +63,16 @@ it("drives the Omron example coil only through the saved detection wire", () => 
   sensor.properties.detected = false;
   expect(coilOutput()).toBe("OFF");
 });
+
+it("keeps the Omron mounting dimensions and device links in the published drawing", () => {
+  const drawing = parseProjectJson(readFileSync(new URL("../public/examples/omron-e2e-detection.json", import.meta.url), "utf8"));
+  const [schematic, mounting] = drawing.sheets;
+  const sensor = schematic.document.components.find(({ reference }) => reference === "B1")!;
+  expect(mounting.document.drawingGrid?.units).toBe("mm");
+  expect(mounting.document.graphics?.map(({ id, kind, x1, x2, y1, y2, deviceLink }) => ({
+    id, kind, width: x2 - x1, height: y2 - y1, deviceLink,
+  }))).toEqual([
+    { id: "sensor-side", kind: "rectangle", width: 48, height: 12, deviceLink: { sheetId: schematic.id, componentId: sensor.id } },
+    { id: "sensor-face", kind: "ellipse", width: 12, height: 12, deviceLink: { sheetId: schematic.id, componentId: sensor.id } },
+  ]);
+});
