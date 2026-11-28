@@ -211,6 +211,17 @@ export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
     standardsReferences: ["IEC 61537"],
   },
   {
+    id: "sensor.pt100-two-lead", name: "Pt100 RTD · two leads", category: "Advanced Sensors & Instrumentation", referencePrefix: "B",
+    symbolId: "sensor-pt100-two-lead", description: "Passive platinum resistance element with two physical connections.",
+    terminals: [
+      { id: "common", label: "WH", kind: "control", direction: "bidirectional", leadColor: "white", position: { x: -47, y: 0 } },
+      { id: "signal", label: "RD", kind: "control", direction: "output", leadColor: "red", position: { x: 47, y: 0 } },
+    ],
+    propertiesSchema: { temperatureC: 20 }, simulationModelId: "sensor-pt100", simulationSupport: "numerical",
+    documentation: "The signal connection carries ideal element resistance in ohms. The second lead is available for drafting. The model excludes measuring current and lead resistance.",
+    standardsReferences: ["IEC 60751", "https://shop.wika.com/media/Operating-instructions/Operating-instructions/Temperature/Resistance-thermometers/oi_tr10_4_en_us.pdf"],
+  },
+  {
     id: "sensor.thermocouple-type-k", name: "Type K thermocouple · two leads", category: "Advanced Sensors & Instrumentation", referencePrefix: "B",
     symbolId: "sensor-thermocouple-two-lead", description: "Passive two-lead Type K probe. The simulation reports differential open-circuit EMF.",
     terminals: [

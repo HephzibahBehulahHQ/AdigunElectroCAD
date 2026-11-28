@@ -344,7 +344,7 @@ describe("placed functional component execution", () => {
 
   it("propagates matching instrumentation units into PLC comparison blocks", () => {
     const document = createDolMotorStarter();
-    document.components.push({ id: "pt100-hot", definitionId: "sensor.pt100", reference: "B1", x: 900, y: 180, rotation: 0, properties: { temperatureC: 100 } });
+    document.components.push({ id: "pt100-hot", definitionId: "sensor.pt100-two-lead", reference: "B1", x: 900, y: 180, rotation: 0, properties: { temperatureC: 100 } });
     document.components.push({ id: "pt100-cool", definitionId: "sensor.pt100", reference: "B2", x: 900, y: 260, rotation: 0, properties: { temperatureC: 20 } });
     document.components.push({ id: "temperature-compare", definitionId: "logic.comparator-greater-than", reference: "CMP1", x: 900, y: 340, rotation: 0, properties: { left: 0, right: 0 } });
     document.wires.push({ id: "hot-signal", from: { componentId: "pt100-hot", terminalId: "signal" }, to: { componentId: "temperature-compare", terminalId: "in-a" }, points: [], netName: "RTD_HOT" });
