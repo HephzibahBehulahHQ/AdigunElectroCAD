@@ -91,6 +91,12 @@ In production Studio, both M12 housing views navigated to X2 and the two-level t
 
 The selectable Pt100 uses two drawn leads. The existing alarm, transmitter, and dual-probe projects now use this definition for new example instances. The schematic signal carries ideal element resistance, and the second lead remains available for drafting. The production editor displayed 138.51 Ω at 100 °C. [Editor capture](evidence/engineering/engineering-pt100-two-lead.png)
 
+The Pt100 transmitter example also exercises the resistance transmitter's three leads. Their visible start points match the existing input, output and common pins. The production example still reported 27,648 ADC counts and energized K1 at 100 °C. [Earlier artwork](evidence/engineering/engineering-rtd-transmitter-before.png) · [Updated artwork](evidence/engineering/engineering-rtd-transmitter-after.png)
+
+### Exact metric line geometry
+
+On a millimetre sheet, select a line and edit **Length (mm)** or **Angle (° clockwise)** under **Panel geometry**. The first endpoint stays fixed. Angles start at the rightward horizontal axis and increase clockwise. With the length field, production Studio resized a diagonal datum from 100 to 125 mm, preserved its direction and restored both lengths through Undo and Redo. [Earlier line](evidence/engineering/engineering-metric-line-before.png) · [Length edited in Studio](evidence/engineering/engineering-metric-line-after.png)
+
 ### Automatic routing, bridge sensor and valve
 
 In production Studio, removing the encoder index wire's saved bends exposed the automatic route. The earlier route crossed the meter body. The corrected route clears the face and ends at the same signal pin. A browser check sampled the rendered SVG path against the meter body bounds. [Automatic route after the fix](evidence/engineering/engineering-published-encoder-auto-route-after.png) · [Earlier route](evidence/engineering/engineering-published-encoder-schematic-before.png)
