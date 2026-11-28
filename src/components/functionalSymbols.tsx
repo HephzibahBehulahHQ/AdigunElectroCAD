@@ -218,7 +218,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     {["l1-in", "l2-in", "l3-in", "u1", "v1", "w1", "pe"].map((terminalId) => {
       const offset = powerTerminalOffset("catalog-variable-frequency-drive", terminalId)!;
       const lead = terminalId === "pe" ? `V ${y + 22}` : `H ${x + Math.sign(offset.x) * 30}`;
-      return <path key={terminalId} d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
+      return <path key={terminalId} data-vfd-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
     })}
     <path d={`M ${x} ${y - 17} V ${y + 17}`} />
     <text x={x - 15} y={y + 5} textAnchor="middle" className={text}>~</text>
