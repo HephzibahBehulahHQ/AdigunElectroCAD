@@ -78,7 +78,7 @@ import { ProjectLibraryPanel } from "../components/ProjectLibraryPanel";
 import { resolveTopLevelMenu, shouldCloseMenuOnPointerLeave, shouldCloseSiblingMenu, shouldPinProjectsMenuOnInteraction } from "./topLevelMenu";
 import type { CircuitDocument, CircuitSheet, ComponentInstance, ElectricalProject, ProjectContinuation, SchematicAnnotation, SchematicGraphic, SchematicGraphicKind, SchematicGraphicPoint, TerminalDefinition, TerminalEndpoint, Wire } from "../types/electrical";
 import { Schematic } from "../components/Schematic";
-import { terminalAnchors, terminalGridReference } from "../cad/terminalAnchors";
+import { terminalAnchors, endpointKey, terminalAnchorGridReference, terminalGridReference } from "../cad/terminalAnchors";
 import { ReversingLab } from "../components/ReversingLab";
 import { StarDeltaLab } from "../components/StarDeltaLab";
 
@@ -507,7 +507,7 @@ export function App() {
     const lockedReason = lockedDraftingEditReason(document, next);
     if (lockedReason) { setNotice(lockedReason); return false; }
     const replaced = replaceSheetDocument(project, activeSheet.id, next);
-    const anchors = terminalAnchors(next);
+    const anchors = new Map(terminalAnchors(next).map(anchor => [endpointKey(anchor.endpoint), anchor]));
     const nextProject = replaced.continuations ? {
       ...replaced,
       continuations: replaced.continuations.flatMap((continuation) => {
@@ -517,8 +517,8 @@ export function App() {
           const definition = component && catalogById.get(component.definitionId);
           const terminalExists = (component?.customTerminals ?? definition?.terminals)?.some((terminal) => terminal.id === point.endpoint.terminalId);
           if (!terminalExists) return [];
-          const anchor = anchors.find((item) => item.endpoint.componentId === point.endpoint.componentId && item.endpoint.terminalId === point.endpoint.terminalId);
-          return [{ ...point, gridReference: anchor ? terminalGridReference(next, point.endpoint) : point.gridReference }];
+          const anchor = anchors.get(endpointKey(point.endpoint));
+          return [{ ...point, gridReference: anchor ? terminalAnchorGridReference(anchor) : point.gridReference }];
         });
         if (points.length < 2) return [];
         return [{ ...continuation, points: points.map((point, index) => ({ ...point, role: index === 0 ? "source" as const : index === points.length - 1 ? "destination" as const : "continuation" as const })) }];
