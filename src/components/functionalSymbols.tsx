@@ -487,6 +487,20 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
 
   if (symbolId.startsWith("pneumatic-valve-")) return <g className={mark}>{symbolId.endsWith("5-2") ? <><rect x={x - 26} y={cy - 15} width="26" height="30" /><rect x={x} y={cy - 15} width="26" height="30" /><path d={`M ${x - 22} ${cy + 8} L ${x - 4} ${cy - 8} M ${x + 4} ${cy - 8} L ${x + 22} ${cy + 8}`} /></> : <><rect x={x - 18} y={cy - 15} width="36" height="30" /><path d={`M ${x - 13} ${cy + 8} L ${x + 13} ${cy - 8} M ${x} ${cy - 15} V ${cy + 15}`} /></>}<circle cx={x - 32} cy={cy} r="4" /><circle cx={x + 32} cy={cy} r="4" /></g>;
   if (symbolId.startsWith("pneumatic-cylinder-")) return <g className={mark}><rect x={x - 24} y={cy - 12} width="34" height="24" /><path d={`M ${x + 10} ${cy} H ${x + 28}`} />{symbolId.endsWith("single") ? <path d={`M ${x - 18} ${cy - 8} L ${x - 10} ${cy + 8} L ${x - 2} ${cy - 8} L ${x + 6} ${cy + 8}`} /> : <path d={`M ${x - 24} ${cy} H ${x + 10}`} />}</g>;
+  if (symbolId === "hydraulic-pump-ported") return <g className={mark} transform={`translate(${x} ${y})`}>
+    <circle r={16} fill="none" />
+    <path d="M -47 0 H -16 M 16 0 H 47" />
+    <path d="M 14 0 L 4 -6 V 6 Z" fill="currentColor" />
+  </g>;
+  if (symbolId === "hydraulic-cylinder-ported") return <g className={mark} transform={`translate(${x} ${y})`}>
+    <rect x={-31} y={-15} width={57} height={28} fill="none" />
+    <path d="M -22 -34 V -15 M 14 -34 V -15 M -5 -15 V 13 M -5 -1 H 43" />
+  </g>;
+  if (symbolId === "hydraulic-relief-ported") return <g className={mark} transform={`translate(${x} ${y})`}>
+    <rect x={-15} y={-12} width={30} height={24} fill="none" />
+    <path d="M -47 0 H -15 M 15 0 H 47 M -10 0 H 10 L 5 -4 M 10 0 L 5 4 M 0 12 V 14 L -4 16 L 4 18 L -4 20 L 0 22 V 24" />
+    <path d="M -24 0 V -22 H 0 V -12" strokeDasharray="3 2" />
+  </g>;
   if (symbolId === "hydraulic-pump") return <g className={mark}><circle cx={x} cy={cy} r="15" /><path d={`M ${x - 8} ${cy + 9} L ${x + 9} ${cy} L ${x - 8} ${cy - 9} Z`} /></g>;
   if (symbolId === "hydraulic-cylinder") return <g className={mark}><rect x={x - 24} y={cy - 12} width="34" height="24" /><path d={`M ${x + 10} ${cy} H ${x + 28} M ${x - 24} ${cy} H ${x + 2}`} /></g>;
   if (symbolId === "hydraulic-relief") return <g className={mark}><path d={`M ${x - 25} ${cy} H ${x - 9} M ${x + 9} ${cy} H ${x + 25} M ${x - 9} ${cy - 10} L ${x + 9} ${cy + 10}`} /><path d={`M ${x - 14} ${cy - 15} L ${x - 7} ${cy - 9} L ${x - 14} ${cy - 3} L ${x - 7} ${cy + 3}`} /></g>;

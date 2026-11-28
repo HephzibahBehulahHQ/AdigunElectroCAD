@@ -3,7 +3,8 @@ import { indexComponentCatalog } from "../src/catalog/catalogSearch";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { componentCatalog, componentLibraryCatalog } from "../src/catalog/dolCatalog";
+import { catalogById, componentCatalog, componentLibraryById, componentLibraryCatalog } from "../src/catalog/dolCatalog";
+import { canConnectTerminals } from "../src/electrical/topology";
 import { terminalAnchors } from "../src/cad/terminalAnchors";
 import { FunctionalSymbol } from "../src/components/functionalSymbols";
 import type { CircuitDocument } from "../src/types/electrical";
@@ -55,6 +56,21 @@ it("audits rendering and terminal identity across selectable and stored definiti
   expect(fallback).toEqual([]);
   expect(badAnchors).toEqual([]);
   expect(badTransforms).toEqual([]);
+});
+
+it("connects hydraulic drafting ports independently of legacy electrical terminals", () => {
+  const document: CircuitDocument = {
+    id: "hydraulic-audit", name: "Hydraulic audit", description: "", revision: 1, wires: [],
+    components: ["hydraulic.pump-ported", "hydraulic.cylinder-ported", "hydraulic.relief-valve-ported", "hydraulic.cylinder"].map((definitionId, index) => ({
+      id: String(index), definitionId, reference: `H${index}`, x: index * 180, y: 0, rotation: 0, properties: {},
+    })),
+  };
+  const outlet = { componentId: "0", terminalId: "pressure" };
+  expect(canConnectTerminals(document, catalogById, outlet, { componentId: "1", terminalId: "cap" }).ok).toBe(true);
+  expect(canConnectTerminals(document, catalogById, outlet, { componentId: "2", terminalId: "pressure" }).ok).toBe(true);
+  const legacyTerminal = catalogById.get("hydraulic.cylinder")!.terminals[0];
+  expect(canConnectTerminals(document, catalogById, outlet, { componentId: "3", terminalId: legacyTerminal.id }).reason).toMatch(/cannot be wired together/);
+  expect(componentLibraryById.has("hydraulic.cylinder")).toBe(false);
 });
 
 it("searches 100,000 synthetic records and bounds the rendered category page", () => {
