@@ -12,10 +12,21 @@ export function ReversingLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
     const interval = window.setInterval(() => setState((previous) => transitionReversing(previous, "tick", 100)), 100);
     return () => window.clearInterval(interval);
   }, [running]);
-  return <section className="console-section reversing-lab" aria-label="Reversing motor starter laboratory" style={{ gridColumn: "1 / -1", minWidth: 0 }}>
-    <strong>Forward / Reverse Motor Starter</strong>
+  return <section className="lab-starter-grid" aria-label="Forward / Reverse Starter laboratory">
+    <section className="lab-panel lab-controls-panel"><h2>Controls</h2>
     <p>Interlocked educational control model · stop and wait for coast-down before changing direction.</p>
-    <svg viewBox="0 0 640 280" role="img" aria-label="Forward and reverse contactors with phase interchange feeding one motor" style={{ width: "100%", maxWidth: 640, background: "#f4f8fc", borderRadius: 6 }}>
+    <div className="auth-actions">
+      <button onClick={() => act(state.breakerClosed ? "open-breaker" : "close-breaker")}>{state.breakerClosed ? "Open Q1" : "Close Q1"}</button>
+      <button onClick={() => act("start-forward")}>START Forward</button>
+      <button onClick={() => act("start-reverse")}>START Reverse</button>
+      <button onClick={() => act("stop")}>STOP Motor</button>
+      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause clock" : "Run clock"}</button>
+      <button onClick={() => act("trip-overload")}>Trip overload</button>
+      <button onClick={() => act("reset-overload")}>Reset overload</button>
+    </div>
+    </section>
+    <figure className="lab-panel lab-diagram-panel">
+    <svg viewBox="0 0 640 280" role="img" aria-label="Forward and reverse contactors with phase interchange feeding one motor" >
       <g fill="none" stroke="#24456b" strokeWidth="3">
         <path d="M100 55H540M200 55V90M440 55V90" />
         <rect x="145" y="90" width="110" height="58" stroke={state.contactor === "forward" ? "#15803d" : "#24456b"} />
@@ -31,18 +42,12 @@ export function ReversingLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
         <text x="320" y="174">Mutual interlock</text><text x="320" y="250">M</text>
       </g>
     </svg>
-    <div className="auth-actions">
-      <button onClick={() => onLoadCircuit(applyReversingState(createReversingCircuit(), state))}>Copy power circuit to new editable sheet</button>
-      <button onClick={() => act(state.breakerClosed ? "open-breaker" : "close-breaker")}>{state.breakerClosed ? "Open Q1" : "Close Q1"}</button>
-      <button onClick={() => act("start-forward")}>START Forward</button>
-      <button onClick={() => act("start-reverse")}>START Reverse</button>
-      <button onClick={() => act("stop")}>STOP Motor</button>
-      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause clock" : "Run clock"}</button>
-      <button onClick={() => act("trip-overload")}>Trip overload</button>
-      <button onClick={() => act("reset-overload")}>Reset overload</button>
-    </div>
+    </figure>
+    <section className="lab-panel lab-results-panel"><h2>Live results</h2>
     <p aria-live="polite">{state.notice}</p>
     <p>The copied sheet is independent and includes Boolean commands through the overload NC permit. Physical coil-voltage, holding/interlock wiring and overload power poles remain incomplete.</p>
     <p>KM1: {state.contactor === "forward" ? "ON" : "OFF"} · KM2: {state.contactor === "reverse" ? "ON" : "OFF"} · Speed: {state.speedRpm.toFixed(0)} rpm · Time: {(state.elapsedMs / 1000).toFixed(1)} s</p>
+      <div className="auth-actions"><button className="lab-copy" onClick={() => onLoadCircuit(applyReversingState(createReversingCircuit(), state))}>Copy circuit to Studio</button></div>
+    </section>
   </section>;
 }
