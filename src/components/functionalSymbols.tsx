@@ -1,4 +1,5 @@
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
+import { catalogById } from "../catalog/dolCatalog";
 import { fusePoleClosed } from "../simulation/industrialDevices";
 import { controlTerminalOffset, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
@@ -29,7 +30,18 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   const cy = y - 13;
   if (!hasDedicatedFunctionalSymbol(symbolId)) return null;
 
-  if (symbolId === "power-supply" || symbolId === "power-supply-01") return <g className={mark} aria-label="Siemens SITOP PSU100C 24 V DC power supply"><rect x={x - 29} y={cy - 21} width="58" height="42" rx="4" /><path d={`M ${x - 16} ${cy} H ${x + 16} M ${x - 8} ${cy - 8} H ${x + 8} M ${x} ${cy - 14} V ${cy - 2}`} /><text x={x} y={cy + 15} textAnchor="middle" className={text}>DC</text></g>;
+  if (symbolId === "power-supply" || symbolId === "power-supply-01") {
+    const definition = catalogById.get("iec.dc-control-supply.01")!;
+    return <g className={mark} aria-label="Siemens SITOP PSU100C 24 V DC power supply">
+      <rect x={x - 29} y={y - 25} width="58" height="62" rx="4" />
+      {definition.terminals.map(({ id, position }) => {
+        const offset = position ?? controlTerminalOffset(definition.simulationModelId, id)!;
+        return <path key={id} data-supply-lead={id} d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 29}`} />;
+      })}
+      <path d={`M ${x - 16} ${y + 3} H ${x + 16} M ${x - 8} ${y - 5} H ${x + 8} M ${x} ${y - 11} V ${y + 1}`} />
+      <text x={x} y={y + 20} textAnchor="middle" className={text}>DC</text>
+    </g>;
+  }
   if (symbolId === "control-supply") return <g className={mark} aria-label="Isolated AC control supply"><circle cx={x} cy={cy} r="13" /><path d={`M ${x - 9} ${cy} Q ${x - 4} ${cy - 12} ${x} ${cy} T ${x + 9} ${cy}`} /></g>;
   if (symbolId === "user-indicator-lamp") {
     const color = typeof properties.color === "string" && /^#[0-9a-f]{6}$/i.test(properties.color) ? properties.color : "#64748b";
