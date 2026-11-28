@@ -47,6 +47,24 @@ const originalProductPages = {
 
 export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
   {
+    id: "bodine.34r-wx.1025", name: "Bodine 34R-WX single-phase gearmotor 1025", category: "Motors", referencePrefix: "M",
+    symbolId: "motor-bodine-psc", description: "115 V single-phase reversible permanent-split-capacitor gearmotor with three motor leads and frame earth.",
+    terminals: [
+      { id: "red", label: "RD", kind: "power", direction: "bidirectional", position: { x: -47, y: -16 } },
+      { id: "black", label: "BK", kind: "power", direction: "bidirectional", position: { x: -47, y: 0 } },
+      { id: "blue", label: "BU", kind: "power", direction: "bidirectional", position: { x: -47, y: 16 } },
+      { id: "pe", label: "PE", kind: "protective-earth", direction: "bidirectional", position: { x: 47, y: 0 } },
+    ],
+    propertiesSchema: { ratedVoltageV: 115, frequencyHz: 60, ratedCurrentA: 1.7, ratedOutputSpeedRpm: 31, gearRatio: 55, capacitorPartNumber: "49401112" },
+    simulationModelId: "none", simulationSupport: "symbol-only",
+    documentation: "Diagram 07410072 identifies red and black as the reversing leads, blue as the common lead and green/yellow as frame earth. The listed run capacitor is external. This profile supports drafting.",
+    standardsReferences: ["https://www.bodine-electric.com/products/ac-parallel-shaft-gearmotors/34r-wx-series-parallel-shaft-ac-gearmotor/1025/", "https://www.bodine-electric.com/core/files/bodineelectric/cart/471d2e4d7a1d95709d0d19236bc88033.pdf"],
+    manufacturerRecord: {
+      manufacturer: "Bodine Electric", series: "34R-WX", orderCode: "1025",
+      sourceUrl: "https://www.bodine-electric.com/core/files/bodineelectric/cart/471d2e4d7a1d95709d0d19236bc88033.pdf", terminalMap: "verified", documentRevision: "Diagram 07410072",
+    },
+  },
+  {
     id: "bodine.24a.0044", name: "Bodine 24A PMDC motor 0044", category: "Motors", referencePrefix: "M",
     symbolId: "motor-bodine-pmdc", description: "24 V permanent-magnet brushed DC motor with two reversible armature leads and frame earth.",
     terminals: [
