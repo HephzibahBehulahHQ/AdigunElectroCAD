@@ -22,6 +22,20 @@ it("stores a route along the terminal axes when creating a new diagonal wire", (
   expect(automaticWireBends(from, to, [])).toEqual([]);
 });
 
+it("approaches the meter signal pin without crossing the connected meter body", () => {
+  const meter = { id: "meter", definitionId: "generic.iec.panel-meter", reference: "P1", x: 710, y: 450, rotation: 0 as const, properties: {} };
+  const from = { endpoint: { componentId: "encoder", terminalId: "phase-z" }, x: 507, y: 342 };
+  const to = { endpoint: { componentId: meter.id, terminalId: "signal" }, x: 757, y: 450 };
+  const obstacles = wireRouteObstacles([meter]);
+  expect(wireRouteObstructions(from, to, [], obstacles)).toEqual(["meter"]);
+  const route = newWireRoute(from, to, obstacles);
+  expect(route?.points.length).toBeGreaterThan(0);
+  expect(wireRouteObstructions(from, to, route!.points, obstacles)).toEqual([]);
+  const approach = orthogonalWireVertices(from, to, route!.points).at(-2)!;
+  expect(approach.x).toBeGreaterThan(meter.x + 22);
+  expect(approach.y).toBe(to.y);
+});
+
 it("rotates and translates power anchors without changing saved wire topology", () => {
   const document = createTwoMotorSequence(), wires = JSON.stringify(document.wires);
   const anchor = () => terminalAnchors(document).find(a => a.endpoint.componentId === "km1" && a.endpoint.terminalId === "l1-in")!;

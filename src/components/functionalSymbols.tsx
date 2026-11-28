@@ -1,6 +1,6 @@
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { fusePoleClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -80,10 +80,10 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     return <g className={mark} aria-label={`Digital panel meter, ${kind}, ${!faulted && Number.isFinite(reading) ? reading.toFixed(Math.abs(reading) < 1 ? 3 : 1) : "invalid"} ${unit}`}>
       {["supply", "common", "signal"].map((terminalId) => {
         const offset = controlTerminalOffset("catalog-panel-meter", terminalId)!;
-        const rimX = Math.sqrt(22 ** 2 - offset.y ** 2) * Math.sign(offset.x);
+        const rimX = Math.sqrt(panelMeterBodyRadius ** 2 - offset.y ** 2) * Math.sign(offset.x);
         return <path key={terminalId} d={`M ${x + offset.x} ${y + offset.y} H ${x + rimX}`} />;
       })}
-      <circle cx={x} cy={y} r="22" />
+      <circle cx={x} cy={y} r={panelMeterBodyRadius} />
       <path d={`M ${x - 13} ${y + 9} A 16 16 0 0 1 ${x + 13} ${y + 9}`} />
       {faulted ? <path d={`M ${x - 4} ${y - 5} l 8 8 m 0 -8 l -8 8`} /> : <path d={`M ${x} ${y + 5} L ${needleX} ${needleY}`} />}
       <circle cx={x} cy={y + 5} r="2" />
