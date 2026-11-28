@@ -2777,11 +2777,13 @@ function PanelGraphicDimensions({ graphic, onGeometryChange }: {
   const width = Math.abs(graphic.x2 - graphic.x1);
   const height = Math.abs(graphic.y2 - graphic.y1);
   const length = Math.hypot(width, height);
+  const heading = (Math.atan2(graphic.y2 - graphic.y1, graphic.x2 - graphic.x1) * 180 / Math.PI + 360) % 360;
   const fields = { "Centre X": centreX, "Centre Y": centreY, Width: width, Height: height, Length: length };
-  const update = (name: keyof typeof fields | "Diameter", value: number) => {
-    if (name === "Length") {
-      const angle = Math.atan2(graphic.y2 - graphic.y1, graphic.x2 - graphic.x1);
-      onGeometryChange(graphic.x1, graphic.y1, graphic.x1 + Math.cos(angle) * value, graphic.y1 + Math.sin(angle) * value);
+  const update = (name: keyof typeof fields | "Diameter" | "Angle", value: number) => {
+    if (name === "Length" || name === "Angle") {
+      const angle = name === "Angle" ? (value % 360) * Math.PI / 180 : Math.atan2(graphic.y2 - graphic.y1, graphic.x2 - graphic.x1);
+      const span = name === "Length" ? value : length;
+      onGeometryChange(graphic.x1, graphic.y1, graphic.x1 + Math.cos(angle) * span, graphic.y1 + Math.sin(angle) * span);
       return;
     }
     const nextX = name === "Centre X" ? value : centreX;
@@ -2790,11 +2792,11 @@ function PanelGraphicDimensions({ graphic, onGeometryChange }: {
     const nextHeight = name === "Height" || name === "Diameter" ? value : height;
     onGeometryChange(nextX - nextWidth / 2, nextY - nextHeight / 2, nextX + nextWidth / 2, nextY + nextHeight / 2);
   };
-  const field = (name: keyof typeof fields | "Diameter", value: number | undefined) => {
+  const field = (name: keyof typeof fields | "Diameter" | "Angle", value: number | undefined) => {
     const display = value === undefined ? "" : Number(value.toFixed(8));
-    return <label key={name}>{name} (mm)
+    return <label key={name}>{name} {name === "Angle" ? "(° clockwise)" : "(mm)"}
       <input type="number" step="any" key={graphic.id + ":" + name + ":" + value} defaultValue={display}
-        min={name.startsWith("Centre") ? undefined : 0.1} onBlur={event => {
+        min={name === "Angle" || name.startsWith("Centre") ? undefined : 0.1} onBlur={event => {
           const input = event.currentTarget;
           if (!input.value || !input.validity.valid) { input.value = String(display); return; }
           if (input.valueAsNumber !== display) update(name, input.valueAsNumber);
@@ -2802,7 +2804,7 @@ function PanelGraphicDimensions({ graphic, onGeometryChange }: {
     </label>;
   };
   return <fieldset className="graphic-geometry"><legend>Panel geometry</legend>
-    {graphic.kind === "line" ? field("Length", length) : (["Centre X", "Centre Y", "Width", "Height"] as const).map(name => field(name, fields[name]))}
+    {graphic.kind === "line" ? <>{field("Length", length)}{field("Angle", heading)}</> : (["Centre X", "Centre Y", "Width", "Height"] as const).map(name => field(name, fields[name]))}
     {graphic.kind === "ellipse" && field("Diameter", Math.abs(width - height) < 1e-8 ? width : undefined)}
     {graphic.kind === "polygon" && <p>Changing the width or height scales the profile on that axis.</p>}
   </fieldset>;
