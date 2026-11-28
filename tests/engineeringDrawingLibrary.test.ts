@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { engineeringDrawings } from "../src/projects/engineeringDrawings";
 import { parseProjectJson } from "../src/projects/projectSerialization";
+import { catalogById } from "../src/catalog/dolCatalog";
+import { executeCircuitModels } from "../src/simulation/circuitModels";
 
 it("lists every published native drawing exactly once and loads the matching project", () => {
   const directory = new URL("../public/examples/", import.meta.url);
@@ -43,4 +45,21 @@ it("preserves the Bodine side envelope dimensions and schematic link", () => {
   expect(pilotEnd.x - pilotStart.x).toBeCloseTo(3.175, 5);
   expect(2 * (365 - shaftStart.y)).toBeCloseTo(7.9248, 5);
   expect(shaftTip.x - face.x).toBeCloseTo(23.876, 5);
+});
+
+it("drives the Omron example coil only through the saved detection wire", () => {
+  const drawing = parseProjectJson(readFileSync(new URL("../public/examples/omron-e2e-detection.json", import.meta.url), "utf8"));
+  const { document } = drawing.sheets[0];
+  const sensor = document.components.find(({ reference }) => reference === "B1")!;
+  const coilOutput = () => executeCircuitModels(document, catalogById).find(({ reference }) => reference === "Q1")?.output.value;
+  expect(coilOutput()).toBe("OFF");
+  sensor.properties.detected = true;
+  expect(coilOutput()).toBe("ON");
+  const [wire] = document.wires;
+  document.wires = [];
+  expect(coilOutput()).toBe("OFF");
+  document.wires = [wire];
+  expect(coilOutput()).toBe("ON");
+  sensor.properties.detected = false;
+  expect(coilOutput()).toBe("OFF");
 });
