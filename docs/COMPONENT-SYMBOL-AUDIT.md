@@ -91,6 +91,10 @@ The HBK mounting view navigated to the five-wire bridge circuit. Entering a forc
 
 The Festo mounting view linked to the five-wire coil test. Energizing V2 changed the pneumatic paths from 1 ↔ 2 and 4 ↔ 5 to 1 ↔ 4 and 2 ↔ 3. Releasing the command restored the original paths. [Editable Festo drawing](../public/examples/festo-vovg-coil-test.json) · [Energized valve capture](evidence/engineering/engineering-festo-coil-energized.png)
 
+### Safety relay contact states
+
+The PNOZ artwork shows individual blades for 13–14, 23–24, 33–34 and 41–42. In the educational reset circuit, Studio scanned the released reset switch, then closed the three normally open blades and opened the auxiliary blade on a reset edge. Interrupting the wired channel restored all four blades to their resting states. [Earlier artwork](evidence/engineering/engineering-safety-relay-before.png) · [Updated resting state](evidence/engineering/engineering-safety-relay-after.png) · [Live reset](evidence/engineering/engineering-safety-relay-reset.png) · [Editable reset circuit](evidence/engineering/engineering-safety-relay-reset.json)
+
 The deployed analog loopback on `968c7bc` loaded in the editor. With simulation running, PLC1 displayed `AI0 0` and `Q0 ON` for `EQ AI0 0; OUT Q0`. Stop and Undo restored the blank test canvas.
 
 On production release `e0eedd9`, the existing Insert command placed a three-phase supply and a generic variable-frequency drive selected through the catalog. Wiring connected supply L1 to drive L1. Wire Properties changed the conductor to `#1565c0` and reconnected its target to drive L2. Editing X moved the drive from 180 to 367 drawing units. After browser reload and File → Load local save, the canvas still showed the drive at X 367, Y 280, and the wire inspector showed the saved color and both terminal IDs. This was a local drafting check with one conductor. Full three-phase operation and pointer drag were outside this check.
