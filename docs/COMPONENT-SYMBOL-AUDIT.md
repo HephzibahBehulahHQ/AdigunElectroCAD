@@ -1,6 +1,6 @@
 # Component symbol audit
 
-The automated inventory covers 10,687 catalog definitions in 26 categories, including 10,124 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
+The automated inventory covers 10,689 catalog definitions in 26 categories, including 10,124 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
 
 | Electrical family | Definitions | Selectable | Symbol and anchor coverage |
 | --- | ---: | ---: | ---: |
@@ -14,7 +14,7 @@ The automated inventory covers 10,687 catalog definitions in 26 categories, incl
 | Advanced sensors and instrumentation | 172 | 168 | 172 / 172 |
 | Pneumatics and hydraulics | 12 | 9 | 12 / 12 |
 | HVAC | 6 | 6 | 6 / 6 |
-| Solar and renewable energy | 5 | 5 | 5 / 5 |
+| Solar and renewable energy | 7 | 5 | 7 / 7 |
 | Safety and monitoring | 6 | 6 | 6 / 6 |
 | Distribution and panel hardware | 24 | 23 | 24 / 24 |
 | Wiring and cables | 6 | 5 | 6 / 6 |
@@ -228,5 +228,7 @@ In production Studio release `47e8334`, the Generic Proximity sensor's +24 V, 0 
 In production Studio release `103c90e`, each drawn input, output and common lead on the thermostat, humidistat and damper actuator met the corresponding wiring anchor. The browser checked nine endpoints across the three placed symbols. [HVAC control lead alignment in Studio](evidence/engineering/engineering-hvac-control-lead-alignment.png)
 
 ### Solar charge controller
+
+New solar panel and battery bank placements have positive and negative DC terminals and a separate protective-earth anchor. The earlier definitions remain available when opening drawings saved with their original terminal IDs.
 
 In production Studio release `978c84b`, the solar charge controller showed IN, OUT and COM leads. The browser confirmed that each of the three rendered lead endpoints met its named wiring anchor. [Charge controller lead alignment in Studio](evidence/engineering/engineering-solar-controller-lead-alignment.png)
