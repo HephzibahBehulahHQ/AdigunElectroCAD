@@ -77,6 +77,29 @@ it.each([
   for (const { endpoint, x, y } of anchors) expect(leads.get(endpoint.terminalId)).toEqual([x, y]);
 });
 
+it("aligns each selectable breaker pole with its upper and lower wiring anchors", () => {
+  const pointKey = (x: number, y: number) => `${x},${y}`;
+  const mismatches: string[] = [];
+  for (const definition of componentLibraryCatalog.filter(({ symbolId }) => symbolId.startsWith("breaker-"))) {
+    const document: CircuitDocument = {
+      id: "breaker-audit", name: "Breaker audit", description: "", revision: 1, wires: [],
+      components: [{ id: "breaker", definitionId: definition.id, reference: "Q1", x: 280, y: 350, rotation: 0, properties: definition.propertiesSchema }],
+    };
+    const rendered = renderToStaticMarkup(createElement(FunctionalSymbol, {
+      symbolId: definition.symbolId, x: 280, y: 350, properties: definition.propertiesSchema,
+    }));
+    const poles = [...rendered.matchAll(/data-pole="([^"]+)"><path data-breaker-contact="" d="M ([\d.-]+) ([\d.-]+)[^"]+ M ([\d.-]+) [\d.-]+ V ([\d.-]+)"/g)];
+    const endpoints = poles.flatMap(([, kind, upperX, upperY, lowerX, lowerY]) => [
+      `${kind}:${pointKey(+upperX, +upperY)}`, `${kind}:${pointKey(+lowerX, +lowerY)}`,
+    ]).sort();
+    const neutralIds = new Set(definition.terminals.filter(({ label }) => /^(?:\d+\s*)?N$/.test(label)).map(({ id }) => id));
+    const anchors = terminalAnchors(document).filter(({ power }) => power)
+      .map(({ endpoint, x, y }) => `${neutralIds.has(endpoint.terminalId) ? "neutral" : "protected"}:${pointKey(x, y)}`).sort();
+    if (JSON.stringify(anchors) !== JSON.stringify(endpoints)) mismatches.push(definition.id);
+  }
+  expect(mismatches.length, mismatches.slice(0, 12).join(", ")).toBe(0);
+});
+
 it("connects hydraulic drafting ports independently of legacy electrical terminals", () => {
   const document: CircuitDocument = {
     id: "hydraulic-audit", name: "Hydraulic audit", description: "", revision: 1, wires: [],

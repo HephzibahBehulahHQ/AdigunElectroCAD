@@ -304,7 +304,7 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
         const poleX = x + offset;
         const neutral = Boolean(sourcedPoles?.[2]) && index === (properties.neutralSide === "left" ? 0 : poles - 1);
         return <g key={offset} data-pole={neutral ? "neutral" : "protected"}>
-          <path d={poleContactPath(poleX, y, closed)} />
+          <path data-breaker-contact="" d={poleContactPath(poleX, y, closed)} />
           {!neutral && <path d={`M ${poleX - 3} ${y - 22} l 6 6 m -6 0 l 6 -6`} />}
         </g>;
       })}
