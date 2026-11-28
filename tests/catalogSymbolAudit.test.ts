@@ -77,10 +77,10 @@ it.each([
   for (const { endpoint, x, y } of anchors) expect(leads.get(endpoint.terminalId)).toEqual([x, y]);
 });
 
-it("aligns each selectable breaker pole with its upper and lower wiring anchors", () => {
+it("aligns each selectable breaker and disconnector pole with its wiring anchors", () => {
   const pointKey = (x: number, y: number) => `${x},${y}`;
   const mismatches: string[] = [];
-  for (const definition of componentLibraryCatalog.filter(({ symbolId }) => symbolId.startsWith("breaker-"))) {
+  for (const definition of componentLibraryCatalog.filter(({ symbolId }) => /^(breaker-|switch-disconnector-)/.test(symbolId))) {
     const document: CircuitDocument = {
       id: "breaker-audit", name: "Breaker audit", description: "", revision: 1, wires: [],
       components: [{ id: "breaker", definitionId: definition.id, reference: "Q1", x: 280, y: 350, rotation: 0, properties: definition.propertiesSchema }],
@@ -88,13 +88,16 @@ it("aligns each selectable breaker pole with its upper and lower wiring anchors"
     const rendered = renderToStaticMarkup(createElement(FunctionalSymbol, {
       symbolId: definition.symbolId, x: 280, y: 350, properties: definition.propertiesSchema,
     }));
-    const poles = [...rendered.matchAll(/data-pole="([^"]+)"><path data-breaker-contact="" d="M ([\d.-]+) ([\d.-]+)[^"]+ M ([\d.-]+) [\d.-]+ V ([\d.-]+)"/g)];
+    const poles = [...rendered.matchAll(/(?:data-pole="([^"]+)"><path data-breaker-contact|data-disconnector-contact)="" d="M ([\d.-]+) ([\d.-]+)[^"]+ M ([\d.-]+) [\d.-]+ V ([\d.-]+)"/g)];
     const endpoints = poles.flatMap(([, kind, upperX, upperY, lowerX, lowerY]) => [
-      `${kind}:${pointKey(+upperX, +upperY)}`, `${kind}:${pointKey(+lowerX, +lowerY)}`,
+      `${kind ?? "phase"}:${pointKey(+upperX, +upperY)}`, `${kind ?? "phase"}:${pointKey(+lowerX, +lowerY)}`,
     ]).sort();
     const neutralIds = new Set(definition.terminals.filter(({ label }) => /^(?:\d+\s*)?N$/.test(label)).map(({ id }) => id));
     const anchors = terminalAnchors(document).filter(({ power }) => power)
-      .map(({ endpoint, x, y }) => `${neutralIds.has(endpoint.terminalId) ? "neutral" : "protected"}:${pointKey(x, y)}`).sort();
+      .map(({ endpoint, x, y }) => {
+        const kind = definition.symbolId.startsWith("switch-disconnector-") ? "phase" : neutralIds.has(endpoint.terminalId) ? "neutral" : "protected";
+        return `${kind}:${pointKey(x, y)}`;
+      }).sort();
     if (JSON.stringify(anchors) !== JSON.stringify(endpoints)) mismatches.push(definition.id);
   }
   expect(mismatches.length, mismatches.slice(0, 12).join(", ")).toBe(0);
