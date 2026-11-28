@@ -2704,7 +2704,7 @@ function GraphicDeviceProperties({ graphic, millimetres, sheets, onChange, onNav
   };
   return <fieldset className="graphic-geometry graphic-device-properties">
     <legend>Device footprint</legend>
-    <label>Schematic device<select value={current} onChange={event => onChange(devices.find(device => key(device.link) === event.target.value)?.link)}>
+    <label>Schematic device<select value={current} title={linked?.name} onChange={event => onChange(devices.find(device => key(device.link) === event.target.value)?.link)}>
       <option value="">Unlinked</option>
       {current && !linked && <option value={current}>Unresolved device link</option>}
       {devices.map(device => <option key={key(device.link)} value={key(device.link)}>{device.name}</option>)}
