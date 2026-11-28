@@ -42,6 +42,7 @@ The live Projects menu opens the published native drawings. The starter workbook
 | Schneider Acti9 A9F74416 (four-pole) | The earlier bar across the four conductors is replaced by individual protective marks and a dashed mechanical link on the canvas and in the catalog preview. | [Before](evidence/engineering/engineering-breaker-before.png) · [After](evidence/engineering/engineering-breaker-after.png) |
 | Thermal overload F1 | The revised symbol distinguishes the heater paths and the auxiliary contact paths while retaining the connected pins. | [Before](evidence/engineering/engineering-overload-before.png) · [After](evidence/engineering/engineering-overload-after.png) |
 | Six-lead motor M1 | The generic motor outline is replaced by three separate windings between U1/V1/W1 and U2/V2/W2, with separate PE. The later star capture shows the shared junction dot. | [Before](evidence/engineering/engineering-six-lead-motor-before.png) · [After](evidence/engineering/engineering-six-lead-motor-after.png) · [Star junction](evidence/engineering/engineering-six-lead-star-junction.png) |
+| Siemens SIMOTICS three-phase motor M1 | Three phase leads and the separate PE lead reach their existing terminal coordinates. The production check compared the first point of each SVG lead with its terminal marker. | [Before](evidence/engineering/engineering-dol-induction-motor-before.png) · [After](evidence/engineering/engineering-dol-induction-motor-after.png) |
 
 Exercise the three-pole breaker and overload in the [Siemens starter workbook](../public/examples/siemens-dol-starter-panel.json). Open the [six-lead comparison](../public/examples/siemens-six-lead-winding-connections.json) for the star and delta drawings.
 
@@ -73,6 +74,12 @@ Remaining acceptance includes visual lead-to-anchor verification family by famil
 ### Finder changeover relay and Siemens PLC input
 
 Both published drawings were opened in production Studio and their linked mechanical views were checked. The Finder 38.51 transferred the 24 V DC indication from H2 to H1 when S1 was pressed, then restored H2 when released. The Siemens SM 1223 example retained nine wires and lit the external pilot when S1 was pressed. Releasing S1 switched the pilot off. [Finder drawing](../public/examples/finder-3851-changeover-panel.json) · [Live Finder capture](evidence/engineering/engineering-finder-pilot-lit.png) · [SM 1223 drawing](../public/examples/siemens-sm1223-input-wiring.json) · [Live SM 1223 capture](evidence/engineering/engineering-sm1223-pilot-lit.png)
+
+### Encoder, connector and two-level terminal
+
+The published Omron E6B2 drawing opened with its Ø40 mm front and side views. Selecting the front view and choosing **Go to schematic device** opened B2 and its differential pinout. The encoder's index wire now routes around the meter body and retains the same two endpoint IDs. The native drawing's sequence test checks 0, 20, and 40 Hz at 0, 1,200, and 2,400 rpm. [Editable encoder project](../public/examples/omron-e6b2-engineering-drawing.json) · [Mechanical view](evidence/engineering/engineering-published-encoder-panel.png)
+
+In production Studio, both M12 housing views navigated to X2 and the two-level terminal example passed its linked body dimension and live pilot checks. [Editable M12 project](../public/examples/phoenix-m12-housing-and-pinout.json) · [M12 schematic](evidence/engineering/engineering-published-m12-schematic.png) · [Editable PTTB project](../public/examples/phoenix-pttb-two-level-pilot.json) · [Live PTTB capture](evidence/engineering/engineering-pttb-pilot-lit.png)
 
 The deployed analog loopback on `968c7bc` loaded in the editor. With simulation running, PLC1 displayed `AI0 0` and `Q0 ON` for `EQ AI0 0; OUT Q0`. Stop and Undo restored the blank test canvas.
 
