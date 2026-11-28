@@ -25,8 +25,8 @@ export function createDualRtdDisagreementProject(): ProjectTemplate {
     document: {
       id, name, description, revision: 1,
       components: [
-        { id: "probe-a", definitionId: "sensor.pt100", reference: "B1", x: 130, y: 210, rotation: 0, properties: { temperatureC: 20 } },
-        { id: "probe-b", definitionId: "sensor.pt100", reference: "B2", x: 130, y: 500, rotation: 0, properties: { temperatureC: 20 } },
+        { id: "probe-a", definitionId: "sensor.pt100-two-lead", reference: "B1", x: 130, y: 210, rotation: 0, properties: { temperatureC: 20 } },
+        { id: "probe-b", definitionId: "sensor.pt100-two-lead", reference: "B2", x: 130, y: 500, rotation: 0, properties: { temperatureC: 20 } },
         { id: "difference", definitionId: "logic.math-subtract", reference: "MTH1", x: 330, y: 360, rotation: 0, properties: { left: 0, right: 0 } },
         { id: "positive", definitionId: "logic.comparator-greater-than", reference: "CMP1", x: 525, y: 210, rotation: 0, properties: { left: 0, right: 5 } },
         { id: "negative", definitionId: "logic.comparator-less-than", reference: "CMP2", x: 525, y: 500, rotation: 0, properties: { left: 0, right: -5 } },
