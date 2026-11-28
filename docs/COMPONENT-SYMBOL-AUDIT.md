@@ -127,6 +127,8 @@ A live editor check selected the face, pilot and shaft independently. Editing th
 
 The slot check measured each rendered outline at 4.5974 mm wide by 6.2103 mm long, with the four centres on a Ø70.22592 mm pitch circle. Selecting a slot in production Studio and following its device link opened M1. [Before slots](evidence/engineering/engineering-bodine-footprint-properties-fit.png) · [With slots](evidence/engineering/engineering-bodine-radial-slots.png)
 
+The linked side view showed a 117.348 mm maximum body length, Ø61.468 mm maximum body diameter and 23.876 mm nominal shaft projection from the mounting face. Following the side view's device link in production Studio opened M1. The envelope omits the brush caps and cable exit. [Studio side view](evidence/engineering/engineering-bodine-0044-side.png)
+
 ### Hydraulic pump, cylinder and relief
 
 The editable drawing shows six hydraulic ports and a pump outlet branched to the cylinder cap end and the relief inlet. Production Studio showed 9.00 L/min at 1,000 rpm, 19,635.0 N at 100 bar with a 50 mm bore, and relief setpoint activation at 180 bar. The pump calculation assumes 90% volumetric efficiency. Each device calculates from its configured properties. [Editable drawing](../public/examples/hydraulic-pump-cylinder-relief.json) · [Studio capture](evidence/engineering/engineering-hydraulic-ports.png)

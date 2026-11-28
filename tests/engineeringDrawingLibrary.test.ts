@@ -31,3 +31,16 @@ it("preserves the nominal radial slots and their motor links in the Bodine drawi
     expect(slot.deviceLink).toEqual({ sheetId: schematic.id, componentId: schematic.document.components[0].id });
   }
 });
+
+it("preserves the Bodine side envelope dimensions and schematic link", () => {
+  const drawing = parseProjectJson(readFileSync(new URL("../public/examples/bodine-0044-mounting-face.json", import.meta.url), "utf8"));
+  const [mounting, schematic] = drawing.sheets;
+  const side = mounting.document.graphics?.find(({ id }) => id === "side-envelope");
+  expect(side?.deviceLink).toEqual({ sheetId: schematic.id, componentId: schematic.document.components[0].id });
+  const [back, face, pilotStart, pilotEnd, shaftStart, shaftTip] = side!.points!;
+  expect(face.x - back.x).toBeCloseTo(117.348, 5);
+  expect(2 * (365 - back.y)).toBeCloseTo(61.468, 5);
+  expect(pilotEnd.x - pilotStart.x).toBeCloseTo(3.175, 5);
+  expect(2 * (365 - shaftStart.y)).toBeCloseTo(7.9248, 5);
+  expect(shaftTip.x - face.x).toBeCloseTo(23.876, 5);
+});
