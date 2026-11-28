@@ -78,6 +78,22 @@ it.each([
   for (const { endpoint, x, y } of anchors) expect(leads.get(endpoint.terminalId)).toEqual([x, y]);
 });
 
+it.each(componentCatalog.filter(({ symbolId }) => /^transformer(?:-|$)/.test(symbolId)).map(({ id }) => id))(
+  "aligns both winding endpoints for %s", (definitionId) => {
+    const definition = catalogById.get(definitionId)!;
+    const component = { id: "sample", definitionId, reference: "T1", x: 280, y: 350, rotation: 0 as const, properties: definition.propertiesSchema };
+    const document: CircuitDocument = { id: "winding-audit", name: "Winding audit", description: "", revision: 1, components: [component], wires: [] };
+    const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+      symbolId: definition.symbolId, x: component.x, y: component.y, properties: component.properties,
+    }));
+    const endpoints = new Map([...markup.matchAll(/d="M ([\d.-]+) ([\d.-]+)[^"]+ V ([\d.-]+) H ([\d.-]+)" data-winding-start="([^"]+)" data-winding-end="([^"]+)"/g)]
+      .flatMap(([, startX, startY, endY, endX, start, end]) => [[start, [Number(startX), Number(startY)]], [end, [Number(endX), Number(endY)]]] as const));
+    const anchors = terminalAnchors(document);
+    expect(endpoints.size).toBe(anchors.length);
+    for (const { endpoint, x, y } of anchors) expect(endpoints.get(endpoint.terminalId)).toEqual([x, y]);
+  },
+);
+
 it("aligns each selectable breaker and disconnector pole with its wiring anchors", () => {
   const pointKey = (x: number, y: number) => `${x},${y}`;
   const mismatches: string[] = [];
