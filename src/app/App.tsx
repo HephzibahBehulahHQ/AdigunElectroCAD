@@ -373,7 +373,8 @@ export function App() {
   const { sheets, continuations } = project;
   const projectReport = useMemo(() => createProjectWideReport({ sheets, continuations }, catalogById), [sheets, continuations]);
   const panelGeometryIssues = useMemo(() => projectReport.validation.filter(({ code }) =>
-    code === "panel-outline-overlap" || code === "panel-envelope-overlap" || code === "panel-installation-clearance"), [projectReport]);
+    code === "panel-outline-overlap" || code === "panel-envelope-overlap" || code === "panel-installation-clearance" ||
+    code === "panel-cutout-overlap" || code === "panel-cutout-envelope-overlap"), [projectReport]);
   const circuitModelRuns = useMemo(() => executeProjectCircuitModels(project, catalogById, runtimeDocument ? undefined : activeSheet.id, runtimeDocument), [project, activeSheet.id, runtimeDocument]);
   const activeSheetModelRuns = circuitModelRuns.filter((run) => run.sheetId === activeSheet.id);
   const symbolStates = new Map(activeSheetModelRuns.map(({ componentId, evaluatedProperties }) => [componentId, evaluatedProperties]));
@@ -2413,7 +2414,7 @@ export function App() {
                     const target = project.sheets.find(item => item.id === drawingTarget.sheetId);
                     const graphic = target?.document.graphics?.find(item => item.id === drawingTarget.graphicId);
                     if (target && graphic) openLinkedGraphic(target.id, graphic);
-                  }}>Open affected footprint</button>}
+                  }}>{code.startsWith("panel-cutout-") ? "Open affected cutout" : "Open affected footprint"}</button>}
                 </div>)}
             </section>}
             <div className="console-section event-log"><strong>Event log</strong>{simulation.events.slice(0, 4).map((event, index) => <p key={`${event}-${index}`}>{event}</p>)}</div>

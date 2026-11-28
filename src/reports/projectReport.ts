@@ -4,7 +4,7 @@ import { componentFootprintsOverlap, instanceFootprint } from "../cad/componentG
 import { endpointKey, terminalAnchors } from "../cad/terminalAnchors";
 import { resolveDraftingStyle } from "../cad/draftingLayers";
 import { displayTerminalLabel } from "../electrical/terminalLabels";
-import type { ElectricalComponentDefinition, ElectricalProject, CircuitDocument, ProjectContinuation, ProjectContinuationPoint, Wire } from "../types/electrical";
+import type { ElectricalComponentDefinition, ElectricalProject, CircuitDocument, ProjectContinuation, ProjectContinuationPoint, SchematicGraphic, SchematicGraphicPoint, Wire } from "../types/electrical";
 import { validateCircuit, type TopologyIssue } from "../electrical/topology";
 import { projectContinuationSignalWarnings, projectSignalDriverConflicts, validateProjectContinuations } from "../projects/projectContinuations";
 import type { ProjectCircuitModelRun } from "../simulation/projectCircuitModels";
@@ -116,19 +116,28 @@ export function componentClearanceWarnings(document: CircuitDocument): TopologyI
   return warnings;
 }
 
-function panelOutlines(document: CircuitDocument) {
-  if (document.drawingGrid?.units !== "mm") return [];
-  return (document.graphics ?? []).flatMap(graphic =>
-    !graphic.panelCutout && (graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon") && graphic.deviceLink ? [{
-    id: graphic.id, name: graphic.name, link: graphic.deviceLink, kind: graphic.kind, points: graphic.points,
+type PanelShape = {
+  kind: "rectangle" | "ellipse" | "polygon";
+  points?: SchematicGraphicPoint[];
+  bounds: { left: number; top: number; right: number; bottom: number };
+};
+
+function panelShape(graphic: SchematicGraphic): (PanelShape & { id: string; name: string }) | undefined {
+  if (graphic.kind !== "rectangle" && graphic.kind !== "ellipse" && graphic.kind !== "polygon") return undefined;
+  return {
+    id: graphic.id, name: graphic.name, kind: graphic.kind, points: graphic.points,
     bounds: { left: Math.min(graphic.x1, graphic.x2), top: Math.min(graphic.y1, graphic.y2),
       right: Math.max(graphic.x1, graphic.x2), bottom: Math.max(graphic.y1, graphic.y2) },
-  }] : []);
+  };
 }
 
-type PanelOutline = ReturnType<typeof panelOutlines>[number];
-
-type PanelShape = Pick<PanelOutline, "kind" | "bounds"> & Partial<Pick<PanelOutline, "points">>;
+function panelOutlines(document: CircuitDocument) {
+  if (document.drawingGrid?.units !== "mm") return [];
+  return (document.graphics ?? []).flatMap(graphic => {
+    const shape = panelShape(graphic);
+    return shape && !graphic.panelCutout && graphic.deviceLink ? [{ ...shape, link: graphic.deviceLink }] : [];
+  });
+}
 
 function polygonIntersectsEllipse(points: NonNullable<PanelShape["points"]>, bounds: PanelShape["bounds"]): boolean {
   const rx = (bounds.right - bounds.left) / 2;
@@ -268,6 +277,29 @@ function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validat
   return warnings;
 }
 
+function panelCutoutWarnings(document: CircuitDocument): ProjectReport["validation"] {
+  if (document.drawingGrid?.units !== "mm") return [];
+  const cutouts = (document.graphics ?? []).flatMap(graphic => {
+    const shape = panelShape(graphic);
+    return graphic.panelCutout && shape ? [shape] : [];
+  });
+  const warnings: ProjectReport["validation"] = [];
+  for (const [index, cutout] of cutouts.entries()) {
+    for (let prior = 0; prior < index; prior++) {
+      const other = cutouts[prior];
+      const overlap = panelOverlap(cutout, other);
+      if (!overlap) continue;
+      warnings.push({
+        severity: "warning",
+        code: overlap === "exact" ? "panel-cutout-overlap" : "panel-cutout-envelope-overlap",
+        drawingTarget: { graphicId: cutout.id },
+        message: (overlap === "exact" ? "Panel cutouts overlap: " : "Panel cutout envelopes overlap. Check the opening geometry: ") + other.name + " and " + cutout.name + ".",
+      });
+    }
+  }
+  return warnings;
+}
+
 export function createProjectReport(document: CircuitDocument, definitions: Map<string, ElectricalComponentDefinition>): ProjectReport {
   const bomByDefinition = new Map<string, BomLine>();
   const components = new Map(document.components.map((component) => [component.id, component]));
@@ -306,7 +338,7 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
       draftingColor: resolveDraftingStyle(wire, document.draftingLayers).draftingColor,
     })),
     terminals: [...terminals.values()].sort((left, right) => left.reference.localeCompare(right.reference) || left.terminal.localeCompare(right.terminal)),
-    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document)],
+    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document), ...panelCutoutWarnings(document)],
   };
 }
 
