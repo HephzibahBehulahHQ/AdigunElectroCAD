@@ -1,0 +1,103 @@
+{
+  "id": "bodine-0044-mounting-face",
+  "name": "Bodine 0044 motor and mounting face",
+  "description": "Dimensioned mounting-face reference and linked editable DC motor schematic.",
+  "revision": 1,
+  "sheets": [
+    {
+      "id": "mounting",
+      "name": "Mounting face",
+      "kind": "free-schematic",
+      "document": {
+        "id": "mounting",
+        "name": "Mounting face",
+        "description": "Nominal face reference from INFM0041 A. Slots, shaft flat and manufacturing tolerances are omitted.",
+        "revision": 1,
+        "components": [],
+        "wires": [],
+        "graphics": [
+          {
+            "id": "face",
+            "name": "Square mounting face 61.214 × 61.214 mm",
+            "kind": "rectangle",
+            "x1": 519.393,
+            "y1": 334.39300000000003,
+            "x2": 580.607,
+            "y2": 395.60699999999997,
+            "color": "#19324f",
+            "fillColor": null,
+            "strokeWidth": 1,
+            "labelHidden": true,
+            "deviceLink": {
+              "sheetId": "schematic",
+              "componentId": "motor"
+            }
+          },
+          {
+            "id": "pilot",
+            "name": "Pilot Ø25.3238 mm nominal",
+            "kind": "ellipse",
+            "x1": 537.3381,
+            "y1": 352.3381,
+            "x2": 562.6619,
+            "y2": 377.6619,
+            "color": "#19324f",
+            "fillColor": null,
+            "strokeWidth": 1,
+            "labelHidden": true,
+            "deviceLink": {
+              "sheetId": "schematic",
+              "componentId": "motor"
+            }
+          },
+          {
+            "id": "shaft",
+            "name": "Shaft Ø7.9248 mm maximum",
+            "kind": "ellipse",
+            "x1": 546.0376,
+            "y1": 361.0376,
+            "x2": 553.9624,
+            "y2": 368.9624,
+            "color": "#19324f",
+            "fillColor": null,
+            "strokeWidth": 1,
+            "labelHidden": true,
+            "deviceLink": {
+              "sheetId": "schematic",
+              "componentId": "motor"
+            }
+          }
+        ],
+        "drawingGrid": {
+          "displaySpacing": 20,
+          "snapSpacing": 1,
+          "snapEnabled": true,
+          "units": "mm"
+        }
+      }
+    },
+    {
+      "id": "schematic",
+      "name": "Motor schematic",
+      "kind": "free-schematic",
+      "document": {
+        "id": "schematic",
+        "name": "Motor schematic",
+        "description": "Bodine diagram 07410101. White and black are reversible armature leads. PE is frame earth.",
+        "revision": 1,
+        "components": [
+          {
+            "id": "motor",
+            "definitionId": "bodine.24a.0044",
+            "reference": "M1",
+            "x": 550,
+            "y": 365,
+            "rotation": 0,
+            "properties": {}
+          }
+        ],
+        "wires": []
+      }
+    }
+  ]
+}

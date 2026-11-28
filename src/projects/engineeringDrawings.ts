@@ -9,6 +9,7 @@ export const engineeringDrawings = [
   { id: "phoenix-m12-housing-and-pinout", label: "Phoenix Contact M12 housing and pin routing" },
   { id: "omron-e6b2-engineering-drawing", label: "Omron E6B2 encoder and mounting views" },
   { id: "hbk-z6-mounting-comparison", label: "HBK Z6 load cell mounting comparison" },
+  { id: "bodine-0044-mounting-face", label: "Bodine 0044 motor and mounting face" },
   { id: "festo-vovg-coil-test", label: "Festo VOVG valve coil test" },
   { id: "hydraulic-pump-cylinder-relief", label: "Hydraulic pump, cylinder and relief" },
   { id: "pnoz-cross-sheet-reset", label: "PNOZ relay cross-sheet reset" },
