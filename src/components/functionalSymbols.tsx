@@ -134,7 +134,8 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <text x={x} y={y + 19} textAnchor="middle" className={text}>{unit}</text>
     </g>;
   }
-  if (symbolId === "sensor" || symbolId === "sensor-omron-e2e-m12" || /^sensor-\d+$/.test(symbolId)) return <g className={mark} aria-label="Inductive proximity sensor">
+  if (symbolId === "sensor" || symbolId === "sensor-omron-e2e-m12" || /^sensor-\d+$/.test(symbolId)) return <g className={mark}
+    aria-label={symbolId === "sensor-omron-e2e-m12" ? "Omron inductive proximity sensor with M12 pins 1, 3 and 4" : "Inductive proximity sensor with +24V, SIG and 0V terminals"}>
     <rect x={x - 24} y={y - 18} width="48" height="36" rx="3" />
     {["supply", "common", "signal"].map((terminalId) => {
       const offset = controlTerminalOffset("catalog-proximity-sensor", terminalId)!;
