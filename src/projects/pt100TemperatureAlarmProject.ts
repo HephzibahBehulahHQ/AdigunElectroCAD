@@ -14,7 +14,7 @@ export function createPt100TemperatureAlarmProject(): ProjectTemplate {
       description: "Nominal PT100 resistance drives two Boolean alarm paths. This signal model does not simulate probe excitation, lead resistance, or an actuator supply.",
       revision: 1,
       components: [
-        { id: "sensor", definitionId: "sensor.pt100", reference: "B1", x: 160, y: 340, rotation: 0, properties: { temperatureC: 20 } },
+        { id: "sensor", definitionId: "sensor.pt100-two-lead", reference: "B1", x: 160, y: 340, rotation: 0, properties: { temperatureC: 20 } },
         { id: "low-limit", definitionId: "logic.comparator-less-than", reference: "CMP1", x: 420, y: 180, rotation: 0, properties: { left: 100, right: pt100ResistanceOhm(0) } },
         { id: "high-limit", definitionId: "logic.comparator-greater-than", reference: "CMP2", x: 420, y: 500, rotation: 0, properties: { left: 100, right: pt100ResistanceOhm(100) } },
         { id: "low-alarm", definitionId: "logic.output-coil", reference: "Q1", x: 720, y: 180, rotation: 0, properties: { input: false } },

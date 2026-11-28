@@ -12,7 +12,7 @@ export function createPt100PlcTransmitterProject(): ProjectTemplate {
       id: "pt100-plc-transmitter", name: "PT100 transmitter · PLC interlock", revision: 1,
       description: "Nominal PT100 resistance is mapped linearly to 4–20 mA across the resistance at 0–100 °C. The PLC threshold is in raw counts, and the example does not model probe excitation or supply wiring.",
       components: [
-        { id: "rtd", definitionId: "sensor.pt100", reference: "B1", x: 140, y: 320, rotation: 0, properties: { temperatureC: 0 } },
+        { id: "rtd", definitionId: "sensor.pt100-two-lead", reference: "B1", x: 140, y: 320, rotation: 0, properties: { temperatureC: 0 } },
         { id: "tx", definitionId: "signal.resistance-transmitter", reference: "TX1", x: 340, y: 320, rotation: 0, properties: { lowerOhm: pt100ResistanceOhm(0), upperOhm: pt100ResistanceOhm(100), requireWiredInput: true } },
         { id: "adc", definitionId: "signal.adc", reference: "ADC1", x: 540, y: 320, rotation: 0, properties: { requireWiredInput: true, faultOnOutOfRange: true } },
         { id: "plc", definitionId: "iec.plc-digital-io.01", reference: "PLC1", x: 740, y: 320, rotation: 0, properties: { program: "GT AI0 13824; OUT Q0", requireWiredAi0: true } },
