@@ -69,6 +69,8 @@ The synthetic performance check indexes 100,000 generated records in test code. 
 
 In the live editor, M12 connector X1 pin 5 remained wired to indicator H1 terminal T1 while H1 was mirrored, resized to 150%, and rotated 90°. Undo and Redo restored the checked wire endpoint coordinates. Exporting and reopening the native JSON preserved both terminal IDs and the final wire geometry. The browser also verified that T1 and T2 each render once and remain upright. The drawing is a continuity and drafting fixture. [Editor capture](evidence/engineering/engineering-mirrored-symbol.png) · [Editable JSON](evidence/engineering/engineering-mirrored-symbol.json)
 
+In a separate production replacement check, the editor required an explicit mapping before replacing the wired M12 connector with a PTTB terminal block. Mapping pin 5 to the upper-right terminal preserved the wire on the same component instance. Undo restored the five-pin connector, Redo restored the block, and JSON export and reopen preserved the mapped endpoint. [Editor capture](evidence/engineering/engineering-component-replacement.png) · [Editable JSON](evidence/engineering/engineering-component-replacement.json)
+
 Remaining acceptance includes visual lead-to-anchor verification family by family, manufacturer provenance by order number, and operating state and export checks where the representative drawings lack browser evidence.
 
 ### Finder changeover relay and Siemens PLC input

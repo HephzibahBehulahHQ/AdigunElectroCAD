@@ -1,0 +1,61 @@
+{
+  "id": "untitled-electrical-project",
+  "name": "Explicit connector replacement",
+  "description": "New blank electrical project.",
+  "revision": 4,
+  "sheets": [
+    {
+      "id": "sheet-1",
+      "name": "Sheet 1",
+      "kind": "free-schematic",
+      "document": {
+        "id": "sheet-1",
+        "name": "Sheet 1",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 4,
+        "components": [
+          {
+            "id": "m12",
+            "definitionId": "phoenix-contact.pttb.3210567",
+            "reference": "X1",
+            "x": 460,
+            "y": 320,
+            "rotation": 0,
+            "properties": {
+              "conductorAreaMm2": 2.5
+            }
+          },
+          {
+            "id": "lamp",
+            "definitionId": "user.indicator-lamp",
+            "reference": "H1",
+            "x": 710,
+            "y": 430,
+            "rotation": 0,
+            "properties": {
+              "ratedVoltageV": 24,
+              "dc": false,
+              "color": "#15803d"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "manual-wire-1",
+            "from": {
+              "componentId": "m12",
+              "terminalId": "upper-right"
+            },
+            "to": {
+              "componentId": "lamp",
+              "terminalId": "t1"
+            },
+            "points": [],
+            "netName": "MANUAL_1"
+          }
+        ]
+      }
+    }
+  ],
+  "schemaVersion": 1
+}
