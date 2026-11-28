@@ -69,6 +69,8 @@ The synthetic performance check indexes 100,000 generated records in test code. 
 
 In the live editor, M12 connector X1 pin 5 remained wired to indicator H1 terminal T1 while H1 was mirrored, resized to 150%, and rotated 90°. Undo and Redo restored the checked wire endpoint coordinates. Exporting and reopening the native JSON preserved both terminal IDs and the final wire geometry. The browser also verified that T1 and T2 each render once and remain upright. The drawing is a continuity and drafting fixture. [Editor capture](evidence/engineering/engineering-mirrored-symbol.png) · [Editable JSON](evidence/engineering/engineering-mirrored-symbol.json)
 
+In a separate production replacement check, the editor required an explicit mapping before replacing the wired M12 connector with a PTTB terminal block. Mapping pin 5 to the upper-right terminal preserved the wire on the same component instance. Undo restored the five-pin connector, Redo restored the block, and JSON export and reopen preserved the mapped endpoint. [Editor capture](evidence/engineering/engineering-component-replacement.png) · [Editable JSON](evidence/engineering/engineering-component-replacement.json)
+
 Remaining acceptance includes visual lead-to-anchor verification family by family, manufacturer provenance by order number, and operating state and export checks where the representative drawings lack browser evidence.
 
 ### Finder changeover relay and Siemens PLC input
@@ -77,7 +79,7 @@ Both published drawings were opened in production Studio and their linked mechan
 
 ### Encoder, connector and two-level terminal
 
-The published Omron E6B2 drawing opened with its Ø40 mm front and side views. Selecting the front view and choosing **Go to schematic device** opened B2 and its differential pinout. The encoder's index wire now routes around the meter body and retains the same two endpoint IDs. The native drawing's sequence test checks 0, 20, and 40 Hz at 0, 1,200, and 2,400 rpm. [Editable encoder project](../public/examples/omron-e6b2-engineering-drawing.json) · [Mechanical view](evidence/engineering/engineering-published-encoder-panel.png)
+The published Omron E6B2 drawing opened with its Ø40 mm front and side views. Selecting the front view and choosing **Go to schematic device** opened B2 and its differential pinout. The encoder's index wire now routes around the meter body and retains the same two endpoint IDs. In production Studio, the rerouted drawing displayed 20 Hz at 1,200 rpm. The native drawing's sequence test checks 0, 20, and 40 Hz at 0, 1,200, and 2,400 rpm. [Editable encoder project](../public/examples/omron-e6b2-engineering-drawing.json) · [Mechanical view](evidence/engineering/engineering-published-encoder-panel.png) · [Before](evidence/engineering/engineering-published-encoder-schematic-before.png) · [After](evidence/engineering/engineering-published-encoder-schematic-after.png) · [Live 20 Hz reading](evidence/engineering/engineering-omron-index-frequency.png)
 
 In production Studio, both M12 housing views navigated to X2 and the two-level terminal example passed its linked body dimension and live pilot checks. [Editable M12 project](../public/examples/phoenix-m12-housing-and-pinout.json) · [M12 schematic](evidence/engineering/engineering-published-m12-schematic.png) · [Editable PTTB project](../public/examples/phoenix-pttb-two-level-pilot.json) · [Live PTTB capture](evidence/engineering/engineering-pttb-pilot-lit.png)
 
