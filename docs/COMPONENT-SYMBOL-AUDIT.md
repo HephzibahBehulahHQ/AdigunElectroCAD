@@ -97,6 +97,10 @@ The Pt100 transmitter example also exercises the resistance transmitter's three 
 
 The paired 147% Studio captures show the flow, level and vibration symbols with distinct device marks. Each now draws a lead from the body to its existing supply, signal and common anchors. The browser checked all nine lead coordinates and the three simulated readings at the default settings: 16.67 Hz, 12.00 mA and 2.000 m/s². [Before](evidence/engineering/engineering-powered-sensors-before.png) · [After](evidence/engineering/engineering-powered-sensors-after.png) · [Editable comparison](evidence/engineering/engineering-powered-sensors.json)
 
+### Window current transformer
+
+The **CT metering and high-current indication** library project uses the window CT symbol with S1 and S2. In production Studio, 50 A entered primary current produced 2.500 A secondary and K1 stayed off. At 100 A, the wired meter read 5 A and K1 energized. Setting the primary rating to zero sent a fault to K1, and restoring the rating restored its output. The model treats the secondary current as an ideal instrumentation signal. [Studio capture](evidence/engineering/engineering-window-ct.png)
+
 ### Exact metric line geometry
 
 On a millimetre sheet, select a line and edit **Length (mm)** or **Angle (° clockwise)** under **Panel geometry**. The first endpoint stays fixed. Angles start at the rightward horizontal axis and increase clockwise. With the length field, production Studio resized a diagonal datum from 100 to 125 mm, preserved its direction and restored both lengths through Undo and Redo. [Earlier line](evidence/engineering/engineering-metric-line-before.png) · [Length edited in Studio](evidence/engineering/engineering-metric-line-after.png)
