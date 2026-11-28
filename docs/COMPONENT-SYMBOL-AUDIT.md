@@ -64,7 +64,15 @@ The Rittal workbook captures show default outlines on the enclosure, mounting pl
 
 The synthetic performance check indexes 100,000 generated records in test code. One local run indexed them in 44 ms, found an exact order token in 10 ms, and rendered one 40-record category page in 14 ms. These are local server-render timings. Synthetic records contribute zero production parts. Manufacturer identities and ratings require a separate source audit, and this increment adds no manufacturer-verified part records.
 
-Remaining acceptance includes visual and terminal geometry verification family by family, manufacturer provenance by order number, and browser checks for rotation, simulation states and export.
+### Wired terminal transforms
+
+In the live editor, M12 connector X1 pin 5 remained wired to indicator H1 terminal T1 while H1 was mirrored, resized to 150%, and rotated 90°. Undo and Redo restored the checked wire endpoint coordinates. Exporting and reopening the native JSON preserved both terminal IDs and the final wire geometry. The browser also verified that T1 and T2 each render once and remain upright. The drawing is a continuity and drafting fixture. [Editor capture](evidence/engineering/engineering-mirrored-symbol.png) · [Editable JSON](evidence/engineering/engineering-mirrored-symbol.json)
+
+Remaining acceptance includes visual lead-to-anchor verification family by family, manufacturer provenance by order number, and operating state and export checks where the representative drawings lack browser evidence.
+
+### Finder changeover relay and Siemens PLC input
+
+Both published drawings were opened in production Studio and their linked mechanical views were checked. The Finder 38.51 transferred the 24 V DC indication from H2 to H1 when S1 was pressed, then restored H2 when released. The Siemens SM 1223 example retained nine wires and lit the external pilot when S1 was pressed. Releasing S1 switched the pilot off. [Finder drawing](../public/examples/finder-3851-changeover-panel.json) · [Live Finder capture](evidence/engineering/engineering-finder-pilot-lit.png) · [SM 1223 drawing](../public/examples/siemens-sm1223-input-wiring.json) · [Live SM 1223 capture](evidence/engineering/engineering-sm1223-pilot-lit.png)
 
 The deployed analog loopback on `968c7bc` loaded in the editor. With simulation running, PLC1 displayed `AI0 0` and `Q0 ON` for `EQ AI0 0; OUT Q0`. Stop and Undo restored the blank test canvas.
 
