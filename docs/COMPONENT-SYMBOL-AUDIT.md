@@ -236,3 +236,7 @@ In production Studio release `978c84b`, the solar charge controller showed IN, O
 ### Solar panel and battery bank
 
 In production Studio release `7a94757`, the browser verified that all six drawn leads across the solar panel and battery bank met their named DC positive, DC negative and protective-earth wiring anchors. [Renewable DC lead alignment in Studio](evidence/engineering/engineering-renewable-dc-lead-alignment.png)
+
+### Single-phase inverter
+
+In Studio release `b01c2aa`, all five drawn inverter leads met their named DC input, AC output and protective-earth wiring anchors. [Inverter lead alignment in Studio](evidence/engineering/engineering-inverter-lead-alignment.png)
