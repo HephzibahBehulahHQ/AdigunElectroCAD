@@ -56,6 +56,10 @@ In the live L2 open-fuse fixture, the middle element has a gap and both neighbor
 
 Using the same open and closed selector fixture before and after the fix, production Studio showed the open blade clear of the opposite contact and the closed blade spanning both contacts. The catalog audit also checked the two drawn leads against their wire anchors for all 36 feed-through terminal definitions. [Before](evidence/engineering/engineering-selector-contact-before.png) · [After](evidence/engineering/engineering-selector-contact-after.png)
 
+### On-delay timer coil and contacts
+
+The catalog audit compares the five drawn leads with the wire anchors in all 33 on-delay timer definitions. The production fixture shows idle, timing and timed states side by side. Each renders A1, A2, 15, 16 and 18, with the contact on 16 until the configured delay is reached and on 18 afterward. [Studio comparison](evidence/engineering/engineering-timer-contact-states.png)
+
 ### Transformer voltage designations
 
 The before image shows separate primary and secondary winding paths with P1/P2 and S1/S2. The after image adds the 230 V and 24 V designations directly above the winding groups. Both captures use the same generic pilot circuit at 85% zoom. The separate SENTRON example uses the manufacturer-specific terminal designations and verifies its nominal 8 V pilot circuit.
