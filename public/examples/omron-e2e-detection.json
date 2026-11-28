@@ -1,0 +1,48 @@
+{
+  "id": "omron-e2e-detection",
+  "name": "Omron E2E proximity detection",
+  "description": "Wireable sensor and output coil demonstration. Run the simulation and toggle Detected on B1 to operate Q1.",
+  "revision": 1,
+  "sheets": [
+    {
+      "id": "detection",
+      "name": "Detection circuit",
+      "kind": "free-schematic",
+      "document": {
+        "id": "detection",
+        "name": "Detection circuit",
+        "description": "The sensor model uses configured detection. Supply loss and IO-Link communication are outside the model.",
+        "revision": 1,
+        "components": [
+          {
+            "id": "sensor",
+            "definitionId": "omron.e2e-x5mb1d12-m1",
+            "reference": "B1",
+            "x": 480,
+            "y": 430,
+            "rotation": 0,
+            "properties": { "detected": false }
+          },
+          {
+            "id": "coil",
+            "definitionId": "logic.output-coil",
+            "reference": "Q1",
+            "x": 690,
+            "y": 430,
+            "rotation": 0,
+            "properties": { "input": false }
+          }
+        ],
+        "wires": [
+          {
+            "id": "detection-output",
+            "netName": "DETECTED",
+            "from": { "componentId": "sensor", "terminalId": "signal" },
+            "to": { "componentId": "coil", "terminalId": "in" },
+            "points": []
+          }
+        ]
+      }
+    }
+  ]
+}

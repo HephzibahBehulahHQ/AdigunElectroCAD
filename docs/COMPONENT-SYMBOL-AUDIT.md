@@ -87,6 +87,10 @@ The published Omron E6B2 drawing opened with its Ø40 mm front and side views. S
 
 In production Studio, both M12 housing views navigated to X2 and the two-level terminal example passed its linked body dimension and live pilot checks. [Editable M12 project](../public/examples/phoenix-m12-housing-and-pinout.json) · [M12 schematic](evidence/engineering/engineering-published-m12-schematic.png) · [Editable PTTB project](../public/examples/phoenix-pttb-two-level-pilot.json) · [Live PTTB capture](evidence/engineering/engineering-pttb-pilot-lit.png)
 
+### Omron E2E proximity detection
+
+In production Studio, the Omron E2E-X5MB1D12-M1 showed M12 pins 1 +V, 3 0V and 4 OUT. Wiring pin 4 to Q1 made the coil follow the sensor's **Detected** property. The example uses an ideal Boolean detection model. [Editable drawing](../public/examples/omron-e2e-detection.json) · [Studio capture](evidence/engineering/engineering-omron-e2e.png)
+
 ### Passive Pt100 RTD
 
 The selectable Pt100 uses two drawn leads. The existing alarm, transmitter, and dual-probe projects now use this definition for new example instances. The schematic signal carries ideal element resistance, and the second lead remains available for drafting. The production editor displayed 138.51 Ω at 100 °C. [Editor capture](evidence/engineering/engineering-pt100-two-lead.png)

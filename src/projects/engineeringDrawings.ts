@@ -8,6 +8,7 @@ export const engineeringDrawings = [
   { id: "phoenix-pttb-two-level-pilot", label: "Phoenix Contact two-level terminal pilot" },
   { id: "phoenix-m12-housing-and-pinout", label: "Phoenix Contact M12 housing and pin routing" },
   { id: "omron-e6b2-engineering-drawing", label: "Omron E6B2 encoder and mounting views" },
+  { id: "omron-e2e-detection", label: "Omron E2E proximity detection" },
   { id: "hbk-z6-mounting-comparison", label: "HBK Z6 load cell mounting comparison" },
   { id: "bodine-0044-mounting-face", label: "Bodine 0044 motor and mounting face" },
   { id: "festo-vovg-coil-test", label: "Festo VOVG valve coil test" },
