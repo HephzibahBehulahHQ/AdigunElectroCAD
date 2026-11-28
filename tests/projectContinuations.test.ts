@@ -29,6 +29,21 @@ it("rejects terminal type and direction edits that break a continuation and acce
   expect(source.customTerminals?.[0].direction).toBe("output");
 });
 
+it.each([false, true])("uses the output on the later sheet as source even when endpoint selection is reversed (%s)", (reverse) => {
+  const project = addFreeSchematicSheet(createBlankProject());
+  const [relaySheet, resetSheet] = project.sheets;
+  relaySheet.document.components.push({ id: "relay", definitionId: "iec.safety-relay.01", reference: "K1", x: 300, y: 300, rotation: 0, properties: {} });
+  resetSheet.document.components.push({ id: "reset", definitionId: "logic.no-contact", reference: "S2", x: 300, y: 300, rotation: 0, properties: {} });
+  const input = { sheetId: relaySheet.id, endpoint: { componentId: "relay", terminalId: "s34" } };
+  const output = { sheetId: resetSheet.id, endpoint: { componentId: "reset", terminalId: "out" } };
+  const result = createProjectContinuation(project, reverse ? output : input, reverse ? input : output);
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.continuation.points).toMatchObject([
+    { ...output, role: "source" },
+    { ...input, role: "destination" },
+  ]);
+});
+
 it("finds a continuation by the full terminal identity and releases it after disconnection", () => {
   const project = createMotorFeederWorkbook();
   const continuation = project.continuations!.find((item) => item.id === "feed-m2-l1")!;
@@ -231,12 +246,17 @@ it("uses the actual cross-sheet signal driver when extending a net and reports m
   const input = { componentId: "meter", terminalId: "signal" };
   const joined = createProjectContinuation(project, { sheetId: source.id, endpoint: { componentId: "driver", terminalId: "signal" } }, { sheetId: first.id, endpoint: input });
   if (!joined.ok) throw Error(joined.reason);
-  expect(joined.continuation.points[0].sheetId).toBe(first.id);
+  const [driverPoint, loadPoint] = joined.continuation.points;
+  // Older projects could label the first sheet as source regardless of signal direction.
+  const legacyContinuation = { ...joined.continuation, points: [
+    { ...loadPoint, role: "source" as const }, { ...driverPoint, role: "destination" as const },
+  ] };
+  const legacyProject = { ...joined.project, continuations: [legacyContinuation] };
   const nextPoint = { sheetId: third.id, endpoint: input };
   third.document.components[0].properties.measurementKind = "Frequency";
-  expect(extendProjectContinuation(joined.project, joined.continuation.id, nextPoint)).toMatchObject({ ok: false, reason: expect.stringContaining("Incompatible simulated signals") });
+  expect(extendProjectContinuation(legacyProject, legacyContinuation.id, nextPoint)).toMatchObject({ ok: false, reason: expect.stringContaining("Incompatible simulated signals") });
   third.document.components[0].properties.measurementKind = "Current";
-  const extended = extendProjectContinuation(joined.project, joined.continuation.id, nextPoint);
+  const extended = extendProjectContinuation(legacyProject, legacyContinuation.id, nextPoint);
   if (!extended.ok) throw Error(extended.reason);
   const read = (drawing: typeof project) => executeProjectCircuitModels(drawing, catalogById).find(({ sheetId, componentId }) => sheetId === third.id && componentId === "meter");
   expect(read(extended.project)?.evaluatedProperties.measuredValue).toBe(0.012);
