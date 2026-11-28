@@ -561,6 +561,9 @@ it("places and draws selector switch NO/NC contacts", () => {
   expect(hasDedicatedFunctionalSymbol(definition.symbolId)).toBe(true);
   const svg = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId: definition.symbolId, x: 380, y: 260, properties: { contactForm: "NC", closed: true, positions: 3 } }));
   expect(svg).toContain('aria-label="Maintained selector switch, normally closed, 3 positions, closed"');
+  expect(svg).toContain('data-selector-contact="" d="M 368 260 H 392"');
+  const open = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId: definition.symbolId, x: 380, y: 260, properties: { closed: false } }));
+  expect(open).toContain('data-selector-contact="" d="M 368 260 L 384 249"');
 });
 
 it("draws and anchors the on-delay relay coil and 15/16/18 changeover contact", () => {
@@ -1508,7 +1511,8 @@ it("draws a feed-through terminal to the same pair of anchors in both continuity
     const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
       symbolId: definition.symbolId, x: component.x, y: component.y, properties: { continuityClosed },
     }));
-    expect(markup).toContain('d="M 53 100 H 78 M 122 100 H 147"');
+    expect(markup).toContain('data-terminal-block-lead="1" d="M 53 100 H 78"');
+    expect(markup).toContain('data-terminal-block-lead="2" d="M 147 100 H 122"');
     expect(markup).toContain(continuityClosed ? 'd="M 78 100 H 122"' : 'd="M 78 100 H 96 M 104 100 H 122"');
   }
 });

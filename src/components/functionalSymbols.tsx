@@ -174,7 +174,8 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "terminal" || symbolId.startsWith("terminal-")) {
     const connected = properties.continuityClosed !== false;
     return <g className={mark} aria-label={`Feed-through terminal block, ${connected ? "connected" : "open"}`} data-state={connected ? "connected" : "open"}>
-      <path d={`M ${x - 47} ${y} H ${x - 22} M ${x + 22} ${y} H ${x + 47}`} />
+      <path data-terminal-block-lead="1" d={`M ${x - 47} ${y} H ${x - 22}`} />
+      <path data-terminal-block-lead="2" d={`M ${x + 47} ${y} H ${x + 22}`} />
       <rect x={x - 22} y={y - 15} width="44" height="30" rx="2" />
       <path d={connected ? `M ${x - 22} ${y} H ${x + 22}` : `M ${x - 22} ${y} H ${x - 4} M ${x + 4} ${y} H ${x + 22}`} />
       <circle cx={x} cy={y - 7} r="3" />
@@ -185,7 +186,8 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const form = properties.contactForm === "NC" ? "normally closed" : "normally open";
     const positions = Math.max(2, Math.min(4, Number(properties.positions) || 2));
     return <g className={mark} aria-label={`Maintained selector switch, ${form}, ${positions} positions, ${closed ? "closed" : "open"}`} data-state={closed ? "closed" : "open"}>
-      <path d={`M ${x - 47} ${y} H ${x - 12} M ${x + 12} ${y} H ${x + 47} M ${closed ? `M ${x - 12} ${y} H ${x + 12}` : `M ${x - 12} ${y} L ${x + 4} ${y - 11}`} M ${x} ${y - 16} V ${y - 27}`} />
+      <path d={`M ${x - 47} ${y} H ${x - 12} M ${x + 12} ${y} H ${x + 47} M ${x} ${y - 16} V ${y - 27}`} />
+      <path data-selector-contact="" d={`M ${x - 12} ${y} ${closed ? `H ${x + 12}` : `L ${x + 4} ${y - 11}`}`} />
       <circle cx={x} cy={y - 16} r="4" />
       {Array.from({ length: positions }, (_, index) => {
         const angle = (-45 + index * (90 / (positions - 1))) * Math.PI / 180;
