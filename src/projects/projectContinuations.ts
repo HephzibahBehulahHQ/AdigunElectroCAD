@@ -212,7 +212,10 @@ export function createProjectContinuation(
   if (!connectionCheck.ok) return { ok: false, reason: connectionCheck.reason ?? "Those terminals cannot be connected." };
   const firstGrid = firstGridReference ?? terminalGridReference(project.sheets[firstOrder]!.document, first.endpoint);
   const secondGrid = secondGridReference ?? terminalGridReference(project.sheets[secondOrder]!.document, second.endpoint);
-  const [source, destination, sourceGrid, destinationGrid] = firstOrder < secondOrder
+  const firstDrives = firstTerminal.terminal.direction === "output";
+  const secondDrives = secondTerminal.terminal.direction === "output";
+  const firstIsSource = firstDrives === secondDrives ? firstOrder < secondOrder : firstDrives;
+  const [source, destination, sourceGrid, destinationGrid] = firstIsSource
     ? [first, second, firstGrid, secondGrid] as const
     : [second, first, secondGrid, firstGrid] as const;
   const sourceTerminal = resolve(source)!;
