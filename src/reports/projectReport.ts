@@ -119,7 +119,7 @@ export function componentClearanceWarnings(document: CircuitDocument): TopologyI
 function panelOutlines(document: CircuitDocument) {
   if (document.drawingGrid?.units !== "mm") return [];
   return (document.graphics ?? []).flatMap(graphic =>
-    (graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon") && graphic.deviceLink ? [{
+    !graphic.panelCutout && (graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon") && graphic.deviceLink ? [{
     id: graphic.id, name: graphic.name, link: graphic.deviceLink, kind: graphic.kind, points: graphic.points,
     bounds: { left: Math.min(graphic.x1, graphic.x2), top: Math.min(graphic.y1, graphic.y2),
       right: Math.max(graphic.x1, graphic.x2), bottom: Math.max(graphic.y1, graphic.y2) },

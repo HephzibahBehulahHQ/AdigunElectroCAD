@@ -4,6 +4,15 @@ import { encodeCustomComponent, encodeProject, parseCustomComponentJson, parsePr
 import { addFreeSchematicSheet, createStarterProject } from "../src/projects/starterProject";
 import { terminalGridReference } from "../src/cad/terminalAnchors";
 
+it("round-trips explicitly marked panel cutouts with their geometry", () => {
+  const project = addFreeSchematicSheet(createStarterProject());
+  const { document } = project.sheets[1];
+  document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
+  const cutout = { id: "opening", name: "Panel opening", kind: "rectangle" as const, x1: 10, y1: 10, x2: 40, y2: 30, color: "#19324f", strokeWidth: 1, panelCutout: true };
+  document.graphics = [cutout];
+  expect(parseProjectJson(JSON.stringify(encodeProject(project))).sheets[1].document.graphics).toEqual([cutout]);
+});
+
 function freeSheetWithComponent() {
   const project = addFreeSchematicSheet(createStarterProject());
   const seed = createStarterProject().sheets[0].document.components[0];

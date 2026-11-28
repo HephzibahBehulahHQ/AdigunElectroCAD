@@ -170,7 +170,8 @@ function PlacedGraphic({ graphic, selected, onSelect, onMove, onResize, onVertex
   const x = Math.min(graphic.x1, graphic.x2); const y = Math.min(graphic.y1, graphic.y2);
   const width = Math.abs(graphic.x2 - graphic.x1); const height = Math.abs(graphic.y2 - graphic.y1);
   const points = graphic.points ?? [];
-    const clearance = millimetres && graphic.kind === "rectangle" && deviceDefinitionId
+  const cutout = millimetres && graphic.panelCutout && (graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon");
+  const clearance = millimetres && !cutout && graphic.kind === "rectangle" && deviceDefinitionId
     ? frontEnvelopeClearance(deviceDefinitionId, width, height) : undefined;
   const dimensioned = millimetres && (graphic.kind === "line" || graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon");
   const dimensions = graphic.kind === "line" ? Number(Math.hypot(width, height).toFixed(4)) + " mm"
@@ -224,7 +225,7 @@ function PlacedGraphic({ graphic, selected, onSelect, onMove, onResize, onVertex
       <title>Manufacturer mounting clearance: {clearance.above} mm above and {clearance.below} mm below</title>
     </path>}
     {selected && <rect x={x - 5} y={y - 5} width={Math.max(10, width + 10)} height={Math.max(10, height + 10)} fill="none" stroke="#e0a526" strokeDasharray="4 3" pointerEvents="none" />}
-    <g stroke={graphic.color} strokeWidth={graphic.strokeWidth} fill="none" strokeLinecap="round" strokeLinejoin="round">{shape}</g>
+    <g stroke={graphic.color} strokeWidth={graphic.strokeWidth} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={cutout ? "6 3" : undefined}>{shape}</g>
     {graphic.kind === "rectangle" && <rect x={x} y={y} width={width} height={height} fill="transparent" pointerEvents="all" />}
     {graphic.kind === "ellipse" && <ellipse cx={(graphic.x1 + graphic.x2) / 2} cy={(graphic.y1 + graphic.y2) / 2} rx={width / 2} ry={height / 2} fill="transparent" pointerEvents="all" />}
     {graphic.kind === "line" && <line x1={graphic.x1} y1={graphic.y1} x2={graphic.x2} y2={graphic.y2} stroke="transparent" strokeWidth={Math.max(12, graphic.strokeWidth + 8)} />}

@@ -254,7 +254,10 @@ function parseGraphic(value: unknown, sheetIndex: number, graphicIndex: number, 
   if (labelHidden !== undefined && typeof labelHidden !== "boolean") throw new Error("Graphic label visibility must be a boolean.");
   const footprintReviewRequired = graphic.footprintReviewRequired;
   if (footprintReviewRequired !== undefined && typeof footprintReviewRequired !== "boolean") throw new Error("Graphic footprint review status must be a boolean.");
-  return { ...(footprintReviewRequired && deviceLink && { footprintReviewRequired }), ...(labelHidden !== undefined && { labelHidden }), ...(deviceLink && { deviceLink: {
+  const panelCutout = graphic.panelCutout;
+  if (panelCutout !== undefined && typeof panelCutout !== "boolean") throw new Error("Panel cutout must be a boolean.");
+  if (panelCutout && kind !== "rectangle" && kind !== "ellipse" && kind !== "polygon") throw new Error("Panel cutout requires a closed shape.");
+  return { ...(panelCutout && { panelCutout }), ...(footprintReviewRequired && deviceLink && { footprintReviewRequired }), ...(labelHidden !== undefined && { labelHidden }), ...(deviceLink && { deviceLink: {
     sheetId: textValue(deviceLink.sheetId, "linked device sheet id", 96),
     componentId: textValue(deviceLink.componentId, "linked device component id", 96),
   } }), id: textValue(graphic.id, "graphic id", 120), name: textValue(graphic.name, "graphic name", 80), kind, x1, y1, x2, y2, ...(points ? { points } : {}), color, ...(graphic.fillColor === undefined ? {} : { fillColor }), strokeWidth };
