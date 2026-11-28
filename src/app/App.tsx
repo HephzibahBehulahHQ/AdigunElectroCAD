@@ -78,7 +78,7 @@ import { ProjectLibraryPanel } from "../components/ProjectLibraryPanel";
 import { resolveTopLevelMenu, shouldCloseMenuOnPointerLeave, shouldCloseSiblingMenu, shouldPinProjectsMenuOnInteraction } from "./topLevelMenu";
 import type { CircuitDocument, CircuitSheet, ComponentInstance, ElectricalProject, ProjectContinuation, SchematicAnnotation, SchematicGraphic, SchematicGraphicKind, SchematicGraphicPoint, TerminalDefinition, TerminalEndpoint, Wire } from "../types/electrical";
 import { Schematic } from "../components/Schematic";
-import { terminalAnchors, endpointKey, terminalAnchorGridReference, terminalGridReference } from "../cad/terminalAnchors";
+import { terminalAnchors, endpointKey, terminalAnchorGridReference, terminalAnchorIndex, terminalGridReference } from "../cad/terminalAnchors";
 import { ReversingLab } from "../components/ReversingLab";
 import { StarDeltaLab } from "../components/StarDeltaLab";
 
@@ -507,7 +507,7 @@ export function App() {
     const lockedReason = lockedDraftingEditReason(document, next);
     if (lockedReason) { setNotice(lockedReason); return false; }
     const replaced = replaceSheetDocument(project, activeSheet.id, next);
-    const anchors = new Map(terminalAnchors(next).map(anchor => [endpointKey(anchor.endpoint), anchor]));
+    const anchors = terminalAnchorIndex(next);
     const nextProject = replaced.continuations ? {
       ...replaced,
       continuations: replaced.continuations.flatMap((continuation) => {
