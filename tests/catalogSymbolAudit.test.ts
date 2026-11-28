@@ -62,6 +62,7 @@ it.each([
   "supply.control", "iec.dc-control-supply.01", "motor.three-phase",
   "sensor.flow-pulse", "sensor.level-4-20", "sensor.vibration",
   "signal.current-transmitter", "signal.resistance-transmitter",
+  "omron.e2e-x5mb1d12-m1",
 ])("aligns the rendered terminal leads with the editor anchors for %s", (definitionId) => {
   const definition = catalogById.get(definitionId)!;
   const component = { id: "sample", definitionId, reference: "X1", x: 280, y: 350, rotation: 0 as const, properties: definition.propertiesSchema };
