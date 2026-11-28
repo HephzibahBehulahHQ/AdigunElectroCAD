@@ -125,6 +125,8 @@ In production Studio, the square face measured 61.214 mm per side, the pilot dia
 
 A live editor check selected the face, pilot and shaft independently. Editing the pilot diameter to 27 mm was reversible with Undo and Redo. Exporting and reopening native JSON preserved the edited diameter, millimetre units and all three device links. The reopened pilot still navigated to M1. The linked-device selector fit inside Properties and exposed the full part name on hover. [Updated Properties panel](evidence/engineering/engineering-bodine-footprint-properties-fit.png)
 
+The slot check measured each rendered outline at 4.5974 mm wide by 6.2103 mm long, with the four centres on a Ø70.22592 mm pitch circle. Selecting a slot in production Studio and following its device link opened M1. [Before slots](evidence/engineering/engineering-bodine-footprint-properties-fit.png) · [With slots](evidence/engineering/engineering-bodine-radial-slots.png)
+
 ### Hydraulic pump, cylinder and relief
 
 The editable drawing shows six hydraulic ports and a pump outlet branched to the cylinder cap end and the relief inlet. Production Studio showed 9.00 L/min at 1,000 rpm, 19,635.0 N at 100 bar with a 50 mm bore, and relief setpoint activation at 180 bar. The pump calculation assumes 90% volumetric efficiency. Each device calculates from its configured properties. [Editable drawing](../public/examples/hydraulic-pump-cylinder-relief.json) · [Studio capture](evidence/engineering/engineering-hydraulic-ports.png)
