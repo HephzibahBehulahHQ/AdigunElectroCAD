@@ -545,6 +545,14 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
 
   if (symbolId === "hvac-heater" || symbolId === "panel-heater") return <g className={mark}><path d={`M ${x - 26} ${cy} H ${x - 17} L ${x - 9} ${cy - 12} L ${x} ${cy + 12} L ${x + 9} ${cy - 12} L ${x + 17} ${cy} H ${x + 26}`} /></g>;
   if (symbolId === "hvac-fan" || symbolId === "panel-fan") return <g className={mark}><circle cx={x} cy={cy} r="15" />{[0, 120, 240].map((angle) => <path key={angle} d={`M ${x} ${cy} C ${x + 14} ${cy - 3} ${x + 15} ${cy - 12} ${x + 4} ${cy - 13}`} transform={`rotate(${angle} ${x} ${cy})`} />)}</g>;
+  const hvacTerminals = ["hvac-thermostat", "hvac-humidistat", "hvac-damper"].includes(symbolId) && <>
+    <rect x={x - 24} y={cy - 19} width="48" height="51" rx="2" />
+    {["in", "out", "common"].map((terminalId) => {
+      const offset = controlTerminalOffset(symbolId, terminalId)!;
+      return <path key={terminalId} data-hvac-lead={terminalId}
+        d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 24}`} />;
+    })}
+  </>;
   if (symbolId === "hvac-thermostat" || symbolId === "hvac-humidistat") {
     const thermostat = symbolId === "hvac-thermostat";
     const signal = evaluateFunctionalSignal(symbolId, properties, "out");
@@ -554,6 +562,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const contactY = cy + 22;
     return <g className={mark} aria-label={label}>
       <title>{label}</title>
+      {hvacTerminals}
       <circle cx={x} cy={cy} r="14" />
       <text x={x} y={cy + 5} textAnchor="middle" className={text}>{thermostat ? "T" : "H"}</text>
       <path d={closed ? `M ${x - 12} ${contactY} L ${x + 12} ${contactY}` : `M ${x - 12} ${contactY} L ${x + 5} ${contactY - 6} M ${x + 9} ${contactY} H ${x + 12}`} />
@@ -564,7 +573,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const validPosition = typeof position === "number" && Number.isFinite(position) && position >= 0 && position <= 100;
     const rise = validPosition ? 8 * (1 - position / 100) : 4;
     const label = validPosition ? `Damper position ${position.toFixed(1)}%` : "Damper position unavailable";
-    return <g className={mark} aria-label={label}><title>{label}</title>{[-9, 0, 9].map((offset) => <path key={offset} d={`M ${x - 20} ${cy + offset + rise} L ${x + 20} ${cy + offset - rise}`} />)}</g>;
+    return <g className={mark} aria-label={label}><title>{label}</title>{hvacTerminals}{[-9, 0, 9].map((offset) => <path key={offset} d={`M ${x - 20} ${cy + offset + rise} L ${x + 20} ${cy + offset - rise}`} />)}</g>;
   }
   if (symbolId === "hvac-chiller") return <g className={mark}><circle cx={x} cy={cy} r="15" />{[0, 60, 120].map((angle) => <path key={angle} d={`M ${x - 13} ${cy} H ${x + 13}`} transform={`rotate(${angle} ${x} ${cy})`} />)}</g>;
 
