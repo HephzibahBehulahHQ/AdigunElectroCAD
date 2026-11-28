@@ -113,9 +113,13 @@ The selectable symbol shows separate A and B windings with A+, A−, B+ and B−
 
 The SV2L-207N symbol separates its four power-connector positions from the seven connected positions of the motor-side encoder connector. In production Studio, placing the part showed all eleven labeled terminals. A test wire to U stayed attached as the motor moved, and a separate test wire attached to encoder position 7. The screenshot is a drafting fixture for terminal selection and attachment. [Manufacturer wiring manual](https://cdn.automationdirect.com/static/manuals/sureservo2/ch3.pdf) · [Studio capture](evidence/engineering/engineering-sureservo2.png)
 
-### Bodine brushed DC motor
+### Bodine brushed DC and single-phase motors
 
 In production Studio, the Bodine 0044 showed distinct white, black and frame-earth terminals. A wire to the white lead stayed attached when the motor was moved. [Studio capture](evidence/engineering/engineering-bodine-0044.png)
+
+The Bodine 1025 showed RD, BK, BU and PE. Its RD wire stayed attached when the motor moved. [Studio capture](evidence/engineering/engineering-bodine-1025.png)
+
+The 0044 native example links the editable mounting-face envelope, pilot and shaft to M1 on the schematic sheet. Geometry uses nominal millimetre conversions from the manufacturer drawing. The outline omits slot, flat and tolerance geometry. [Editable drawing](../public/examples/bodine-0044-mounting-face.json) · [Manufacturer drawing INFM0041 A](https://bodinedirect.com/content/product_pdf/0044.pdf)
 
 ### Hydraulic pump, cylinder and relief
 
