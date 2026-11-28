@@ -9,6 +9,13 @@ import { modeledCatalog } from "../src/catalog/modeledCatalog";
 import { FunctionalSymbol, hasDedicatedFunctionalSymbol } from "../src/components/functionalSymbols";
 import { powerTerminalOffset } from "../src/cad/componentGeometry";
 
+it.each(["sensor-flow", "sensor-level", "sensor-vibration"])("joins the three powered sensor pins to the body (%s)", symbolId => {
+  const markup = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId, x: 100, y: 100 }));
+  expect(markup).toContain('data-sensor-lead="supply" d="M 53 82 H 70"');
+  expect(markup).toContain('data-sensor-lead="signal" d="M 147 82 H 130"');
+  expect(markup).toContain('data-sensor-lead="common" d="M 53 94 H 70"');
+});
+
 it.each(["signal-current-transmitter", "signal-resistance-transmitter"])("draws all three converter leads at the existing pins (%s)", symbolId => {
   const markup = renderToStaticMarkup(createElement(FunctionalSymbol, { symbolId, x: 100, y: 100 }));
   expect(markup).toContain('data-transmitter-lead="in" d="M 53 82 H 67"');

@@ -134,6 +134,11 @@ export function controlTerminalOffset(modelId: string, terminalId: string): { x:
     if (terminalId === "14" || terminalId === "22") return { x: 47, y: 0 };
   }
   if (modelId === "sensor-current-transformer" && terminalId === "signal") return { x: 47, y: 0 };
+  if (modelId === "sensor-flow" || modelId === "sensor-level-4-20" || modelId === "sensor-vibration") {
+    if (terminalId === "supply") return { x: -47, y: -18 };
+    if (terminalId === "signal") return { x: 47, y: -18 };
+    if (terminalId === "common") return { x: -47, y: -6 };
+  }
   if (modelId === "catalog-panel-meter") {
     if (terminalId === "supply") return { x: -47, y: -14 };
     if (terminalId === "common") return { x: -47, y: 14 };
