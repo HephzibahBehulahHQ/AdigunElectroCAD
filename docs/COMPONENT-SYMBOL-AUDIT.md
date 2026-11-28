@@ -97,6 +97,8 @@ Remaining acceptance includes visual lead-to-anchor verification family by famil
 
 Both published drawings were opened in production Studio and their linked mechanical views were checked. The Finder 38.51 transferred the 24 V DC indication from H2 to H1 when S1 was pressed, then restored H2 when released. The Siemens SM 1223 example retained nine wires and lit the external pilot when S1 was pressed. Releasing S1 switched the pilot off. [Finder drawing](../public/examples/finder-3851-changeover-panel.json) · [Live Finder capture](evidence/engineering/engineering-finder-pilot-lit.png) · [SM 1223 drawing](../public/examples/siemens-sm1223-input-wiring.json) · [Live SM 1223 capture](evidence/engineering/engineering-sm1223-pilot-lit.png)
 
+In production Studio at release `6bbbb1f`, the selectable Generic PLC I/O module had seven drawn leads. The browser compared each lead endpoint with its named wiring anchor and verified alignment for I0, I1, AI0, AI1, Q0, Q1 and COM. [Generic PLC I/O lead alignment in Studio](evidence/engineering/engineering-plc-io-lead-alignment.png)
+
 The lead alignment audit compares all 47 changeover relay definitions with their editor wire anchors. In the deployed Finder example, the five visible coil and contact leads matched A1, A2, 11, 12 and 14. The wired pilot transfer still passed. [Finder lead alignment in Studio](evidence/engineering/engineering-finder-lead-alignment.png)
 
 ### Encoder, connector and two-level terminal
