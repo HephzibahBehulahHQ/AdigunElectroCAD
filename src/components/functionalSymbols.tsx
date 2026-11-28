@@ -449,6 +449,16 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
     <circle data-bridge-shield="" cx={x + 35} cy={y + 10} r={3} />
   </g>;
   if (symbolId === "sensor-load-cell") return <g className={mark}><path d={`M ${x - 25} ${cy - 10} H ${x + 25} M ${x - 16} ${cy + 10} H ${x + 16}`} /><path d={`M ${x - 12} ${cy - 10} L ${x - 6} ${cy + 10} M ${x + 12} ${cy - 10} L ${x + 6} ${cy + 10}`} /></g>;
+  if (symbolId === "sensor-load-cell-four-wire") return <g className={mark} aria-label="Four-wire load cell bridge">
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M -47 -24 H 0 M -47 24 H 0 M -47 0 H -24 M 24 0 H 47" />
+      {[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sy]) =>
+        <g key={`${sx},${sy}`} transform={`scale(${sx} ${sy}) translate(12 12) rotate(-45)`}>
+          <path d="M -17 0 H -9 M 9 0 H 17" />
+          <rect x={-9} y={-3} width={18} height={6} fill="none" />
+        </g>)}
+    </g>
+  </g>;
   if (symbolId === "sensor-ct") return <g className={mark} aria-label="Current transformer with simulated secondary current output"><circle cx={x} cy={cy} r="14" /><path d={`M ${x - 28} ${cy} H ${x + 28} M ${x + 14} ${cy + 7} H ${x + 27} V ${y} H ${x + 47}`} /><text x={x} y={cy + 5} textAnchor="middle" className={text}>CT</text></g>;
   if (symbolId === "sensor-ct-window") return <g className={mark} aria-label="Window current transformer with S1 and S2">
     <path d={`M ${x - 18} ${y - 25} V ${y + 25}`} />
