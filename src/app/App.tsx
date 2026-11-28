@@ -2414,7 +2414,7 @@ export function App() {
                     const target = project.sheets.find(item => item.id === drawingTarget.sheetId);
                     const graphic = target?.document.graphics?.find(item => item.id === drawingTarget.graphicId);
                     if (target && graphic) openLinkedGraphic(target.id, graphic);
-                  }}>Open affected footprint</button>}
+                  }}>{code.startsWith("panel-cutout-") ? "Open affected cutout" : "Open affected footprint"}</button>}
                 </div>)}
             </section>}
             <div className="console-section event-log"><strong>Event log</strong>{simulation.events.slice(0, 4).map((event, index) => <p key={`${event}-${index}`}>{event}</p>)}</div>
