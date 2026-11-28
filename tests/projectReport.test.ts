@@ -270,7 +270,8 @@ it("flags overlapping equipment outlines on millimetre sheets and allows shared 
 });
 
 it("reports overlapping openings independently of their enclosing faceplate", () => {
-  const { document } = createBlankProject().sheets[0];
+  const project = createBlankProject();
+  const { document } = project.sheets[0];
   document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
   const outline = { kind: "rectangle" as const, color: "#19324f", strokeWidth: 1 };
   document.graphics = [
@@ -286,6 +287,10 @@ it("reports overlapping openings independently of their enclosing faceplate", ()
   expect(warnings()).toMatchObject([{ code: "panel-cutout-outside-boundary", drawingTarget: { graphicId: "bore" } }]);
   document.graphics[2].x2 = 100;
   expect(warnings()).toEqual([]);
+  expect(reportCsv(createProjectReport(document, catalogById), "cutouts")).toContain('"Display","rectangle","35","27.5","50","35"');
+  const projectCsv = reportCsv(createProjectWideReport(project, catalogById), "cutouts");
+  expect(projectCsv).toContain('"Sheet","Opening","Shape"');
+  expect(projectCsv).toContain('"Sheet 1 · Sheet 1","Bore","ellipse","80","30","40","20"');
 });
 
 it("distinguishes real round-outline overlaps from bounding-box corner contacts", () => {
