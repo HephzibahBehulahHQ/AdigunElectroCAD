@@ -32,7 +32,8 @@
             "x2": 635,
             "y2": 425,
             "color": "#19324f",
-            "strokeWidth": 1
+            "strokeWidth": 1,
+            "panelBoundary": true
           },
           {
             "id": "instrument-opening",

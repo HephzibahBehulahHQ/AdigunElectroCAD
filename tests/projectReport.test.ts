@@ -274,13 +274,17 @@ it("reports overlapping openings independently of their enclosing faceplate", ()
   document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
   const outline = { kind: "rectangle" as const, color: "#19324f", strokeWidth: 1 };
   document.graphics = [
-    { ...outline, id: "panel", name: "Faceplate", x1: 0, y1: 0, x2: 100, y2: 100 },
+    { ...outline, id: "panel", name: "Faceplate", panelBoundary: true, x1: 0, y1: 0, x2: 100, y2: 100 },
     { ...outline, id: "display", name: "Display", panelCutout: true, x1: 10, y1: 10, x2: 60, y2: 45 },
     { ...outline, kind: "ellipse", id: "bore", name: "Bore", panelCutout: true, x1: 55, y1: 20, x2: 75, y2: 40 },
   ];
   const warnings = () => createProjectReport(document, catalogById).validation.filter(issue => issue.code.startsWith("panel-cutout-"));
   expect(warnings()).toMatchObject([{ code: "panel-cutout-overlap", drawingTarget: { graphicId: "bore" }, message: "Panel cutouts overlap: Display and Bore." }]);
   document.graphics[2].x1 = 60;
+  expect(warnings()).toEqual([]);
+  document.graphics[2].x2 = 101;
+  expect(warnings()).toMatchObject([{ code: "panel-cutout-outside-boundary", drawingTarget: { graphicId: "bore" } }]);
+  document.graphics[2].x2 = 100;
   expect(warnings()).toEqual([]);
 });
 

@@ -279,12 +279,24 @@ function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validat
 
 function panelCutoutWarnings(document: CircuitDocument): ProjectReport["validation"] {
   if (document.drawingGrid?.units !== "mm") return [];
+  const boundaries = (document.graphics ?? []).flatMap(graphic => {
+    const shape = panelShape(graphic);
+    return graphic.panelBoundary && shape?.kind === "rectangle" ? [shape.bounds] : [];
+  });
   const cutouts = (document.graphics ?? []).flatMap(graphic => {
     const shape = panelShape(graphic);
     return graphic.panelCutout && shape ? [shape] : [];
   });
   const warnings: ProjectReport["validation"] = [];
   for (const [index, cutout] of cutouts.entries()) {
+    const { left, right, top, bottom } = cutout.bounds;
+    if (boundaries.length && !boundaries.some(panel =>
+      left >= panel.left && top >= panel.top && right <= panel.right && bottom <= panel.bottom)) {
+      warnings.push({
+        severity: "warning", code: "panel-cutout-outside-boundary", drawingTarget: { graphicId: cutout.id },
+        message: `${cutout.name} extends outside the marked panel boundaries.`,
+      });
+    }
     for (let prior = 0; prior < index; prior++) {
       const other = cutouts[prior];
       const overlap = panelOverlap(cutout, other);

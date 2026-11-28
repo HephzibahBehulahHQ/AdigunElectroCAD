@@ -374,7 +374,7 @@ export function App() {
   const projectReport = useMemo(() => createProjectWideReport({ sheets, continuations }, catalogById), [sheets, continuations]);
   const panelGeometryIssues = useMemo(() => projectReport.validation.filter(({ code }) =>
     code === "panel-outline-overlap" || code === "panel-envelope-overlap" || code === "panel-installation-clearance" ||
-    code === "panel-cutout-overlap" || code === "panel-cutout-envelope-overlap"), [projectReport]);
+    code.startsWith("panel-cutout-")), [projectReport]);
   const circuitModelRuns = useMemo(() => executeProjectCircuitModels(project, catalogById, runtimeDocument ? undefined : activeSheet.id, runtimeDocument), [project, activeSheet.id, runtimeDocument]);
   const activeSheetModelRuns = circuitModelRuns.filter((run) => run.sheetId === activeSheet.id);
   const symbolStates = new Map(activeSheetModelRuns.map(({ componentId, evaluatedProperties }) => [componentId, evaluatedProperties]));
@@ -725,7 +725,7 @@ export function App() {
     updateDocument({ ...document, graphics: [...graphics, ...needed], revision: document.revision + 1 });
   };
 
-  const updateSelectedGraphic = (patch: Partial<Pick<SchematicGraphic, "name" | "color" | "fillColor" | "strokeWidth" | "deviceLink" | "labelHidden" | "footprintReviewRequired" | "panelCutout">>) => {
+  const updateSelectedGraphic = (patch: Partial<Pick<SchematicGraphic, "name" | "color" | "fillColor" | "strokeWidth" | "deviceLink" | "labelHidden" | "footprintReviewRequired" | "panelCutout" | "panelBoundary">>) => {
     if (!selectedGraphic) return;
     const next = { ...selectedGraphic, ...patch };
     const priorLink = selectedGraphic.deviceLink;
@@ -733,7 +733,8 @@ export function App() {
       next.footprintReviewRequired = true;
     }
     if (!next.deviceLink || !next.footprintReviewRequired) delete next.footprintReviewRequired;
-    if (!next.panelCutout) delete next.panelCutout;
+    if (!next.panelCutout || patch.panelBoundary) delete next.panelCutout;
+    if (!next.panelBoundary || patch.panelCutout) delete next.panelBoundary;
     if (!next.name.trim() || next.name.length > 80 || !/^#[0-9a-f]{6}$/i.test(next.color) || (next.fillColor !== null && next.fillColor !== undefined && !/^#[0-9a-f]{6}$/i.test(next.fillColor)) || !Number.isFinite(next.strokeWidth) || next.strokeWidth < 1 || next.strokeWidth > 12) {
       setNotice("Graphic names are limited to 80 characters; color and stroke width must be valid.");
       return;
@@ -2812,7 +2813,7 @@ function PanelGraphicDimensions({ graphic, onGeometryChange }: {
   </fieldset>;
 }
 
-function GraphicProperties({ graphic, millimetres, deviceSheets, onAddMountingMarks, onApplyProfile, onDeviceNavigate, selectionCount, stackCapabilities, onStackChange, onChange, onGeometryChange, onDuplicate, onRemove, onMakeComponent }: { graphic: SchematicGraphic; millimetres: boolean; deviceSheets: ElectricalProject["sheets"]; onAddMountingMarks: (marks: SchematicGraphic[]) => void; onApplyProfile: (points: SchematicGraphicPoint[]) => void; onDeviceNavigate: (link: NonNullable<SchematicGraphic["deviceLink"]>) => void; selectionCount: number; stackCapabilities: GraphicStackCapabilities; onStackChange: (order: GraphicStackOrder) => void; onChange: (patch: Partial<Pick<SchematicGraphic, "name" | "color" | "fillColor" | "strokeWidth" | "deviceLink" | "labelHidden" | "footprintReviewRequired" | "panelCutout">>) => void; onGeometryChange: (x1: number, y1: number, x2: number, y2: number) => void; onDuplicate: () => void; onRemove: () => void; onMakeComponent: () => void }) {
+function GraphicProperties({ graphic, millimetres, deviceSheets, onAddMountingMarks, onApplyProfile, onDeviceNavigate, selectionCount, stackCapabilities, onStackChange, onChange, onGeometryChange, onDuplicate, onRemove, onMakeComponent }: { graphic: SchematicGraphic; millimetres: boolean; deviceSheets: ElectricalProject["sheets"]; onAddMountingMarks: (marks: SchematicGraphic[]) => void; onApplyProfile: (points: SchematicGraphicPoint[]) => void; onDeviceNavigate: (link: NonNullable<SchematicGraphic["deviceLink"]>) => void; selectionCount: number; stackCapabilities: GraphicStackCapabilities; onStackChange: (order: GraphicStackOrder) => void; onChange: (patch: Partial<Pick<SchematicGraphic, "name" | "color" | "fillColor" | "strokeWidth" | "deviceLink" | "labelHidden" | "footprintReviewRequired" | "panelCutout" | "panelBoundary">>) => void; onGeometryChange: (x1: number, y1: number, x2: number, y2: number) => void; onDuplicate: () => void; onRemove: () => void; onMakeComponent: () => void }) {
   const palette = ["#1565c0", "#19324f", "#c62828", "#16814b", "#d27a00", "#7b3fa1"];
   return <section className="properties-form graphic-properties" aria-label="Drawing graphic properties">
     {(millimetres || graphic.deviceLink) && <GraphicDeviceProperties graphic={graphic} millimetres={millimetres} sheets={deviceSheets} onChange={deviceLink => onChange({ deviceLink })} onNavigate={onDeviceNavigate} onGeometryChange={onGeometryChange} onAddMountingMarks={onAddMountingMarks} onApplyProfile={onApplyProfile} onMarkReviewed={() => onChange({ footprintReviewRequired: false })} />}
@@ -2825,6 +2826,9 @@ function GraphicProperties({ graphic, millimetres, deviceSheets, onAddMountingMa
     </label>}
     {millimetres && (graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon") && <label>
       <input type="checkbox" checked={graphic.panelCutout === true} onChange={event => onChange({ panelCutout: event.target.checked })} /> Panel cutout
+    </label>}
+    {millimetres && graphic.kind === "rectangle" && <label>
+      <input type="checkbox" checked={graphic.panelBoundary === true} onChange={event => onChange({ panelBoundary: event.target.checked })} /> Panel boundary
     </label>}
     {!graphic.points && <fieldset className="graphic-geometry"><legend>Exact geometry</legend>{(["x1", "y1", "x2", "y2"] as const).map((key) => <label key={key}>{key.toUpperCase()}<input type="number" step="1" defaultValue={graphic[key]} key={`${graphic.id}:${key}:${graphic[key]}`} onBlur={(event) => { if (!event.currentTarget.value.trim()) return; const value = Number(event.currentTarget.value); if (!Number.isFinite(value)) return; const next = { x1: graphic.x1, y1: graphic.y1, x2: graphic.x2, y2: graphic.y2, [key]: value }; onGeometryChange(next.x1, next.y1, next.x2, next.y2); }} /></label>)}</fieldset>}
     <label>Color<input type="color" value={graphic.color} onChange={(event) => onChange({ color: event.target.value })} /></label>
