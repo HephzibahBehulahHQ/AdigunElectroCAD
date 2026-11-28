@@ -1,0 +1,61 @@
+{
+  "id": "untitled-electrical-project",
+  "name": "Mirrored wired indicator",
+  "description": "New blank electrical project.",
+  "revision": 6,
+  "sheets": [
+    {
+      "id": "sheet-1",
+      "name": "Sheet 1",
+      "kind": "free-schematic",
+      "document": {
+        "id": "sheet-1",
+        "name": "Sheet 1",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 6,
+        "components": [
+          {
+            "id": "m12",
+            "definitionId": "phoenix-contact.sacc.1662256",
+            "reference": "X1",
+            "x": 460,
+            "y": 320,
+            "rotation": 0,
+            "properties": {}
+          },
+          {
+            "id": "lamp",
+            "definitionId": "user.indicator-lamp",
+            "reference": "H1",
+            "x": 710,
+            "y": 430,
+            "rotation": 90,
+            "size": 1.5,
+            "properties": {
+              "ratedVoltageV": 24,
+              "dc": false,
+              "color": "#15803d"
+            },
+            "mirrored": true
+          }
+        ],
+        "wires": [
+          {
+            "id": "manual-wire-1",
+            "from": {
+              "componentId": "m12",
+              "terminalId": "5"
+            },
+            "to": {
+              "componentId": "lamp",
+              "terminalId": "t1"
+            },
+            "points": [],
+            "netName": "MANUAL_1"
+          }
+        ]
+      }
+    }
+  ],
+  "schemaVersion": 1
+}
