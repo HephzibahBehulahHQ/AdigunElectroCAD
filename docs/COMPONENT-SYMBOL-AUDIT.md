@@ -226,3 +226,7 @@ In production Studio release `47e8334`, the Generic Proximity sensor's +24 V, 0 
 ### HVAC controls
 
 In production Studio release `103c90e`, each drawn input, output and common lead on the thermostat, humidistat and damper actuator met the corresponding wiring anchor. The browser checked nine endpoints across the three placed symbols. [HVAC control lead alignment in Studio](evidence/engineering/engineering-hvac-control-lead-alignment.png)
+
+### Solar charge controller
+
+In production Studio release `978c84b`, the solar charge controller showed IN, OUT and COM leads. The browser confirmed that each of the three rendered lead endpoints met its named wiring anchor. [Charge controller lead alignment in Studio](evidence/engineering/engineering-solar-controller-lead-alignment.png)
