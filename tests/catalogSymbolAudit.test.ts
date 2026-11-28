@@ -63,6 +63,7 @@ it.each([
   "sensor.flow-pulse", "sensor.level-4-20", "sensor.vibration",
   "signal.current-transmitter", "signal.resistance-transmitter",
   "omron.e2e-x5mb1d12-m1",
+  ...componentCatalog.filter(({ symbolId }) => /^timer(?:-|$)/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^terminal-\d+$/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^relay(?:-|$)/.test(symbolId)).map(({ id }) => id),
 ])("aligns the rendered terminal leads with the editor anchors for %s", (definitionId) => {
