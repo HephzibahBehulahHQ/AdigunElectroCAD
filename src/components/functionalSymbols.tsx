@@ -42,7 +42,14 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <text x={x} y={y + 20} textAnchor="middle" className={text}>DC</text>
     </g>;
   }
-  if (symbolId === "control-supply") return <g className={mark} aria-label="Isolated AC control supply"><circle cx={x} cy={cy} r="13" /><path d={`M ${x - 9} ${cy} Q ${x - 4} ${cy - 12} ${x} ${cy} T ${x + 9} ${cy}`} /></g>;
+  if (symbolId === "control-supply") return <g className={mark} aria-label="Isolated AC control supply">
+    {["line", "neutral"].map((id, index) => {
+      const offset = controlTerminalOffset("control-supply-v1", id)!;
+      return <path key={id} data-ac-supply-lead={id} d={`M ${x + offset.x} ${y + offset.y} H ${x + 24} V ${cy + (index === 0 ? -5 : 5)} H ${x + 12}`} />;
+    })}
+    <circle cx={x} cy={cy} r="13" />
+    <path d={`M ${x - 9} ${cy} Q ${x - 4} ${cy - 12} ${x} ${cy} T ${x + 9} ${cy}`} />
+  </g>;
   if (symbolId === "user-indicator-lamp") {
     const color = typeof properties.color === "string" && /^#[0-9a-f]{6}$/i.test(properties.color) ? properties.color : "#64748b";
     const terminal1 = typeof properties.terminalLabel1 === "string" ? properties.terminalLabel1.slice(0, 8) : "T1";
