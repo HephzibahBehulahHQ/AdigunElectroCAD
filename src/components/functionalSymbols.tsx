@@ -69,6 +69,12 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <path d={`M ${x + 47} ${y} H ${x + phaseOffset + 6}`} />
     </g>;
   }
+  if (symbolId === "motor-stepper-bipolar") return <g className={mark} aria-label="Four-wire bipolar stepper motor" transform={`translate(${x} ${y})`}>
+    <circle r={25} fill="none" />
+    {[-13, 13].map((phaseY) => <path key={phaseY} transform={`translate(0 ${phaseY}) scale(1 ${phaseY < 0 ? 1 : -1})`}
+      d="M -47 0 H -12 q 4 -9 8 0 q 4 -9 8 0 q 4 -9 8 0 H 47" />)}
+    <text x={0} y={4} textAnchor="middle" className={text}>M</text>
+  </g>;
   if (symbolId === "motor-01" || symbolId === "motor" || symbolId === "motor-3p" || symbolId === "motor-3phase" || (symbolId.startsWith("motor-") && !symbolId.startsWith("motor-ac-"))) {
     const identifiedMotor = "Siemens SIMOTICS GP 1LE1003-1CB23-4AA4, 7.5 kW, 400 V delta, 14.3 A, 4-pole induction motor";
     const name = componentName?.startsWith("Generic ") ? `${componentName}, three-phase induction motor` : componentName?.startsWith("Siemens SIMOTICS") ? identifiedMotor : componentName ?? (symbolId === "motor-01" ? identifiedMotor : "Three-phase induction motor");

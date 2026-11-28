@@ -47,6 +47,19 @@ const originalProductPages = {
 
 export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
   {
+    id: "motor.stepper-bipolar-four-wire", name: "Bipolar stepper motor · four wire", category: "Motors", referencePrefix: "M",
+    symbolId: "motor-stepper-bipolar", description: "Stepper motor with two isolated phase windings and four driver connections.",
+    terminals: [
+      { id: "a-plus", label: "A+", kind: "power", direction: "bidirectional", position: { x: -47, y: -13 } },
+      { id: "a-minus", label: "A−", kind: "power", direction: "bidirectional", position: { x: 47, y: -13 } },
+      { id: "b-plus", label: "B+", kind: "power", direction: "bidirectional", position: { x: -47, y: 13 } },
+      { id: "b-minus", label: "B−", kind: "power", direction: "bidirectional", position: { x: 47, y: 13 } },
+    ],
+    propertiesSchema: {}, simulationModelId: "none", simulationSupport: "symbol-only",
+    documentation: "The A and B winding pairs follow the cited four-wire driver diagram. This generic symbol supports circuit drafting. Motion, torque and driver current are outside its simulation scope.",
+    standardsReferences: ["https://cdn.automationdirect.com/static/manuals/surestepmanual/stp_mtr_ds.pdf"],
+  },
+  {
     id: "hydraulic.pump-ported", name: "Hydraulic pump · fixed displacement", category: "Pneumatics & Hydraulics", referencePrefix: "HP",
     symbolId: "hydraulic-pump-ported", description: "Fixed-displacement pump with suction and pressure ports.",
     terminals: [
