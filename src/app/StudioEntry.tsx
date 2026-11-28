@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { App } from "./App";
 import "./studioEntry.css";
 
-const inStudio = () => /^(#studio|#lab)$/i.test(window.location.hash);
+const inStudio = () => /^(#studio|#lab|#cad)$/i.test(window.location.hash);
 
 export function StudioEntry() {
   const [studio, setStudio] = useState(inStudio);
