@@ -287,7 +287,7 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 .project-menu-popover { top:100%; right:0; left:auto; width:min(440px,90vw); max-height:calc(100dvh - 110px); overflow:auto; z-index:20; }
 .project-menu-popover .project-library-panel { display:block; width:100%; max-height:none; overflow:visible; }
 .editor-console { display:none !important; }
-.lab-route-active { display:flex; height:100%; min-height:0; overflow:hidden; }
+.studio-viewport .app-shell.lab-route-active { display:flex; height:100%; min-height:0; margin:0; overflow:hidden; }
 .studio-viewport:has(> .lab-route-active) > .studio-back { display:none; }
 .lab-route-active .menu-row, .lab-route-active .tool-row, .lab-route-active .workspace { display:none !important; }
 .lab-route-active .auth-panel { display:none !important; }
