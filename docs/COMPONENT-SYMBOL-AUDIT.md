@@ -218,3 +218,7 @@ Production Studio release `472e83d` matched the Generic Panel meter’s supply, 
 ### Solenoid actuator
 
 In production Studio release `5ad4822`, the Generic Solenoid actuator's two coil leads met the A1 and A2 wiring anchors. The browser check compared the rendered lead ends with both named terminal markers. [Solenoid coil lead alignment in Studio](evidence/engineering/engineering-solenoid-lead-alignment.png)
+
+### Generic proximity sensor
+
+In production Studio release `47e8334`, the Generic Proximity sensor's +24 V, 0 V and signal leads met their respective named wiring anchors. [Proximity sensor lead alignment in Studio](evidence/engineering/engineering-generic-proximity-lead-alignment.png)
