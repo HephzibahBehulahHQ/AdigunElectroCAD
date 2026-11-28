@@ -47,6 +47,23 @@ const originalProductPages = {
 
 export const physicalComponentCatalog: ElectricalComponentDefinition[] = [
   {
+    id: "bodine.24a.0044", name: "Bodine 24A PMDC motor 0044", category: "Motors", referencePrefix: "M",
+    symbolId: "motor-bodine-pmdc", description: "24 V permanent-magnet brushed DC motor with two reversible armature leads and frame earth.",
+    terminals: [
+      { id: "white", label: "WH", kind: "power", direction: "bidirectional", position: { x: -47, y: -12 } },
+      { id: "black", label: "BK", kind: "power", direction: "bidirectional", position: { x: -47, y: 12 } },
+      { id: "pe", label: "PE", kind: "protective-earth", direction: "bidirectional", position: { x: 47, y: 0 } },
+    ],
+    propertiesSchema: { ratedVoltageV: 24, ratedCurrentA: 2.6, ratedSpeedRpm: 2500, windingResistanceOhm: 2, windingInductanceMh: 6.7 },
+    simulationModelId: "none", simulationSupport: "symbol-only",
+    documentation: "Diagram 07410101 identifies the white and black reversible leads and the green or green/yellow frame earth. The two armature leads use color labels because polarity depends on the intended direction. This profile supports drafting.",
+    standardsReferences: ["https://www.bodine-electric.com/products/dc-motors/24a-series-permanent-magnet-dc-motor/0044/", "https://www.bodine-electric.com/core/files/bodineelectric/resources/dctechnicalinformation.pdf"],
+    manufacturerRecord: {
+      manufacturer: "Bodine Electric", series: "24A PMDC", orderCode: "0044",
+      sourceUrl: "https://www.bodine-electric.com/core/files/bodineelectric/resources/dctechnicalinformation.pdf", terminalMap: "verified", documentRevision: "Catalog S-16, diagram 07410101",
+    },
+  },
+  {
     id: "automationdirect.sureservo2.sv2l-207n", name: "AutomationDirect SureServo2 SV2L-207N", category: "Motors", referencePrefix: "M",
     symbolId: "motor-sureservo2-absolute", description: "750 W brushless AC servo motor with an absolute encoder and no holding brake.",
     terminals: [
