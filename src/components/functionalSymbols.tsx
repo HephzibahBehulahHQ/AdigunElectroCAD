@@ -280,7 +280,7 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
       <path d={`M ${x - 40} ${y - 8} q 5 4 0 8 q -5 4 0 8`} />
       {["a1", "a2"].map((terminalId) => {
         const offset = controlTerminalOffset("catalog-interface-relay", terminalId)!;
-        return <path key={terminalId} d={`M ${x + offset.x} ${y + offset.y} H ${x - 43}`} />;
+        return <path key={terminalId} data-relay-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} H ${x - 43}`} />;
       })}
       {Array.from({ length: contacts }, (_, index) => {
         const [common, nc, no] = [1, 2, 4].map(pin => controlTerminalOffset("catalog-interface-relay", `${index + 1}${pin}`)!);
@@ -288,7 +288,9 @@ if (symbolId === "transformer" || symbolId.startsWith("transformer-")) {
         const ncTip = x + nc.x + 5;
         const noTip = x + no.x - 5;
         return <g key={index}>
-          <path d={`M ${pivotX} ${y + common.y} V ${y - 2} M ${x + nc.x} ${y + nc.y} V ${y + 17} H ${ncTip} M ${x + no.x} ${y + no.y} V ${y + 17} H ${noTip}`} />
+          <path data-relay-lead={`${index + 1}1`} d={`M ${pivotX} ${y + common.y} V ${y - 2}`} />
+          <path data-relay-lead={`${index + 1}2`} d={`M ${x + nc.x} ${y + nc.y} V ${y + 17} H ${ncTip}`} />
+          <path data-relay-lead={`${index + 1}4`} d={`M ${x + no.x} ${y + no.y} V ${y + 17} H ${noTip}`} />
           <path d={`M ${pivotX} ${y - 2} L ${energized ? noTip : ncTip} ${y + 17}`} />
         </g>;
       })}
