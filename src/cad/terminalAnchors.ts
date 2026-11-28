@@ -51,6 +51,10 @@ function anchor(componentId: string, terminalId: string, x: number, y: number): 
 }
 
 
+export function terminalAnchorIndex(document: CircuitDocument): Map<string, TerminalAnchor> {
+  return new Map(terminalAnchors(document).map(anchor => [endpointKey(anchor.endpoint), anchor]));
+}
+
 export function terminalGridReference(document: CircuitDocument, endpoint: TerminalEndpoint): string {
   const anchorPoint = terminalAnchors(document).find((item) => item.endpoint.componentId === endpoint.componentId && item.endpoint.terminalId === endpoint.terminalId);
   return anchorPoint ? terminalAnchorGridReference(anchorPoint) : "A1";

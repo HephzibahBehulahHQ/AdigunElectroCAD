@@ -1,7 +1,7 @@
 import { catalogById } from "../catalog/dolCatalog";
 import { validateCircuit } from "../electrical/topology";
 import { validateProjectContinuations } from "./projectContinuations";
-import { terminalGridReference } from "../cad/terminalAnchors";
+import { endpointKey, terminalAnchorGridReference, terminalAnchorIndex } from "../cad/terminalAnchors";
 import { draftingLineTypes, MAX_DRAFTING_LAYERS, validLineWeight } from "../cad/draftingLayers";
 import type { DraftingStyle, DraftingLayer } from "../types/electrical";
 import type { ComponentInstance, CircuitDocument, CircuitSheet, ElectricalProject, SchematicAnnotation, SchematicGraphic, SchematicGraphicPoint, TerminalDefinition, TerminalEndpoint, ProjectContinuation, ProjectContinuationRole, UserSymbolGraphic, Wire } from "../types/electrical";
@@ -41,11 +41,20 @@ export function parseProjectJson(text: string): ElectricalProject {
   if (project.continuations && project.continuations.length > 5000) throw new Error("A project cannot contain more than 5000 cross-sheet continuations.");
   if (new Set(project.sheets.map((sheet) => sheet.id)).size !== project.sheets.length) throw new Error("Every sheet must have a unique sheet id.");
   if (project.continuations) {
+    const sheetsById = new Map(project.sheets.map(sheet => [sheet.id, sheet]));
+    const anchorsBySheet = new Map<string, ReturnType<typeof terminalAnchorIndex>>();
     project.continuations = project.continuations.map((continuation) => ({
       ...continuation,
       points: continuation.points.map((point) => {
-        const sheet = project.sheets.find((item) => item.id === point.sheetId);
-        return sheet ? { ...point, gridReference: terminalGridReference(sheet.document, point.endpoint) } : point;
+        const sheet = sheetsById.get(point.sheetId);
+        if (!sheet) return point;
+        let anchors = anchorsBySheet.get(sheet.id);
+        if (!anchors) {
+          anchors = terminalAnchorIndex(sheet.document);
+          anchorsBySheet.set(sheet.id, anchors);
+        }
+        const anchor = anchors.get(endpointKey(point.endpoint));
+        return { ...point, gridReference: anchor ? terminalAnchorGridReference(anchor) : "A1" };
       }),
     }));
   }
