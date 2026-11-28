@@ -2621,6 +2621,11 @@ function ComponentReplacementForm({ project, sheet, instance, definitionId, onCa
     ...original.filter(pin => !target.terminals.some(next => next.kind === pin.kind))
       .map(pin => instance.terminalLabels?.[pin.id] ?? pin.label),
   ];
+  const shortages = [...new Set(original.map(pin => pin.kind))].flatMap(kind => {
+    const required = original.filter(pin => pin.kind === kind).length;
+    const available = target.terminals.filter(pin => pin.kind === kind).length;
+    return available > 0 && available < required ? [`${kind}: ${required} needed, ${available} available`] : [];
+  });
   return <form className="properties-form" aria-label="Component replacement" onSubmit={event => {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -2635,7 +2640,8 @@ function ComponentReplacementForm({ project, sheet, instance, definitionId, onCa
     </label>)}
     {unavailable.length > 0 && <p role="alert">No compatible destination for {unavailable.join(", ")}. Choose a different replacement component.</p>}
     {error && <p role="alert">{error}</p>}
-    <button type="submit" disabled={unavailable.length > 0}>Apply component replacement</button>
+    {shortages.length > 0 && <p role="alert">The replacement needs a distinct destination for each connected terminal. {shortages.join("; ")}.</p>}
+    <button type="submit" disabled={unavailable.length > 0 || shortages.length > 0}>Apply component replacement</button>
     <button type="button" onClick={onCancel}>Cancel replacement</button>
   </form>;
 }
