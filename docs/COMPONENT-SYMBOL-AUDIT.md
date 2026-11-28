@@ -91,6 +91,8 @@ In production Studio, both M12 housing views navigated to X2 and the two-level t
 
 In production Studio, the Omron E2E-X5MB1D12-M1 showed M12 pins 1 +V, 3 0V and 4 OUT. Wiring pin 4 to Q1 made the coil follow the sensor's **Detected** property. The example uses an ideal Boolean detection model. [Editable drawing](../public/examples/omron-e2e-detection.json) · [Studio capture](evidence/engineering/engineering-omron-e2e.png)
 
+Opening the published drawing from the Projects menu reproduced OFF → ON → OFF on Q1. The drawing test also removes the saved wire while detection is active and checks that Q1 drops out until the wire is restored. [Published example running in Studio](evidence/engineering/engineering-omron-e2e-project.png)
+
 ### Passive Pt100 RTD
 
 The selectable Pt100 uses two drawn leads. The existing alarm, transmitter, and dual-probe projects now use this definition for new example instances. The schematic signal carries ideal element resistance, and the second lead remains available for drafting. The production editor displayed 138.51 Ω at 100 °C. [Editor capture](evidence/engineering/engineering-pt100-two-lead.png)
