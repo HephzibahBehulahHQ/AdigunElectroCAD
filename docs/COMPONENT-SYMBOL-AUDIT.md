@@ -93,6 +93,8 @@ In production Studio, the Omron E2E-X5MB1D12-M1 showed M12 pins 1 +V, 3 0V and 4
 
 Opening the published drawing from the Projects menu reproduced OFF → ON → OFF on Q1. The drawing test also removes the saved wire while detection is active and checks that Q1 drops out until the wire is restored. [Published example running in Studio](evidence/engineering/engineering-omron-e2e-project.png)
 
+The mounting sheet adds nominal 48 mm side and Ø12 mm thread-envelope references linked to B1. The mounting nuts, thread form and mating connector clearance are beyond this envelope. [Omron E2E NEXT dimensions](https://assets.omron.eu/downloads/latest/datasheet/en/d120_e2e_next_series_datasheet_en.pdf)
+
 ### Passive Pt100 RTD
 
 The selectable Pt100 uses two drawn leads. The existing alarm, transmitter, and dual-probe projects now use this definition for new example instances. The schematic signal carries ideal element resistance, and the second lead remains available for drafting. The production editor displayed 138.51 Ω at 100 °C. [Editor capture](evidence/engineering/engineering-pt100-two-lead.png)

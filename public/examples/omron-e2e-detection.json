@@ -21,7 +21,9 @@
             "x": 480,
             "y": 430,
             "rotation": 0,
-            "properties": { "detected": false }
+            "properties": {
+              "detected": false
+            }
           },
           {
             "id": "coil",
@@ -30,16 +32,77 @@
             "x": 690,
             "y": 430,
             "rotation": 0,
-            "properties": { "input": false }
+            "properties": {
+              "input": false
+            }
           }
         ],
         "wires": [
           {
             "id": "detection-output",
             "netName": "DETECTED",
-            "from": { "componentId": "sensor", "terminalId": "signal" },
-            "to": { "componentId": "coil", "terminalId": "in" },
+            "from": {
+              "componentId": "sensor",
+              "terminalId": "signal"
+            },
+            "to": {
+              "componentId": "coil",
+              "terminalId": "in"
+            },
             "points": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mounting",
+      "name": "M12 mounting reference",
+      "kind": "free-schematic",
+      "document": {
+        "id": "mounting",
+        "name": "M12 mounting reference",
+        "description": "Nominal 48 mm body length and M12 thread diameter per Omron E2E NEXT D120-E1-6-6. Envelope views omit thread form, nuts and mating connector clearance.",
+        "revision": 1,
+        "components": [],
+        "wires": [],
+        "drawingGrid": {
+          "units": "mm",
+          "displaySpacing": 10,
+          "snapSpacing": 1,
+          "snapEnabled": true
+        },
+        "graphics": [
+          {
+            "id": "sensor-side",
+            "name": "Body envelope",
+            "kind": "rectangle",
+            "x1": 490,
+            "y1": 354,
+            "x2": 538,
+            "y2": 366,
+            "color": "#19324f",
+            "fillColor": null,
+            "strokeWidth": 1,
+            "deviceLink": {
+              "sheetId": "detection",
+              "componentId": "sensor"
+            }
+          },
+          {
+            "id": "sensor-face",
+            "name": "M12 nominal thread envelope",
+            "kind": "ellipse",
+            "x1": 572,
+            "y1": 354,
+            "x2": 584,
+            "y2": 366,
+            "color": "#19324f",
+            "fillColor": null,
+            "strokeWidth": 1,
+            "deviceLink": {
+              "sheetId": "detection",
+              "componentId": "sensor"
+            }
           }
         ]
       }
