@@ -232,3 +232,7 @@ In production Studio release `103c90e`, each drawn input, output and common lead
 New solar panel and battery bank placements have positive and negative DC terminals and a separate protective-earth anchor. The earlier definitions remain available when opening drawings saved with their original terminal IDs.
 
 In production Studio release `978c84b`, the solar charge controller showed IN, OUT and COM leads. The browser confirmed that each of the three rendered lead endpoints met its named wiring anchor. [Charge controller lead alignment in Studio](evidence/engineering/engineering-solar-controller-lead-alignment.png)
+
+### Solar panel and battery bank
+
+In production Studio release `7a94757`, the browser verified that all six drawn leads across the solar panel and battery bank met their named DC positive, DC negative and protective-earth wiring anchors. [Renewable DC lead alignment in Studio](evidence/engineering/engineering-renewable-dc-lead-alignment.png)
