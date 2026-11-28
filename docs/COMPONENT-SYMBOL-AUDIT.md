@@ -119,7 +119,7 @@ In production Studio, the Bodine 0044 showed distinct white, black and frame-ear
 
 The Bodine 1025 showed RD, BK, BU and PE. Its RD wire stayed attached when the motor moved. [Studio capture](evidence/engineering/engineering-bodine-1025.png)
 
-The 0044 native example links the editable mounting-face envelope, pilot and shaft to M1 on the schematic sheet. Geometry uses nominal millimetre conversions from the manufacturer drawing. The outline omits slot, flat and tolerance geometry. [Editable drawing](../public/examples/bodine-0044-mounting-face.json) · [Manufacturer drawing INFM0041 A](https://bodinedirect.com/content/product_pdf/0044.pdf)
+The 0044 native example links the editable mounting-face envelope, pilot, shaft and four radial slots to M1 on the schematic sheet. Each slot uses the specified 0.181 in width, with its length and pitch circle drawn at the midpoint of the published ranges. The outline omits the shaft flat and manufacturing tolerances. [Editable drawing](../public/examples/bodine-0044-mounting-face.json) · [Manufacturer drawing INFM0041 A](https://bodinedirect.com/content/product_pdf/0044.pdf)
 
 In production Studio, the square face measured 61.214 mm per side, the pilot diameter measured 25.3238 mm, and the shaft envelope measured 7.9248 mm in diameter. Selecting the face and choosing **Go to schematic device** opened M1 with its white, black and frame-earth terminals. [Studio mounting view](evidence/engineering/engineering-bodine-0044-mounting-face.png)
 
