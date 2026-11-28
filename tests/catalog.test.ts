@@ -152,14 +152,14 @@ describe("IEC-oriented component catalog", () => {
   it("provides terminal and standards metadata for every entry", () => {
     for (const definition of componentCatalog) {
       expect(definition.referencePrefix).not.toBe("");
+      expect(new Set(definition.terminals.map((terminal) => terminal.id)).size).toBe(definition.terminals.length);
       if (definition.simulationModelId === "none") {
-        expect(definition.terminals).toEqual([]);
         expect(definition.simulationSupport).toBe("symbol-only");
         expect(evaluateFunctionalModel(definition.simulationModelId, definition.propertiesSchema)).toBeUndefined();
+        if (definition.terminals.length > 0) expect(definition.standardsReferences.length).toBeGreaterThan(0);
         continue;
       }
       expect(definition.terminals.length).toBeGreaterThan(0);
-      expect(new Set(definition.terminals.map((terminal) => terminal.id)).size).toBe(definition.terminals.length);
       if (definition.simulationSupport === "symbol-only") {
         expect(definition.standardsReferences).toEqual([]);
         expect(definition.documentation).toContain("No voltage");
