@@ -214,3 +214,7 @@ Production browser checks on release `26e070c` verified the wired pilot circuit.
 ### Panel meter
 
 Production Studio release `472e83d` matched the Generic Panel meter’s supply, common and signal lead endpoints to their named wiring anchors. [Panel meter lead alignment in Studio](evidence/engineering/engineering-panel-meter-lead-alignment.png)
+
+### Solenoid actuator
+
+In production Studio release `5ad4822`, the Generic Solenoid actuator's two coil leads met the A1 and A2 wiring anchors. The browser check compared the rendered lead ends with both named terminal markers. [Solenoid coil lead alignment in Studio](evidence/engineering/engineering-solenoid-lead-alignment.png)
