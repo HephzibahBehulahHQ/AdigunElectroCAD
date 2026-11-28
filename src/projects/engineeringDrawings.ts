@@ -10,6 +10,7 @@ export const engineeringDrawings = [
   { id: "omron-e6b2-engineering-drawing", label: "Omron E6B2 encoder and mounting views" },
   { id: "hbk-z6-mounting-comparison", label: "HBK Z6 load cell mounting comparison" },
   { id: "festo-vovg-coil-test", label: "Festo VOVG valve coil test" },
+  { id: "hydraulic-pump-cylinder-relief", label: "Hydraulic pump, cylinder and relief" },
   { id: "pnoz-cross-sheet-reset", label: "PNOZ relay cross-sheet reset" },
   { id: "rittal-ax-panel-hardware", label: "Rittal AX enclosure and panel hardware" },
   { id: "control-panel-faceplate-cut-plan", label: "Control panel faceplate cut plan" },
