@@ -1358,6 +1358,7 @@ it("renders physical rail and trunking at their saved dimensions while keeping l
     const props = { component, draftingStyle: component, selectedComponentId: "", onSelect: () => {}, terminalAnchorsForComponent: [] };
     const scaled = renderToStaticMarkup(createElement(PlacedSymbol, { ...props, millimetres: true }));
     expect(scaled).toContain('data-panel-hardware=""');
+    expect(scaled).toContain('stroke="#2272ad" stroke-width="2.4"');
     expect(scaled).toContain('rotate(90 400 300)');
     expect(scaled).toContain(`width="${length}" height="${width}"`);
     expect(scaled).not.toContain("scale(2)");
