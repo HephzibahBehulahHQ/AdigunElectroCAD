@@ -1,7 +1,7 @@
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
-import { inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
-import { fusePoleClosed } from "../simulation/industrialDevices";
+import { gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
+import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
 import { controlTerminalOffset, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
@@ -618,6 +618,19 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <text x={x + 12} y={cy + 4} textAnchor="middle" className={text}>~</text>
   </g>;
   if (symbolId === "solar-inverter") return <g className={mark}><rect x={x - 23} y={cy - 14} width="46" height="28" rx="3" /><text x={x} y={cy + 5} textAnchor="middle" className={text}>DC~</text></g>;
+  if (symbolId === "solar-grid-tie-two-pole") {
+    const closed = gridTieClosed(properties.gridPresent === true, Number(properties.frequencyDifferenceHz ?? 0));
+    return <g className={mark} aria-label={`Two-pole grid tie switch, ${closed ? "closed" : "open"}`}>
+      {gridTieTerminals.map(({ id, position }) => {
+        const offset = position!;
+        return <path key={id} data-grid-tie-lead={id}
+          d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 12}`} />;
+      })}
+      {[-12, 12].map((offset) => <path key={offset} data-grid-tie-contact={closed ? "closed" : "open"}
+        d={`M ${x - 12} ${cy + offset} L ${x + 12} ${cy + offset - (closed ? 0 : 8)}`} />)}
+      <path d={`M ${x - 6} ${cy - 10} V ${cy + 6}`} strokeDasharray="2 2" />
+    </g>;
+  }
   if (symbolId === "solar-grid-tie") return <g className={mark}><path d={`M ${x - 25} ${cy} H ${x - 7} M ${x + 7} ${cy} H ${x + 25} M ${x - 7} ${cy + 10} L ${x + 7} ${cy - 10}`} /><path d={`M ${x + 20} ${cy - 14} V ${cy + 14}`} /></g>;
 
   if (symbolId === "safety-dual-relay") return <g className={mark} aria-label="Generic dual-channel monitoring relay">
