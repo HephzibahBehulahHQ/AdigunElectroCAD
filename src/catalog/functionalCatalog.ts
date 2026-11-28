@@ -88,6 +88,13 @@ export const inverterTerminals: TerminalDefinition[] = [
   { id: "pe", label: "PE", kind: "protective-earth", direction: "bidirectional", position: { x: 0, y: 23, vertical: true } },
 ];
 const inverter = entries.find(({ id }) => id === "renewable.inverter")!;
+const gridTie = entries.find(({ id }) => id === "renewable.grid-tie")!;
+export const gridTieTerminals: TerminalDefinition[] = [
+  { id: "source-line", label: "Source L", kind: "power", direction: "input", position: { x: -47, y: -25 } },
+  { id: "source-neutral", label: "Source N", kind: "power", direction: "input", position: { x: -47, y: -1 } },
+  { id: "grid-line", label: "Grid L", kind: "power", direction: "output", position: { x: 47, y: -25 } },
+  { id: "grid-neutral", label: "Grid N", kind: "power", direction: "output", position: { x: 47, y: -1 } },
+];
 export const functionalCatalog = [
   ...entries.map(entry),
   ...dcRenewables.map((item) => entry({
@@ -95,4 +102,6 @@ export const functionalCatalog = [
   })),
   entry({ ...inverter, id: "renewable.inverter-single-phase", symbolId: "solar-inverter-single-phase",
     name: "DC to AC inverter · single phase", terminals: () => inverterTerminals }),
+  entry({ ...gridTie, id: "renewable.grid-tie-two-pole", symbolId: "solar-grid-tie-two-pole",
+    name: "Grid tie switch · two pole", terminals: () => gridTieTerminals }),
 ];

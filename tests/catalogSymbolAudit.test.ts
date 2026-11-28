@@ -67,6 +67,7 @@ it.each([
   "renewable.charge-controller",
   "renewable.solar-panel-dc", "renewable.battery-bank-dc",
   "renewable.inverter-single-phase",
+  "renewable.grid-tie-two-pole",
   ...componentCatalog.filter(({ symbolId }) => /^vfd(?:-|$)/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^timer(?:-|$)/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^terminal-\d+$/.test(symbolId)).map(({ id }) => id),
