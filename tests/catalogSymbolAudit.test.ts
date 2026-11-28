@@ -64,6 +64,7 @@ it.each([
   "signal.current-transmitter", "signal.resistance-transmitter",
   "omron.e2e-x5mb1d12-m1",
   "hvac.thermostat", "hvac.humidistat", "hvac.damper",
+  "renewable.charge-controller",
   ...componentCatalog.filter(({ symbolId }) => /^vfd(?:-|$)/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^timer(?:-|$)/.test(symbolId)).map(({ id }) => id),
   ...componentCatalog.filter(({ symbolId }) => /^terminal-\d+$/.test(symbolId)).map(({ id }) => id),
