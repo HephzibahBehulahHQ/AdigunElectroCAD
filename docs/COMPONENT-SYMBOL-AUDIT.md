@@ -222,3 +222,7 @@ In production Studio release `5ad4822`, the Generic Solenoid actuator's two coil
 ### Generic proximity sensor
 
 In production Studio release `47e8334`, the Generic Proximity sensor's +24 V, 0 V and signal leads met their respective named wiring anchors. [Proximity sensor lead alignment in Studio](evidence/engineering/engineering-generic-proximity-lead-alignment.png)
+
+### HVAC controls
+
+In production Studio release `103c90e`, each drawn input, output and common lead on the thermostat, humidistat and damper actuator met the corresponding wiring anchor. The browser checked nine endpoints across the three placed symbols. [HVAC control lead alignment in Studio](evidence/engineering/engineering-hvac-control-lead-alignment.png)
