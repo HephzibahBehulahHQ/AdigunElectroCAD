@@ -12,6 +12,7 @@ export const engineeringDrawings = [
   { id: "festo-vovg-coil-test", label: "Festo VOVG valve coil test" },
   { id: "pnoz-cross-sheet-reset", label: "PNOZ relay cross-sheet reset" },
   { id: "rittal-ax-panel-hardware", label: "Rittal AX enclosure and panel hardware" },
+  { id: "control-panel-faceplate-cut-plan", label: "Control panel faceplate cut plan" },
 ] as const;
 
 export type EngineeringDrawingId = (typeof engineeringDrawings)[number]["id"];

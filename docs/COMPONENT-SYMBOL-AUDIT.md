@@ -97,6 +97,12 @@ The Pt100 transmitter example also exercises the resistance transmitter's three 
 
 On a millimetre sheet, select a line and edit **Length (mm)** or **Angle (° clockwise)** under **Panel geometry**. The first endpoint stays fixed. Angles start at the rightward horizontal axis and increase clockwise. With the length field, production Studio resized a diagonal datum from 100 to 125 mm, preserved its direction and restored both lengths through Undo and Redo. [Earlier line](evidence/engineering/engineering-metric-line-before.png) · [Length edited in Studio](evidence/engineering/engineering-metric-line-after.png)
 
+On a millimetre sheet, Properties measures the total length of an open polyline or the full perimeter of a polygon. The live editor measured a 160 mm open path and a 280 mm closed profile, then updated the perimeter to 360 mm when its width changed. [Path measurement capture](evidence/engineering/engineering-metric-paths.png)
+
+### Panel faceplate cut plan
+
+The original 240 × 160 mm faceplate drawing includes a 92 × 45 mm instrument opening, two Ø22 mm control openings and four Ø5.5 mm mounting bores. Each opening is individually editable with the existing shape controls and appears dashed when marked **Panel cutout**. The production cutout check verified Undo and native reopen. [Editable faceplate](../public/examples/control-panel-faceplate-cut-plan.json) · [Cutout control evidence](evidence/engineering/engineering-panel-cutout.png)
+
 ### Automatic routing, bridge sensor and valve
 
 In production Studio, removing the encoder index wire's saved bends exposed the automatic route. The earlier route crossed the meter body. The corrected route clears the face and ends at the same signal pin. A browser check sampled the rendered SVG path against the meter body bounds. [Automatic route after the fix](evidence/engineering/engineering-published-encoder-auto-route-after.png) · [Earlier route](evidence/engineering/engineering-published-encoder-schematic-before.png)
