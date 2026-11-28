@@ -287,7 +287,8 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 .project-menu-popover { top:100%; right:0; left:auto; width:min(440px,90vw); max-height:calc(100dvh - 110px); overflow:auto; z-index:20; }
 .project-menu-popover .project-library-panel { display:block; width:100%; max-height:none; overflow:visible; }
 .editor-console { display:none !important; }
-.lab-route-active { height:100dvh; min-height:0; overflow:hidden; }
+.studio-viewport .app-shell.lab-route-active { display:flex; height:100%; min-height:0; margin:0; overflow:hidden; }
+.studio-viewport:has(> .lab-route-active) > .studio-back { display:none; }
 .lab-route-active .menu-row, .lab-route-active .tool-row, .lab-route-active .workspace { display:none !important; }
 .lab-route-active .auth-panel { display:none !important; }
 .lab-route-active > .app-header { flex:0 0 auto; }
@@ -297,7 +298,41 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 .lab-route-nav strong { color:var(--muted); font-size:.76rem; }
 .lab-route-console { display:grid; flex:1 1 0; min-height:0; max-height:none; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; }
 .lab-route-console .console-tabs { display:none; }
-.lab-route-console .console-view.laboratory-view { display:grid; min-height:0; max-height:none; grid-column:1; overflow:auto; overscroll-behavior:contain; }
+.lab-route-active > .app-header { display:none; }
+.lab-route-nav { display:grid; grid-template-columns:1fr auto 1fr; }
+.lab-route-nav strong { color:var(--text); font-size:clamp(.75rem, 1.5vw, 1.25rem); }
+.lab-route-console .console-view.laboratory-view { display:grid; grid-template-rows:auto auto minmax(0,1fr); align-content:stretch; gap:clamp(6px, 1vw, 16px); min-height:0; max-height:none; grid-column:1; overflow:hidden; padding:clamp(6px, 1vw, 16px); }
+.lab-experiment-picker, .lab-pane-picker, .lab-setting-picker { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; }
+.lab-pane-picker { display:none; }
+.laboratory-view nav button, .lab-panel .auth-actions button { min-width:0; min-height:30px; padding:4px 8px; border:1px solid var(--border); border-radius:5px; background:var(--surface-2); color:var(--text); font-weight:700; }
+.laboratory-view nav button[aria-pressed="true"], .lab-panel .auth-actions .lab-copy { background:#075972; border-color:#41d3f2; color:#fff; }
+.lab-experiment[hidden] { display:none; }
+.lab-experiment, .lab-starter-grid { min-width:0; min-height:0; height:100%; }
+.lab-experiment { grid-row:3; }
+.lab-starter-grid, .lab-instrument-grid { display:grid; gap:clamp(6px, 1vw, 16px); }
+.lab-starter-grid { grid-template-columns:minmax(200px, 1fr) minmax(0, 2.6fr) minmax(200px, 1.1fr); }
+.lab-instrument-grid { grid-template-columns:1fr 1fr; }
+.lab-panel { min-width:0; min-height:0; border:1px solid var(--border); border-radius:7px; background:var(--surface); padding:clamp(6px, 1vw, 16px); }
+.lab-panel h2 { margin:0 0 8px; font-size:clamp(.88rem, 1.6vw, 1.25rem); }
+.lab-panel p { margin:6px 0; font-size:.76rem; line-height:1.25; }
+.lab-panel .auth-fields, .laboratory-view .lab-panel .plc-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.lab-panel .auth-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:8px; }
+.lab-panel .auth-actions .lab-copy { grid-column:1 / -1; }
+.lab-diagram-panel { margin:0; display:grid; place-items:center; background-color:#f4f8fc; background-image:linear-gradient(#dce8f6 1px, transparent 1px),linear-gradient(90deg,#dce8f6 1px,transparent 1px); background-size:20px 20px; }
+.lab-diagram-panel > svg { width:100%; height:100%; min-height:0; }
+.lab-panel .plc-results, .lab-panel .industrial-results { display:grid; gap:8px; margin:0; font-size:.8rem; }
+.lab-results-panel dl { display:grid; gap:6px; margin:0 0 8px; }
+.lab-results-panel dl div { display:flex; justify-content:space-between; gap:6px; padding:7px; border:1px solid var(--border); border-radius:5px; }
+.lab-results-panel dd { margin:0; font-weight:750; }
+.lab-results-panel dd[data-active="true"] { color:#70e492; }
+@media (max-width:800px), (max-height:530px) {
+  .lab-pane-picker { display:grid; }
+  .lab-starter-grid, .lab-instrument-grid { grid-template-columns:minmax(0,1fr); }
+  .laboratory-view[data-pane="controls"] :is(.lab-diagram-panel,.lab-results-panel),
+  .laboratory-view[data-pane="diagram"] :is(.lab-controls-panel,.lab-results-panel),
+  .laboratory-view[data-pane="results"] :is(.lab-controls-panel,.lab-diagram-panel) { display:none; }
+  .lab-route-active > footer { display:none; }
+}
 @media (max-width:760px) { .lab-route-active .app-header { display:none; } .lab-route-nav { min-height:42px; } .project-menu-popover { right:auto; left:0; } }
 
 /* Compact, anchored Projects dropdown: interaction stays in the top menu. */

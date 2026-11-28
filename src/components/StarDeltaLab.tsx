@@ -6,6 +6,7 @@ import { inductionMotorOperatingPoint, type InductionMotorEquivalentCircuit } fr
 
 export function StarDeltaLab({ onLoadCircuit }: { onLoadCircuit: (document: CircuitDocument) => void }) {
   const [state, setState] = useState(initialStarDeltaState);
+  const [motorSettings, setMotorSettings] = useState(false);
   const [running, setRunning] = useState(false);
   const [voltage, setVoltage] = useState("400");
   const [resistance, setResistance] = useState("10");
@@ -41,17 +42,15 @@ export function StarDeltaLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
     const interval = window.setInterval(() => setState((previous) => transitionStarDelta(previous, "tick", 100)), 100);
     return () => window.clearInterval(interval);
   }, [running]);
-  return <section className="console-section" aria-label="Star delta starter laboratory" style={{ gridColumn: "1 / -1", minWidth: 0 }}>
-    <strong>Star–Delta Starter · Open Transition</strong>
-    <p>5 s star period · 200 ms break before delta · educational switching model.</p>
-    <div className="auth-fields">
-      <label>Line voltage (V)<input type="number" min="0" value={voltage} onChange={(event) => setVoltage(event.target.value)} /></label>
-      <label>Resistance per winding (Ω)<input type="number" min="0.001" step="0.1" value={resistance} onChange={(event) => setResistance(event.target.value)} /></label>
-      <label>Reactance per winding (Ω)<input type="number" min="0" step="0.1" value={reactance} onChange={(event) => setReactance(event.target.value)} /></label>
-    </div>
-    <details open>
-      <summary>Induction motor equivalent-circuit operating point</summary>
-      <p>Enter traceable per-phase motor equivalent-circuit data. This balanced steady-state calculation uses the starter's current star/delta stage and entered positive slip; it does not supply assumed motor constants.</p>
+  return <section className="lab-starter-grid" aria-label="Star–Delta Starter laboratory">
+    <section className="lab-panel lab-controls-panel">
+      <h2>Controls</h2>
+      <nav className="lab-setting-picker" aria-label="Star delta settings">
+        <button type="button" aria-pressed={!motorSettings} onClick={() => setMotorSettings(false)}>Starter</button>
+        <button type="button" aria-pressed={motorSettings} onClick={() => setMotorSettings(true)}>Motor model</button>
+      </nav>
+      {motorSettings ? <>
+      <p>Enter per-phase motor data for the steady-state calculation.</p>
       <div className="auth-fields">
         {([
           ["statorResistanceOhm", "Stator resistance R₁ (Ω)"],
@@ -68,12 +67,31 @@ export function StarDeltaLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
         : motorInputStarted && !motorInputValid ? <p role="alert">Complete all motor values. Resistances and frequency must be positive; reactances must be non-negative; pole pairs must be a positive integer; slip must be greater than 0 and no more than 1.</p>
         : state.stage === "transition" ? <p role="status">No winding is energized during the open-transition interval.</p>
         : <p role="status">Enter all motor values, close Q1 and start the sequence to calculate the selected winding stage.</p>}
-    </details>
-    {winding ? <p>Winding voltage: {winding.windingVoltageV.toFixed(2)} V · Winding current: {winding.windingCurrentA.toFixed(2)} A · Line current: {winding.lineCurrentA.toFixed(2)} A · Real power: {(winding.realPowerW / 1000).toFixed(2)} kW</p> : <p role="alert">Enter finite values: voltage and reactance ≥ 0; winding resistance &gt; 0.</p>}
-    <svg viewBox="0 0 600 300" role="img" aria-label={`Motor winding connections: ${state.stage}`} style={{ width: "100%", maxWidth: 600, background: "#f4f8fc", borderRadius: 6 }}>
+</> : <>
+    <p>5 s star period · 200 ms break before delta · educational switching model.</p>
+    <div className="auth-fields">
+      <label>Line voltage (V)<input type="number" min="0" value={voltage} onChange={(event) => setVoltage(event.target.value)} /></label>
+      <label>Resistance per winding (Ω)<input type="number" min="0.001" step="0.1" value={resistance} onChange={(event) => setResistance(event.target.value)} /></label>
+      <label>Reactance per winding (Ω)<input type="number" min="0" step="0.1" value={reactance} onChange={(event) => setReactance(event.target.value)} /></label>
+    </div>
+    <div className="auth-actions">
+      <button onClick={() => act(state.breakerClosed ? "open-breaker" : "close-breaker")}>{state.breakerClosed ? "Open Q1" : "Close Q1"}</button>
+      <button onClick={() => act("start")}>START Star–Delta</button>
+      <button onClick={() => act("stop")}>STOP Star–Delta</button>
+      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause sequence clock" : "Run sequence clock"}</button>
+      <button onClick={() => act("trip-overload")}>Trip starter overload</button>
+      <button onClick={() => act("reset-overload")}>Reset starter overload</button>
+    </div>
+      </>}
+    </section>
+    <figure className="lab-panel lab-diagram-panel">
+    <svg viewBox="0 0 600 300" role="img" aria-label={`Motor winding connections: ${state.stage}`} >
       <g stroke="#24456b" strokeWidth="3" fill="none">
-        {[150, 300, 450].map((x) => <g key={x}><path d={`M${x} 50V100M${x} 175V220`} stroke={contacts.main ? "#15803d" : "#64748b"} /><rect x={x - 15} y="100" width="30" height="75" /></g>)}
-        {contacts.star && <path d="M150 220V250H450V220M300 220V250" stroke="#15803d" />}
+        {[150, 300, 450].map((x) => <g key={x}>
+          <path d={`M${x} 55V100 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 V215`} stroke={contacts.main ? "#15803d" : "#64748b"} />
+          <circle cx={x} cy="50" r="5" /><circle cx={x} cy="220" r="5" />
+        </g>)}
+        {contacts.star && <g stroke="#15803d"><path d="M150 225V250H450V225M300 225V250" /><circle cx="300" cy="250" r="3" fill="#15803d" /></g>}
         {contacts.delta && <g stroke="#b45309"><path d="M150 220H90V70H450M300 220H240V80H150M450 220H510V90H300" /></g>}
       </g>
       <g fill="#102a43" fontSize="14" textAnchor="middle" fontWeight="700">
@@ -82,8 +100,19 @@ export function StarDeltaLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
         <text x="300" y="283">{contacts.star ? "U2–V2–W2 joined" : contacts.delta ? "U2–W1 · V2–U1 · W2–V1" : "Star and delta connections open"}</text>
       </g>
     </svg>
-    <div className="auth-actions">
-      <button onClick={() => {
+    </figure>
+    <section className="lab-panel lab-results-panel"><h2>Live results</h2>
+    {winding ? <p>Winding voltage: {winding.windingVoltageV.toFixed(2)} V · Winding current: {winding.windingCurrentA.toFixed(2)} A · Line current: {winding.lineCurrentA.toFixed(2)} A · Real power: {(winding.realPowerW / 1000).toFixed(2)} kW</p> : <p role="alert">Enter finite values: voltage and reactance ≥ 0; winding resistance &gt; 0.</p>}
+    <dl aria-live="polite">
+      <div><dt>Stage</dt><dd>{state.stage}</dd></div>
+      <div><dt>Main KM1</dt><dd data-active={contacts.main}>{contacts.main ? "ON" : "OFF"}</dd></div>
+      <div><dt>Star KM2</dt><dd data-active={contacts.star}>{contacts.star ? "ON" : "OFF"}</dd></div>
+      <div><dt>Delta KM3</dt><dd data-active={contacts.delta}>{contacts.delta ? "ON" : "OFF"}</dd></div>
+      <div><dt>Sequence time</dt><dd>{(state.sequenceMs / 1000).toFixed(1)} s</dd></div>
+    </dl>
+    <p>The copied sheet contains the wired START/STOP, star-delta contactors and F1 thermal overload. Its controls and runtime are independent of this lab's switching snapshot.</p>
+    <p>Overload: {state.overloadTripped ? "TRIPPED" : "healthy"}. The optional fixed-slip motor model supplies line current to F1 in the copied circuit.</p>
+      <div className="auth-actions"><button className="lab-copy" onClick={() => {
         const circuit = createWiredStarDeltaCircuit();
         circuit.components.find((component) => component.id === "supply")!.properties.nominalVoltageV = values[0];
         const motor = circuit.components.find((component) => component.id === "motor")!;
@@ -93,17 +122,8 @@ export function StarDeltaLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
           Object.assign(motor.properties, { equivalentCircuitEnabled: true, ...equivalentCircuit, slip: motorNumbers[7] });
         }
         onLoadCircuit(circuit);
-      }} disabled={!valid}>Copy wired starter and overload to new editable sheet</button>
-      <button onClick={() => act(state.breakerClosed ? "open-breaker" : "close-breaker")}>{state.breakerClosed ? "Open Q1" : "Close Q1"}</button>
-      <button onClick={() => act("start")}>START Star–Delta</button>
-      <button onClick={() => act("stop")}>STOP Star–Delta</button>
-      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause sequence clock" : "Run sequence clock"}</button>
-      <button onClick={() => act("trip-overload")}>Trip starter overload</button>
-      <button onClick={() => act("reset-overload")}>Reset starter overload</button>
-    </div>
-    <p aria-live="polite">Stage: {state.stage} · Main KM1: {contacts.main ? "ON" : "OFF"} · Star KM2: {contacts.star ? "ON" : "OFF"} · Delta KM3: {contacts.delta ? "ON" : "OFF"}</p>
-    <p>The copied sheet contains the wired START/STOP, star-delta contactors and F1 thermal overload. Its controls and runtime are independent of this lab's switching snapshot.</p>
-    <p>Sequence time: {(state.sequenceMs / 1000).toFixed(1)} s · Overload: {state.overloadTripped ? "TRIPPED" : "healthy"}. When valid equivalent-circuit parameters are entered, they are copied into the motor model and its line current feeds F1; the specified slip remains fixed, so acceleration and flux transients are not modeled.</p>
+      }} disabled={!valid}>Copy circuit to Studio</button></div>
+    </section>
   </section>;
 }
 
