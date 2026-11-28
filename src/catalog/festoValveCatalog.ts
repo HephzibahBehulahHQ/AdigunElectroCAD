@@ -25,9 +25,9 @@ const variants = [
 const terminals: TerminalDefinition[] = [
   { id: "a1", label: "X1.1", kind: "control", direction: "bidirectional", position: { x: -52, y: -11 } },
   { id: "a2", label: "X1.2", kind: "control", direction: "bidirectional", position: { x: -52, y: 11 } },
-  { id: "port-1", label: "1 (P)", kind: "pneumatic", direction: "input", position: { x: 9, y: 38 } },
-  { id: "port-2", label: "2 (A)", kind: "pneumatic", direction: "bidirectional", position: { x: 20, y: -36 } },
-  { id: "port-3", label: "3 (R)", kind: "pneumatic", direction: "output", position: { x: 31, y: 38 } },
+  { id: "port-1", label: "1 (P)", kind: "pneumatic", direction: "input", position: { x: 9, y: 38, vertical: true } },
+  { id: "port-2", label: "2 (A)", kind: "pneumatic", direction: "bidirectional", position: { x: 20, y: -36, vertical: true } },
+  { id: "port-3", label: "3 (R)", kind: "pneumatic", direction: "output", position: { x: 31, y: 38, vertical: true } },
 ];
 
 const fiveWayTerminals: TerminalDefinition[] = [
