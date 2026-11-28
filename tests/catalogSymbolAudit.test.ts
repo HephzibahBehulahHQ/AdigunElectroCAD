@@ -58,6 +58,24 @@ it("audits rendering and terminal identity across selectable and stored definiti
   expect(badTransforms).toEqual([]);
 });
 
+it.each([
+  "supply.control", "iec.dc-control-supply.01", "motor.three-phase",
+  "sensor.flow-pulse", "sensor.level-4-20", "sensor.vibration",
+  "signal.current-transmitter", "signal.resistance-transmitter",
+])("aligns the rendered terminal leads with the editor anchors for %s", (definitionId) => {
+  const definition = catalogById.get(definitionId)!;
+  const component = { id: "sample", definitionId, reference: "X1", x: 280, y: 350, rotation: 0 as const, properties: definition.propertiesSchema };
+  const document: CircuitDocument = { id: "lead-audit", name: "Lead audit", description: "", revision: 1, components: [component], wires: [] };
+  const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+    symbolId: definition.symbolId, x: component.x, y: component.y, properties: component.properties,
+  }));
+  const leads = new Map([...markup.matchAll(/data-[\w-]+-lead="([^"]+)" d="M ([\d.-]+) ([\d.-]+)/g)]
+    .map(([, id, x, y]) => [id, [Number(x), Number(y)]]));
+  const anchors = terminalAnchors(document);
+  expect(leads.size).toBe(anchors.length);
+  for (const { endpoint, x, y } of anchors) expect(leads.get(endpoint.terminalId)).toEqual([x, y]);
+});
+
 it("connects hydraulic drafting ports independently of legacy electrical terminals", () => {
   const document: CircuitDocument = {
     id: "hydraulic-audit", name: "Hydraulic audit", description: "", revision: 1, wires: [],
