@@ -1,0 +1,135 @@
+{
+  "id": "pnoz-cross-sheet-reset",
+  "name": "Cross-sheet relay reset",
+  "description": "Educational Boolean reset and channel interruption with a project continuation between two sheets.",
+  "revision": 7,
+  "sheets": [
+    {
+      "id": "sheet-1",
+      "name": "Relay and channel",
+      "kind": "free-schematic",
+      "document": {
+        "id": "sheet-1",
+        "name": "Sheet 1",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 6,
+        "components": [
+          {
+            "id": "safety",
+            "definitionId": "iec.safety-relay.01",
+            "reference": "K1",
+            "x": 580,
+            "y": 390,
+            "rotation": 0,
+            "properties": {
+              "channelAClosed": true,
+              "channelBClosed": true,
+              "reset": false
+            }
+          },
+          {
+            "id": "channel",
+            "definitionId": "logic.no-contact",
+            "reference": "S1",
+            "x": 330,
+            "y": 325,
+            "rotation": 0,
+            "properties": {
+              "input": true
+            }
+          },
+          {
+            "id": "output",
+            "definitionId": "logic.output-coil",
+            "reference": "K2",
+            "x": 830,
+            "y": 355,
+            "rotation": 0,
+            "properties": {
+              "input": false
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "channel-wire",
+            "from": {
+              "componentId": "channel",
+              "terminalId": "out"
+            },
+            "to": {
+              "componentId": "safety",
+              "terminalId": "s11"
+            },
+            "points": []
+          },
+          {
+            "id": "output-wire",
+            "from": {
+              "componentId": "safety",
+              "terminalId": "14"
+            },
+            "to": {
+              "componentId": "output",
+              "terminalId": "in"
+            },
+            "points": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "control",
+      "name": "Remote reset",
+      "kind": "free-schematic",
+      "document": {
+        "id": "control",
+        "name": "Remote reset",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 6,
+        "components": [
+          {
+            "id": "reset",
+            "definitionId": "logic.no-contact",
+            "reference": "S2",
+            "x": 330,
+            "y": 465,
+            "rotation": 0,
+            "properties": {
+              "input": false
+            }
+          }
+        ],
+        "wires": []
+      }
+    }
+  ],
+  "continuations": [
+    {
+      "id": "continuation-7",
+      "label": "S34",
+      "conductorColor": "#7c3aed",
+      "points": [
+        {
+          "sheetId": "sheet-1",
+          "gridReference": "Z22",
+          "role": "source",
+          "endpoint": {
+            "componentId": "safety",
+            "terminalId": "s34"
+          }
+        },
+        {
+          "sheetId": "control",
+          "gridReference": "T24",
+          "role": "destination",
+          "endpoint": {
+            "componentId": "reset",
+            "terminalId": "out"
+          }
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

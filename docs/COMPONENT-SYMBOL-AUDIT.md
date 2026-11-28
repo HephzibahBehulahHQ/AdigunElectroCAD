@@ -93,6 +93,8 @@ The Festo mounting view linked to the five-wire coil test. Energizing V2 changed
 
 ### Safety relay contact states
 
+The two-sheet reset example carries S2's output to K1 terminal S34 through a project continuation. In production Studio, the continuation was created using **Electrical → Add sheet continuation**, exported with both endpoint identities, and followed with Enter. Running the project and switching S2 on the remote sheet changed all four relay blades on the relay sheet. This fixture exercises the educational Boolean model. [Editable two-sheet drawing](../public/examples/pnoz-cross-sheet-reset.json) · [Live cross-sheet reset](evidence/engineering/engineering-remote-reset.png)
+
 The PNOZ artwork shows individual blades for 13–14, 23–24, 33–34 and 41–42. In the educational reset circuit, Studio scanned the released reset switch, then closed the three normally open blades and opened the auxiliary blade on a reset edge. Interrupting the wired channel restored all four blades to their resting states. [Earlier artwork](evidence/engineering/engineering-safety-relay-before.png) · [Updated resting state](evidence/engineering/engineering-safety-relay-after.png) · [Live reset](evidence/engineering/engineering-safety-relay-reset.png) · [Editable reset circuit](evidence/engineering/engineering-safety-relay-reset.json)
 
 The deployed analog loopback on `968c7bc` loaded in the editor. With simulation running, PLC1 displayed `AI0 0` and `Q0 ON` for `EQ AI0 0; OUT Q0`. Stop and Undo restored the blank test canvas.
