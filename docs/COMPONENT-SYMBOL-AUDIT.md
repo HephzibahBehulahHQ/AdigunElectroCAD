@@ -52,6 +52,10 @@ The switch-disconnector audit covers all 36 selectable definitions. In productio
 
 In the live L2 open-fuse fixture, the middle element has a gap and both neighboring elements remain continuous. The schematic regression checks those three paths independently. [Studio fuse fault](evidence/engineering/engineering-fuse-gap-after.png)
 
+### Selector switch and feed-through terminals
+
+Using the same open and closed selector fixture before and after the fix, production Studio showed the open blade clear of the opposite contact and the closed blade spanning both contacts. The catalog audit also checked the two drawn leads against their wire anchors for all 36 feed-through terminal definitions. [Before](evidence/engineering/engineering-selector-contact-before.png) · [After](evidence/engineering/engineering-selector-contact-after.png)
+
 ### Transformer voltage designations
 
 The before image shows separate primary and secondary winding paths with P1/P2 and S1/S2. The after image adds the 230 V and 24 V designations directly above the winding groups. Both captures use the same generic pilot circuit at 85% zoom. The separate SENTRON example uses the manufacturer-specific terminal designations and verifies its nominal 8 V pilot circuit.
