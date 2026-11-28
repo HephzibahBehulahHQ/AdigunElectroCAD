@@ -1538,3 +1538,18 @@ it("highlights the selected Festo spool cell in both coil states", () => {
     }
   }
 });
+
+it("routes Festo 3/2 air lines along the drawn port axes while keeping coil leads horizontal", () => {
+  for (const definitionId of ["festo.vovg.560697", "festo.vovg.560699"]) {
+    const component = { id: "valve", definitionId, reference: "V1", x: 100, y: 100, rotation: 0 as const, properties: {} };
+    const document = { id: "pneumatic-drawing", name: "Valve", description: "", revision: 1, wires: [], components: [component] };
+    const anchors = terminalAnchors(document);
+    expect(anchors.map(({ endpoint, x, y, vertical }) => [endpoint.terminalId, x, y, vertical])).toEqual([
+      ["a1", 48, 89, false], ["a2", 48, 111, false],
+      ["port-1", 109, 138, true], ["port-2", 120, 64, true], ["port-3", 131, 138, true],
+    ]);
+    const rotated = terminalAnchors({ ...document, components: [{ ...component, rotation: 90 }] });
+    expect(rotated.map(({ endpoint }) => endpoint.terminalId)).toEqual(anchors.map(({ endpoint }) => endpoint.terminalId));
+    expect(rotated.every(({ vertical }) => !vertical)).toBe(true);
+  }
+});
