@@ -1,6 +1,6 @@
 # Component symbol audit
 
-The automated inventory covers 10,679 catalog definitions in 26 categories, including 10,119 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
+The automated inventory covers 10,682 catalog definitions in 26 categories, including 10,119 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
 
 | Electrical family | Definitions | Selectable | Symbol and anchor coverage |
 | --- | ---: | ---: | ---: |
@@ -12,7 +12,7 @@ The automated inventory covers 10,679 catalog definitions in 26 categories, incl
 | Switches and pushbuttons | 38 | 3 | 38 / 38 |
 | Logic and control | 20 | 20 | 20 / 20 |
 | Advanced sensors and instrumentation | 172 | 168 | 172 / 172 |
-| Pneumatics and hydraulics | 9 | 9 | 9 / 9 |
+| Pneumatics and hydraulics | 12 | 9 | 12 / 12 |
 | HVAC | 6 | 6 | 6 / 6 |
 | Solar and renewable energy | 5 | 5 | 5 / 5 |
 | Safety and monitoring | 6 | 6 | 6 / 6 |
@@ -104,6 +104,10 @@ The **CT metering and high-current indication** library project uses the window 
 ### Four-wire load-cell bridge
 
 The **Weigh station acceptance window** project opens from the Studio Projects menu and loads into an editable Free Sheet. In production Studio, the bridge showed EXC+, EXC−, SIG+ and SIG−. Changing **Force N** yielded 0.000 mV at zero load and 5.000 mV at 500 N. The wired acceptance gate was on at 500 N, off at the 550 N upper boundary, and on again after restoring 500 N. The numerical model uses configured excitation and carries the differential result through SIG+. [Studio capture](evidence/engineering/engineering-four-wire-load-cell.png)
+
+### Hydraulic pump, cylinder and relief
+
+The editable drawing shows six hydraulic ports and a pump outlet branched to the cylinder cap end and the relief inlet. Production Studio showed 9.00 L/min at 1,000 rpm, 19,635.0 N at 100 bar with a 50 mm bore, and relief setpoint activation at 180 bar. The pump calculation assumes 90% volumetric efficiency. Each device calculates from its configured properties. [Editable drawing](../public/examples/hydraulic-pump-cylinder-relief.json) · [Studio capture](evidence/engineering/engineering-hydraulic-ports.png)
 
 ### Exact metric line geometry
 
