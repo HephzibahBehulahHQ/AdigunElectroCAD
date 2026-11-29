@@ -88,6 +88,7 @@ export function executeCircuitModels(document: CircuitDocument, catalog: Map<str
   const definitionsByComponent = definitions(document, catalog);
   const properties = new Map<string, Record<string, string | number | boolean>>(document.components.flatMap((component) => {
     const definition = definitionsByComponent.get(component.id);
+
     return definition ? [[component.id, { ...definition.propertiesSchema, ...component.properties }]] : [];
   }));
   if (document.id !== "reference-dol-motor-starter") for (const c of document.components) {
@@ -233,6 +234,14 @@ export function executeCircuitModels(document: CircuitDocument, catalog: Map<str
       : (model === "catalog-motor-starter" || model === "contactor-dol-v1") ? p.energized === true
       : false;
     const definition = definitionsByComponent.get(component.id);
+    if (definition?.id === "panel.busbar-3p-n") {
+      for (const rail of ["l1", "l2", "l3", "n"]) {
+        const left = endpointKey(component.id, `${rail}-left`);
+        const right = endpointKey(component.id, `${rail}-right`);
+        link(left, right);
+        link(right, left);
+      }
+    }
     if (definition && /^(breaker-acti9|switch-disconnector)-/.test(definition.symbolId)) {
       p.poles = definition.terminals.length / 2;
       if (conducting) {
