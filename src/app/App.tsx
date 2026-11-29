@@ -281,6 +281,7 @@ export function App() {
     const handlers = new AbortController();
     const options = { signal: handlers.signal };
     viewport.addEventListener("wheel", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest("svg.schematic")) return;
       event.preventDefault();
       const dimensions = size();
       const bounds = viewport.getBoundingClientRect();
