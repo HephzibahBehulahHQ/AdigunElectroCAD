@@ -60,6 +60,7 @@ export interface ComponentInstance extends DraftingEntity {
   zIndex?: number;
   /** Relative symbol size. Missing values in older projects render at 100%. */
   size?: number;
+  schematicLayout?: "grid-breaker";
   properties: Record<string, string | number | boolean>;
   /** User-selected display labels keyed by stable catalog terminal ID; connectivity is unchanged. */
   terminalLabels?: Record<string, string>;

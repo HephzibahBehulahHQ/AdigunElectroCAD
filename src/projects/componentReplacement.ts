@@ -33,7 +33,7 @@ export function replaceCatalogComponent(project: ElectricalProject, sheetId: str
     if (used.has(next.id)) return { project, reason: "Use a distinct destination for each connected terminal." };
     used.add(next.id);
   }
-  const { customTerminals, customTerminalOffsets, customSymbolGraphics, terminalLabels, ...instance } = component;
+  const { customTerminals, customTerminalOffsets, customSymbolGraphics, terminalLabels, schematicLayout, ...instance } = component;
   const replacement = { ...instance, definitionId, properties: { ...target.propertiesSchema } };
   const remap = (endpoint: TerminalEndpoint): TerminalEndpoint => endpoint.componentId === componentId
     ? { ...endpoint, terminalId: mapping.get(endpoint.terminalId)! } : endpoint;

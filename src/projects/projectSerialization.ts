@@ -1,4 +1,5 @@
 import { catalogById } from "../catalog/dolCatalog";
+import { supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { validateCircuit } from "../electrical/topology";
 import { validateProjectContinuations } from "./projectContinuations";
 import { maxSchematicSymbolSize } from "../cad/componentGeometry";
@@ -315,7 +316,7 @@ export function parseCustomComponentJson(text: string): ComponentInstance {
   return parseComponent({ ...component, id: "imported-symbol", reference: "U1", x: 0, y: 0, layerId: undefined, zIndex: undefined }, 0, 0);
 }
 
-function parseComponent(value: unknown, sheetIndex: number, componentIndex: number) {
+function parseComponent(value: unknown, sheetIndex: number, componentIndex: number): ComponentInstance {
   const component = object(value, `Sheet ${sheetIndex + 1} component ${componentIndex + 1} is invalid.`);
   const definitionId = textValue(component.definitionId, "component definition", 120);
   if (!catalogById.has(definitionId)) throw new Error(`Component definition ${definitionId} is not in the installed catalog.`);
@@ -325,6 +326,10 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
   const size = component.size === undefined ? undefined : finiteNumber(component.size, "component size");
   if (size !== undefined && (size < .5 || size > maxSchematicSymbolSize(definitionId))) throw new Error(`Component size must be between 0.5 and ${maxSchematicSymbolSize(definitionId)}.`);
   const componentProperties = properties(component.properties);
+  const schematicLayout = component.schematicLayout;
+  if (schematicLayout !== undefined && (schematicLayout !== "grid-breaker" || !supportsGridBreakerLayout(catalogById.get(definitionId)!.symbolId))) {
+    throw new Error("Schematic layout is invalid for this component.");
+  }
   const customTerminals = component.customTerminals === undefined ? undefined :
     customTerminalDefinitions(component.customTerminals, definitionId, componentProperties);
   const customTerminalOffsets = component.customTerminalOffsets === undefined ? undefined : customTerminalOffsetsValue(component.customTerminalOffsets, definitionId, customTerminals);
@@ -334,6 +339,7 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
     ...(component.displayName === undefined ? {} : { displayName: optionalText(component.displayName, "component display name", 80) }),
     x: finiteNumber(component.x, "component x"), y: finiteNumber(component.y, "component y"), rotation: rotation as 0 | 90 | 180 | 270, size,
     ...(component.mirrored === undefined ? {} : { mirrored: component.mirrored }),
+    ...(schematicLayout === undefined ? {} : { schematicLayout }),
     ...parseDraftingStyle(component, "Component"),
     ...(component.layerId !== undefined && { layerId: textValue(component.layerId, "component drafting layer id", 64) }),
     ...(component.zIndex === undefined ? {} : { zIndex: integer(component.zIndex, "component stacking index") }),
