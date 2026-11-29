@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -642,6 +642,10 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "sensor-ct-window") return <g className={mark} aria-label="Window current transformer with S1 and S2">
     <path d={`M ${x - 18} ${y - 25} V ${y + 25}`} />
     <circle cx={x - 18} cy={y} r="13" />
+    {schematicLayout === "grid-window-ct" && <>
+      <path data-ct-lead="signal" d={`M ${x + gridWindowCtTerminalOffset} ${y - gridWindowCtTerminalOffset} H ${x + 47} V ${y - 16}`} />
+      <path data-ct-lead="return" d={`M ${x + gridWindowCtTerminalOffset} ${y + gridWindowCtTerminalOffset} H ${x + 47} V ${y + 16}`} />
+    </>}
     <path d={`M ${x + 1} ${y - 11} V ${y + 11} M ${x + 47} ${y - 16} H ${x + 8} q 12 4 0 8 q 12 4 0 8 q 12 4 0 8 q 12 4 0 8 H ${x + 47}`} />
   </g>;
   if (schematicLayout === "grid-signal-converter") {
