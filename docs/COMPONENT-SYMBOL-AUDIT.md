@@ -256,3 +256,7 @@ In production Studio release `884e276`, all eight drawn L1, L2, L3 and protectiv
 ### Safety monitoring signal leads
 
 In production Studio release `93233b1`, the light curtain, pull-cord switch, zero-speed switch and earth-leakage relay each showed IN, OUT and COM leads. All twelve rendered lead endpoints met their named wiring anchors. [Monitoring symbols in Studio](evidence/engineering/engineering-monitoring-lead-alignment.png)
+
+### Phase-failure relay
+
+In production Studio release `2ed88b8`, the browser checked the four rendered leads against their named wiring anchors. L1, L2, L3 and protective earth all aligned. [Phase-failure relay in Studio](evidence/engineering/engineering-phase-monitor-lead-alignment.png)
