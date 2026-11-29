@@ -4,9 +4,6 @@ import type { ComponentInstance } from "../types/electrical";
 
 export const panelMeterBodyRadius = 22;
 
-export function initialSchematicSymbolSize(definitionId: string): number {
-  return definitionId === "generic.iec.plc-digital-io" ? 4 / 3 : 1;
-}
 
 /** Three-phase terminals run top to bottom; Boolean coil/position feedback stays at the sides. */
 export function powerTerminalOffset(modelId: string, terminalId: string, poles = 3): { x: number; y: number } | undefined {
