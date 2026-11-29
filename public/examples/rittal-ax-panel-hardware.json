@@ -1,7 +1,7 @@
 {
   "id": "rittal-ax-panel-hardware",
   "name": "Rittal AX enclosure and panel hardware",
-  "description": "Compare the AX 1031.000 cabinet and supplied mounting plate, then edit the DIN rail and trunking cut lengths on the second sheet.",
+  "description": "Compare the AX 1031.000 cabinet and supplied mounting plate, edit DIN rail and trunking cut lengths, and lay out a separate cable entry plate.",
   "revision": 1,
   "sheets": [
     {
@@ -97,6 +97,91 @@
           "snapEnabled": true,
           "units": "mm"
         }
+      }
+    },
+    {
+      "id": "cable-entry-plate",
+      "name": "Cable entry plate",
+      "kind": "free-schematic",
+      "document": {
+        "id": "cable-entry-plate",
+        "name": "Cable entry plate",
+        "revision": 1,
+        "description": "Proposed removable entry plate. Hole sizes and blank dimensions are project choices. Confirm the actual gland cutout specifications and cabinet mounting area before machining.",
+        "components": [],
+        "wires": [],
+        "drawingGrid": {
+          "displaySpacing": 10,
+          "snapSpacing": 1,
+          "snapEnabled": true,
+          "units": "mm"
+        },
+        "graphics": [
+          {
+            "id": "entry-blank",
+            "name": "Entry plate blank",
+            "kind": "rectangle",
+            "x1": 380,
+            "y1": 270,
+            "x2": 700,
+            "y2": 410,
+            "color": "#19324f",
+            "strokeWidth": 1,
+            "panelBoundary": true,
+            "deviceLink": {
+              "sheetId": "sheet-1",
+              "componentId": "enclosure"
+            }
+          },
+          {
+            "color": "#1565c0",
+            "strokeWidth": 1,
+            "panelCutout": true,
+            "deviceLink": {
+              "sheetId": "sheet-1",
+              "componentId": "enclosure"
+            },
+            "id": "mains-entry",
+            "name": "Incoming supply entry",
+            "kind": "ellipse",
+            "x1": 434,
+            "y1": 324,
+            "x2": 466,
+            "y2": 356
+          },
+          {
+            "color": "#1565c0",
+            "strokeWidth": 1,
+            "panelCutout": true,
+            "deviceLink": {
+              "sheetId": "sheet-1",
+              "componentId": "enclosure"
+            },
+            "id": "motor-entry",
+            "name": "Motor cable entry",
+            "kind": "ellipse",
+            "x1": 528,
+            "y1": 328,
+            "x2": 552,
+            "y2": 352
+          },
+          {
+            "color": "#1565c0",
+            "strokeWidth": 1,
+            "panelCutout": true,
+            "deviceLink": {
+              "sheetId": "sheet-1",
+              "componentId": "enclosure"
+            },
+            "id": "control-entry",
+            "name": "Control cable entry",
+            "kind": "ellipse",
+            "x1": 621,
+            "y1": 331,
+            "x2": 639,
+            "y2": 349
+          }
+        ]
       }
     }
   ],
