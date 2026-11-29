@@ -751,15 +751,20 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (symbolId === "solar-panel") return <g className={mark}><rect x={x - 20} y={cy - 15} width="40" height="30" rx="2" />{[-7, 7].map((offset) => <path key={offset} d={`M ${x + offset} ${cy - 15} V ${cy + 15} M ${x - 20} ${cy + offset} H ${x + 20}`} />)}</g>;
-  if (symbolId === "solar-controller") return <g className={mark} aria-label="Solar charge controller">
-    <rect x={x - 21} y={cy - 14} width="42" height="28" rx="3" />
-    {["in", "out", "common"].map((terminalId) => {
-      const offset = controlTerminalOffset("renewable-charge-controller", terminalId)!;
-      return <path key={terminalId} data-charge-controller-lead={terminalId}
-        d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 21}`} />;
-    })}
-    <text x={x} y={cy + 5} textAnchor="middle" className={text}>CC</text>
-  </g>;
+  if (symbolId === "solar-controller") {
+    const onGrid = schematicLayout === "grid-charge-controller";
+    const center = onGrid ? y : cy;
+    return <g className={mark} aria-label="Solar charge controller">
+      <rect x={x - 21} y={center - 14} width="42" height="28" rx="3" />
+      {(["in", "out", "common"] as const).map((terminalId) => {
+        const offset = onGrid ? gridThreeTerminalControlPins[terminalId] : controlTerminalOffset("renewable-charge-controller", terminalId)!;
+        const lead = onGrid && terminalId === "common" ? `V ${y + 14}` : `H ${x + Math.sign(offset.x) * 21}`;
+        return <path key={terminalId} data-charge-controller-lead={terminalId}
+          d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
+      })}
+      <text x={x} y={center + 5} textAnchor="middle" className={text}>CC</text>
+    </g>;
+  }
   if (symbolId === "solar-battery") return <g className={mark}><path d={`M ${x - 24} ${cy} H ${x - 5} M ${x + 5} ${cy} H ${x + 24} M ${x - 5} ${cy - 12} V ${cy + 12} M ${x + 5} ${cy - 7} V ${cy + 7}`} /></g>;
   if (symbolId === "solar-inverter-single-phase") return <g className={mark} aria-label="Single-phase DC to AC inverter">
     <rect x={x - 24} y={cy - 20} width="48" height="40" rx="2" />
@@ -856,15 +861,21 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       d={`M ${x + position!.x} ${y + position!.y} H ${x}`} />)}
   </g>;
   if (symbolId === "panel-busbar") return <g className={mark}>{[-8, 0, 8].map((offset) => <path key={offset} d={`M ${x - 27} ${cy + offset} H ${x + 27}`} />)}<path d={`M ${x - 20} ${cy + 16} H ${x + 20}`} /></g>;
-  if (symbolId === "panel-distribution") return <g className={mark} aria-label="Distribution board">
-    <rect x={x - 24} y={cy - 15} width="48" height="30" rx="3" />
-    {["l1", "l2", "l3", "pe"].map((id) => {
-      const offset = controlTerminalOffset("panel-distribution-board", id)!;
-      return <path key={id} data-distribution-board-lead={id}
-        d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 24}`} />;
-    })}
-    {[-9, 0, 9].map((offset) => <path key={offset} d={`M ${x - 17} ${cy + offset} H ${x + 17}`} />)}
-  </g>;
+  if (symbolId === "panel-distribution") {
+    const onGrid = schematicLayout === "grid-distribution-board";
+    const center = onGrid ? y : cy;
+    const halfWidth = onGrid ? 48 : 24;
+    return <g className={mark} aria-label="Distribution board">
+      <rect x={x - halfWidth} y={center - 15} width={halfWidth * 2} height="30" rx="3" />
+      {(["l1", "l2", "l3", "pe"] as const).map((id) => {
+        const offset = onGrid ? gridThreePhaseLoadPins[id] : controlTerminalOffset("panel-distribution-board", id)!;
+        const lead = onGrid && id !== "pe" ? `V ${center - 15}` : `H ${x + Math.sign(offset.x) * halfWidth}`;
+        return <path key={id} data-distribution-board-lead={id}
+          d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
+      })}
+      {[-9, 0, 9].map((offset) => <path key={offset} d={`M ${x - 17} ${center + offset} H ${x + 17}`} />)}
+    </g>;
+  }
   if (symbolId === "panel-enclosure") return <g className={mark} aria-label="Panel enclosure">
     <rect x={x - 30} y={cy - 22} width={60} height={44} />
     <rect x={x - 25} y={cy - 17} width={50} height={34} />
