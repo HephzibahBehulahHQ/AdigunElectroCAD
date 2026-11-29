@@ -1697,8 +1697,15 @@ export function App() {
     const endpoint = source === "from" ? wire.from : wire.to;
     if (wireStart) {
       const check = canConnectTerminals(document, catalogById, endpoint, wireStart);
-      if (!check.ok) { setNotice(check.reason ?? "This terminal cannot join the selected wire."); return; }
-      const branch = createManualWire(document, endpoint, wireStart, { wireId, source, position });
+      const oppositeSource = source === "from" ? "to" : "from";
+      const oppositeEndpoint = wire[oppositeSource];
+      if (!check.ok && !canConnectTerminals(document, catalogById, oppositeEndpoint, wireStart).ok) {
+        setNotice(check.reason ?? "This terminal cannot join the selected wire.");
+        return;
+      }
+      const branch = createManualWire(document, check.ok ? endpoint : oppositeEndpoint, wireStart, {
+        wireId, source: check.ok ? source : oppositeSource, position: check.ok ? position : 1 - position,
+      });
       branch.points = wireBends;
       if (!updateDocument({ ...document, wires: [...document.wires, branch], revision: document.revision + 1 })) return;
       setSelectedWireId(branch.id);
