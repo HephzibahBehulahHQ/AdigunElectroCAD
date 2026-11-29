@@ -1,5 +1,7 @@
 # Component symbol audit
 
+Production Studio release `e5b46be` retained X=684.375 after dragging a wired VFD on a 3.125-unit grid. The rendered wire endpoint and terminal centre coincided after drop. [Grid controls](CAD-INTERACTION.md)
+
 The automated inventory covers 10,692 catalog definitions in 26 categories, including 10,124 selectable definitions and legacy definitions retained for saved-project compatibility. The audit reported zero fallback symbols, zero missing or coincident anchors, and zero terminal identity or coordinate failures after a combined translation, mirror, resize, and 90° rotation. It checks the shared model geometry. Visual lead-to-anchor alignment in the editor, manufacturer provenance, and live operating states still require separate evidence.
 
 | Electrical family | Definitions | Selectable | Symbol and anchor coverage |
