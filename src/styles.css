@@ -548,3 +548,16 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
   .focus-canvas-simulation { grid-column: 3; justify-self: end; }
 }
 @media print { .focus-canvas-hud { display: none; } }
+
+@media screen {
+  .drawing-area:has(.focus-canvas-top) { position: relative; }
+  .focus-canvas-top { position: absolute; inset: 40px 8px auto; z-index: 4; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .focus-canvas-telemetry, .focus-canvas-utilities { display: flex; gap: 5px; align-items: center; }
+  .focus-canvas-telemetry { flex-wrap: wrap; }
+  .focus-canvas-telemetry span, .focus-canvas-utilities summary { border: 1px solid var(--border); border-radius: 20px; padding: 4px 8px; background: var(--surface); white-space: nowrap; font-size: .7rem; }
+  .focus-canvas-utilities { pointer-events: auto; }
+  .focus-canvas-utilities details { position: relative; }
+  .focus-canvas-utilities summary { display: block; cursor: pointer; }
+  .focus-canvas-utilities p { position: absolute; right: 0; width: min(210px, 60vw); padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+}
+@media print { .focus-canvas-top { display: none; } }
