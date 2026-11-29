@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { engineeringDrawings } from "../src/projects/engineeringDrawings";
-import { parseProjectJson } from "../src/projects/projectSerialization";
+import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
 import { catalogById } from "../src/catalog/dolCatalog";
 import { executeCircuitModels } from "../src/simulation/circuitModels";
+import { createProjectWideReport } from "../src/reports/projectReport";
 
 it("lists every published native drawing exactly once and loads the matching project", () => {
   const directory = new URL("../public/examples/", import.meta.url);
@@ -12,6 +13,10 @@ it("lists every published native drawing exactly once and loads the matching pro
   for (const { id } of engineeringDrawings) {
     const drawing = parseProjectJson(readFileSync(new URL(id + ".json", directory), "utf8"));
     expect(drawing.id).toBe(id);
+    const reopened = parseProjectJson(JSON.stringify(encodeProject(drawing)));
+    expect(reopened, id).toEqual(drawing);
+    const unresolved = createProjectWideReport(reopened, catalogById).validation.filter(issue => issue.code === "unresolved-panel-device");
+    expect(unresolved, id).toEqual([]);
   }
 });
 
