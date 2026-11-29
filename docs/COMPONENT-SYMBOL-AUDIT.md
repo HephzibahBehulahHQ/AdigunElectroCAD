@@ -240,3 +240,7 @@ In production Studio release `7a94757`, the browser verified that all six drawn 
 ### Single-phase inverter
 
 In Studio release `b01c2aa`, all five drawn inverter leads met their named DC input, AC output and protective-earth wiring anchors. [Inverter lead alignment in Studio](evidence/engineering/engineering-inverter-lead-alignment.png)
+
+### Two-pole grid tie switch
+
+In Studio release `1a06373`, all four drawn leads met their named source and grid wiring anchors. Both contacts started closed with the default properties and opened when Grid Present was cleared. [Grid tie switch in Studio](evidence/engineering/engineering-grid-tie-lead-alignment.png)
