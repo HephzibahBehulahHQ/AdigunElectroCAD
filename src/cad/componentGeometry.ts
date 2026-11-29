@@ -263,15 +263,20 @@ export function panelHardwareDimensions(definitionId: string, properties?: Compo
   };
 }
 
+export function panelHardwareBounds(component: ComponentInstance) {
+  const hardware = !component.customSymbolGraphics?.length ? panelHardwareDimensions(component.definitionId, component.properties) : undefined;
+  if (!hardware) return undefined;
+  const sideways = component.rotation === 90 || component.rotation === 270;
+  const halfWidth = (sideways ? hardware.width : hardware.length) / 2;
+  const halfHeight = (sideways ? hardware.length : hardware.width) / 2;
+  return { left: component.x - halfWidth, right: component.x + halfWidth, top: component.y - halfHeight, bottom: component.y + halfHeight };
+}
+
 export function instanceFootprint(component: ComponentInstance, millimetres = false) {
-  const hardware = millimetres && !component.customSymbolGraphics?.length
-    ? panelHardwareDimensions(component.definitionId, component.properties) : undefined;
+  const hardware = millimetres ? panelHardwareBounds(component) : undefined;
   if (hardware) {
-    const sideways = component.rotation === 90 || component.rotation === 270;
-    const halfWidth = (sideways ? hardware.width : hardware.length) / 2;
-    const halfHeight = (sideways ? hardware.length : hardware.width) / 2;
-    const labelClearance = Math.max(halfWidth + 6, 68);
-    return { left: component.x - labelClearance, right: component.x + labelClearance, top: component.y - halfHeight - 6, bottom: component.y + halfHeight + 35 };
+    return { left: Math.min(hardware.left - 6, component.x - 68), right: Math.max(hardware.right + 6, component.x + 68),
+      top: hardware.top - 6, bottom: hardware.bottom + 35 };
   }
   const { x, y, rotation, definitionId, size = 1 } = component;
   const bounds = componentFootprint(x, y, rotation, definitionId, size);

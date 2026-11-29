@@ -2585,8 +2585,18 @@ export function App() {
                   <p>{sheet} · {message}</p>
                   {drawingTarget?.sheetId && <button type="button" onClick={() => {
                     const target = project.sheets.find(item => item.id === drawingTarget.sheetId);
-                    const graphic = target?.document.graphics?.find(item => item.id === drawingTarget.graphicId);
-                    if (target && graphic) openLinkedGraphic(target.id, graphic);
+                    if (!target) return;
+                    if ("graphicId" in drawingTarget) {
+                      const graphic = target.document.graphics?.find(item => item.id === drawingTarget.graphicId);
+                      if (graphic) openLinkedGraphic(target.id, graphic);
+                    } else {
+                      const component = target.document.components.find(item => item.id === drawingTarget.componentId);
+                      if (!component) return;
+                      selectSheet(target.id);
+                      selectComponent(component.id);
+                      const bounds = instanceFootprint(component, target.document.drawingGrid?.units === "mm");
+                      revealLinkedDrawing({ x: bounds.left, y: bounds.top, width: bounds.right - bounds.left, height: bounds.bottom - bounds.top });
+                    }
                   }}>{code.startsWith("panel-cutout-") ? "Open affected cutout" : "Open affected footprint"}</button>}
                 </div>)}
             </section>}
