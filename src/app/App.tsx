@@ -138,8 +138,8 @@ export function App() {
   const [customComponents, setCustomComponents] = useState(readCustomComponents);
   const [replacement, setReplacement] = useState<{ sheetId: string; componentId: string; definitionId: string } | null>(null);
   const [selectedDefinitionId, setSelectedDefinitionId] = useState("supply.three-phase");
-  const [componentPanelOpen, setComponentPanelOpen] = useState(true);
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [componentPanelOpen, setComponentPanelOpen] = useState(false);
+  const [rightPanelOpen, setRightPanelOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [theme, setTheme] = useState<Theme>("dark");
   const [locale, setLocale] = useState<Locale>("en");
@@ -186,7 +186,7 @@ export function App() {
   const [experiment, setExperiment] = useState<"star" | "reverse" | "plc" | "industrial">("star");
   const [labPane, setLabPane] = useState("controls");
   const [consoleView, setConsoleView] = useState<"labs">("labs");
-  const [consoleCollapsed, setConsoleCollapsed] = useState(false);
+  const [consoleCollapsed, setConsoleCollapsed] = useState(true);
   const projectsMenuRef = useRef<HTMLDetailsElement | null>(null);
   const projectsMenuPinnedRef = useRef(false);
   const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
