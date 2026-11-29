@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, wiredMotorGridPin, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -86,13 +86,24 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <path d={`M ${x + (grid ? gridSupplyEarthX : 47)} ${y} H ${x + phaseOffset + 6}`} />
     </g>;
   }
+  function wiredMotorLeads(definitionId: string) {
+    if (schematicLayout !== "grid-wired-motor") return null;
+    return catalogById.get(definitionId)?.terminals.map(({ id, position }) => {
+      if (!position) return null;
+      const pin = wiredMotorGridPin(position);
+      const bendX = Math.sign(pin.x) * 52;
+      return <path key={id} data-wired-motor-lead={id} d={`M ${pin.x} ${pin.y} H ${bendX} V ${position.y} H ${position.x}`} />;
+    });
+  }
   if (symbolId === "motor-bodine-psc") return <g className={mark} aria-label="Bodine single-phase PSC gearmotor" transform={`translate(${x} ${y})`}>
+    {wiredMotorLeads("bodine.34r-wx.1025")}
     <circle r={22} fill="none" />
     <path d="M -47 -16 H -15 M -47 0 H -22 M -47 16 H -15 M 22 0 H 47" />
     <text x={0} y={-2} textAnchor="middle" className={text}>M</text>
     <text x={0} y={11} textAnchor="middle" className={text}>1~</text>
   </g>;
   if (symbolId === "motor-bodine-pmdc") return <g className={mark} aria-label="Bodine permanent-magnet DC motor" transform={`translate(${x} ${y})`}>
+    {wiredMotorLeads("bodine.24a.0044")}
     <circle r={21} fill="none" />
     <path d="M -47 -12 H -17 M -47 12 H -17 M 21 0 H 47 M -7 7 H 7 M -7 11 H -4 M -1 11 H 2 M 5 11 H 7" />
     <text x={0} y={1} textAnchor="middle" className={text}>M</text>
@@ -106,6 +117,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <text x={26} y={4} textAnchor="middle" className={text}>E</text>
   </g>;
   if (symbolId === "motor-stepper-bipolar") return <g className={mark} aria-label="Four-wire bipolar stepper motor" transform={`translate(${x} ${y})`}>
+    {wiredMotorLeads("motor.stepper-bipolar-four-wire")}
     <circle r={25} fill="none" />
     {[-13, 13].map((phaseY) => <path key={phaseY} transform={`translate(0 ${phaseY}) scale(1 ${phaseY < 0 ? 1 : -1})`}
       d="M -47 0 H -12 q 4 -9 8 0 q 4 -9 8 0 q 4 -9 8 0 H 47" />)}
