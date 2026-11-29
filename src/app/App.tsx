@@ -117,7 +117,19 @@ const fixedReferenceComponentIds = new Set(["supply", "breaker", "contactor", "o
 const isUserSymbolDefinition = (definitionId: string) => definitionId === "user.indicator-lamp" || definitionId === "user.drawn-symbol";
 
 
+const studioPanelsKey = "electrocad.studio.panels";
+function readStudioPanels(): [boolean, boolean, boolean] {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(studioPanelsKey) ?? "null");
+    if (Array.isArray(value) && value.length === 3 && value.every(item => typeof item === "boolean")) {
+      return [value[0], value[1], value[2]];
+    }
+  } catch { /* Storage may be unavailable. */ }
+  return [false, false, true];
+}
+
 export function App() {
+  const [initialPanels] = useState(readStudioPanels);
   const [project, setProject] = useState<ElectricalProject>(() => createBlankProject());
   const latestProject = useRef(project);
   latestProject.current = project;
@@ -138,8 +150,8 @@ export function App() {
   const [customComponents, setCustomComponents] = useState(readCustomComponents);
   const [replacement, setReplacement] = useState<{ sheetId: string; componentId: string; definitionId: string } | null>(null);
   const [selectedDefinitionId, setSelectedDefinitionId] = useState("supply.three-phase");
-  const [componentPanelOpen, setComponentPanelOpen] = useState(false);
-  const [rightPanelOpen, setRightPanelOpen] = useState(false);
+  const [componentPanelOpen, setComponentPanelOpen] = useState(initialPanels[0]);
+  const [rightPanelOpen, setRightPanelOpen] = useState(initialPanels[1]);
   const [search, setSearch] = useState("");
   const [theme, setTheme] = useState<Theme>("dark");
   const [locale, setLocale] = useState<Locale>("en");
@@ -186,7 +198,11 @@ export function App() {
   const [experiment, setExperiment] = useState<"star" | "reverse" | "plc" | "industrial">("star");
   const [labPane, setLabPane] = useState("controls");
   const [consoleView, setConsoleView] = useState<"labs">("labs");
-  const [consoleCollapsed, setConsoleCollapsed] = useState(true);
+  const [consoleCollapsed, setConsoleCollapsed] = useState(initialPanels[2]);
+  useEffect(() => {
+    try { sessionStorage.setItem(studioPanelsKey, JSON.stringify([componentPanelOpen, rightPanelOpen, consoleCollapsed])); }
+    catch { /* Studio still works without storage. */ }
+  }, [componentPanelOpen, rightPanelOpen, consoleCollapsed]);
   const projectsMenuRef = useRef<HTMLDetailsElement | null>(null);
   const projectsMenuPinnedRef = useRef(false);
   const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
@@ -234,6 +250,9 @@ export function App() {
   const [industrialSafetyA, setIndustrialSafetyA] = useState(true);
   const [industrialSafetyB, setIndustrialSafetyB] = useState(true);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (helpOpen) helpDialog.current?.showModal(); }, [helpOpen]);
   const [authOpen, setAuthOpen] = useState(false);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -2276,7 +2295,7 @@ export function App() {
           <div className="product-brand"><strong>⚡ Adigun<span>ElectroCAD</span></strong><small>BY HB ELEKTRONIKER</small></div>
         </div>
         <div className="project-status"><strong>{project.name}</strong><span className={isRunning ? "simulation-pill active" : "simulation-pill"}>{isRunning ? t.running : t.stopped}</span></div>
-        <HeaderUtilities saved={!dirty && !botEditsUnsaved} signedIn={Boolean(authUser && !anonymousSession)} accountOpen={authOpen} locale={locale} theme={theme} search={search} grid={showGrid} onAccount={() => setAuthOpen((open) => !open)} onDismissAccount={() => setAuthOpen(false)} onLocale={(value) => setLocale(value as Locale)} onTheme={(value) => setTheme(value as Theme)} onSearch={setSearch} onGrid={setShowGrid} onBot={() => setBotActivation((value) => value + 1)} />
+        <HeaderUtilities saved={!dirty && !botEditsUnsaved} signedIn={Boolean(authUser && !anonymousSession)} accountOpen={authOpen} locale={locale} theme={theme} search={search} grid={showGrid} onAccount={() => setAuthOpen((open) => !open)} onDismissAccount={() => setAuthOpen(false)} onLocale={(value) => setLocale(value as Locale)} onTheme={(value) => setTheme(value as Theme)} onSearch={setSearch} onGrid={setShowGrid} onHelp={() => setHelpOpen(true)} />
       </header>
 
       {isLabPage && <nav className="lab-route-nav" aria-label="Laboratory navigation"><a href="#studio">← Back to Studio</a><strong>AdigunElectroCAD / Laboratory</strong></nav>}
@@ -2339,7 +2358,7 @@ export function App() {
         <details><summary>Electrical</summary><div className="menu-popover"><button onClick={() => setNotice(`${topologyIssues.length ? `${topologyIssues.length} topology issue(s) found.` : t.valid}.`)}>Validate</button><button onClick={beginCrossSheetContinuation} disabled={project.sheets.length < 2}>Add sheet continuation</button><button onClick={beginExtendSelectedContinuation} disabled={!selectedContinuation || project.sheets.every((sheet) => selectedContinuation.points.some((point) => point.sheetId === sheet.id))}>Extend selected continuation</button></div></details>
         <details><summary>Simulation</summary><div className="menu-popover"><button onClick={startSimulation}>▶ Run</button><button onClick={pauseSimulation}>Ⅱ Pause</button><button onClick={stopSimulation}>■ Stop</button></div></details>
         <button onClick={() => setReportsOpen((open) => !open)} aria-expanded={reportsOpen}>Reports</button>
-        <button onClick={() => window.open("https://github.com/HephzibahBehulahHQ/AdigunElectroCAD/blob/main/docs/HELP.md", "_blank", "noopener,noreferrer")}>Help</button>
+        <button onClick={() => setHelpOpen(true)}>Help</button>
         <details className="projects-menu" ref={projectsMenuRef} open={projectsMenuOpen}><summary aria-expanded={projectsMenuOpen} onClick={(event) => { event.preventDefault(); const nextOpen = !projectsMenuPinnedRef.current; setProjectsMenuPinned(nextOpen); setProjectsMenuOpen(nextOpen); }}>Projects</summary><div className="menu-popover project-menu-popover"><div className="project-menu-heading"><strong>Projects</strong><button type="button" className="project-menu-close" aria-label="Close Projects menu" title="Close Projects menu" onClick={closeProjectsMenu}>×</button></div><ProjectLibraryPanel active templates={templateLibrary} selected={selectedTemplate} verification={selectedTemplateVerification} activeDocument={document} onSelect={setSelectedTemplateId} onLoad={loadTemplate} onOpenWorkbook={openFeederWorkbook} onOpenFourSheetWorkbook={openFourSheetDolWorkbook} onOpenStarDeltaWorkbook={openFourSheetStarDeltaWorkbook} onOpenReversingWorkbook={openFourSheetReversingWorkbook} onOpenTwoMotorWorkbook={openFourSheetTwoMotorWorkbook} onOpenAnalogWorkbook={openFourSheetAnalogLevelWorkbook} onOpenPneumaticWorkbook={openFourSheetPneumaticWorkbook} onOpenPlcSensorWorkbook={openThreeSheetPlcSensorWorkbook} onOpenVfdWorkbook={openFourSheetVfdFeederWorkbook} onOpenEngineeringDrawing={openEngineeringDrawing} /></div></details>
         <a className="lab-route-link" href="#LAB">Laboratory →</a>
       </nav>
@@ -2406,7 +2425,7 @@ export function App() {
           <div className="panel-title"><strong hidden={!componentPanelOpen}>Component Library</strong><span hidden={!componentPanelOpen}>{componentLibraryCatalog.length} selectable models · source-backed and generic</span><button type="button" className="panel-toggle" aria-expanded={componentPanelOpen} aria-label={componentPanelOpen ? "Close component library" : "Open component library"} title={componentPanelOpen ? "Close component library" : "Open component library"} onClick={() => setComponentPanelOpen((open) => !open)}>{componentPanelOpen ? "‹" : "›"}</button></div>
           <div className="component-panel-content" hidden={!componentPanelOpen}>
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search catalog" aria-label="Search component library" />
-          <CatalogTree onDragPreview={setCatalogDragId} key={search} definitions={filteredCatalog} customComponents={customComponentsById} selectedId={selectedDefinitionId} searching={Boolean(search.trim())} onSelect={(id) => { activateSelectTool(); setSelectedDefinitionId(id); setComponentSelection(""); setSelectedWireId(""); setSelectedContinuationId(""); setSelectedAnnotationId(""); setSelectedGraphicId(""); setRightDockView("properties"); setRightPanelOpen(true); if (!isReferenceSheet) { setPlacementDefinitionId(id); setNotice("Click a clear canvas position to place the component, or press Escape to cancel."); } }} />
+          {componentPanelOpen && <CatalogTree onDragPreview={setCatalogDragId} key={search} definitions={filteredCatalog} customComponents={customComponentsById} selectedId={selectedDefinitionId} searching={Boolean(search.trim())} onSelect={(id) => { activateSelectTool(); setSelectedDefinitionId(id); setComponentSelection(""); setSelectedWireId(""); setSelectedContinuationId(""); setSelectedAnnotationId(""); setSelectedGraphicId(""); setRightDockView("properties"); setRightPanelOpen(true); if (!isReferenceSheet) { setPlacementDefinitionId(id); setNotice("Click a clear canvas position to place the component, or press Escape to cancel."); } }} />}
           <section className="component-card">
             <div className="card-heading"><strong>{selectedDefinition.name}</strong><button className={favorites.includes(selectedDefinition.id) ? "favorite active" : "favorite"} onClick={() => setFavorites((items) => items.includes(selectedDefinition.id) ? items.filter((id) => id !== selectedDefinition.id) : [...items, selectedDefinition.id])} aria-label="Toggle component favorite">★</button></div>
             <ComponentSymbolPreview instance={customComponentsById.get(selectedDefinition.id)} definition={selectedDefinition} />
@@ -2536,7 +2555,8 @@ export function App() {
             <div className="focus-canvas-utilities">
               <button type="button" aria-label="Wire terminals" title="Wire terminals" aria-pressed={wireMode} onClick={toggleWireMode}>⌁</button>
               <button type="button" aria-label="Show Studio panels" title="Show Studio panels" onClick={() => { setComponentPanelOpen(true); setRightPanelOpen(true); setConsoleCollapsed(false); }}>▤</button>
-              <details><summary aria-label="Canvas help" title="Canvas help">?</summary><p>F fits the drawing. Middle-drag or hold Space and left-drag to pan. Scroll to zoom. While routing a wire, Space switches the elbow.</p></details>
+              <button type="button" aria-label="Canvas help" title="Canvas help" onClick={() => setHelpOpen(true)}>?</button>
+              <button type="button" aria-label="Open account" title="Account" onClick={() => setAuthOpen(true)}>♙</button>
               <button type="button" aria-label="Fit to Screen" title="Fit to Screen (F)" onClick={() => fitSchematicContent()}>⛶</button>
               <button type="button" aria-label="Grid settings" title="Grid settings" onClick={() => { setShowGridEditor(true); setRightPanelOpen(true); setRightDockView("properties"); }}>⚙</button>
             </div>
@@ -2697,11 +2717,22 @@ export function App() {
 
       <footer><span>© {new Date().getFullYear()} Hephzibah Behulah</span><span>HB Elektroniker · AdigunElectroCAD</span><span role="status" aria-atomic="true">{notice}</span><span>Languages in this foundation: English, German. Yoruba and Nigerian Pidgin await reviewed translations.</span></footer>
     </main>
+    {helpOpen && <dialog ref={helpDialog} className="studio-help" aria-labelledby="studio-help-title" onClose={() => setHelpOpen(false)}>
+      <h2 id="studio-help-title">AdigunElectroCAD Help</h2>
+      <ol>
+        <li><strong>Place a component.</strong> Choose a part in the component library or dock, then click the canvas.</li>
+        <li><strong>Connect terminals.</strong> Click a starting terminal, click the canvas to add bends, then click the destination terminal.</li>
+        <li><strong>Edit the drawing.</strong> Drag a component to move it. Double-click it to edit its reference and value.</li>
+        <li><strong>Navigate.</strong> Scroll to zoom, middle-drag to pan, or press F to fit the drawing.</li>
+        <li><strong>Run and save.</strong> Use Run to simulate. Open File to save your project or export JSON.</li>
+      </ol>
+      <form method="dialog"><button autoFocus>Close Help</button></form>
+    </dialog>}
     {(authOpen || locked) && <section className={locked ? "auth-panel electro-auth-lock" : "auth-panel"} role={locked ? "dialog" : undefined} aria-modal={locked || undefined} aria-label="ElectroCAD account">
       <div><strong>ElectroCAD account</strong><p>{locked ? guestState === "checking" ? "Checking guest access…" : guestState === "unavailable" ? "Could not verify guest access." : "Your four-minute guest trial has ended." : "Use your ElectroCAD password and a fresh email code."}</p></div>
       {!locked && <button type="button" onClick={() => setAuthOpen(false)}>Close</button>}
       {guestState === "unavailable" && <button type="button" onClick={() => setGuestRetry((n) => n + 1)}>Retry guest access</button>}
-      {!authUser && <form className="auth-fields" onSubmit={(event) => {
+      {(!authUser || anonymousSession) && <form className="auth-fields" onSubmit={(event) => {
         event.preventDefault();
         const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
         void authenticate(submitter?.value === "register" ? "register" : authMode === "register" && !codeSent ? "sign-in" : authMode);
@@ -2719,7 +2750,7 @@ export function App() {
           }}>{codeSent ? "Start again" : authMode === "reset-password" ? "Back to sign in" : "Forgot password?"}</button>
         </div>
       </form>}
-      {authUser && <div className="auth-actions"><span>{authUser.email}</span><button onClick={() => void signOut().catch(() => setAuthMessage("Sign out failed."))}>Sign out</button></div>}
+      {authUser && !anonymousSession && <div className="auth-actions"><span>{authUser.email}</span><button onClick={() => void signOut().catch(() => setAuthMessage("Sign out failed."))}>Sign out</button></div>}
       {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
     </section>}
     </>
