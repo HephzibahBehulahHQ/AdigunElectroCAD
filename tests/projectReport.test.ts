@@ -412,4 +412,10 @@ it("reports entry inside a documented mounting clearance without requiring an ou
     drawingTarget: { sheetId: panel.id, graphicId: "front" } }));
   panel.document.graphics[1].y2 = 95;
   expect(warnings()).not.toContainEqual(expect.objectContaining({ code: "panel-installation-clearance-outside-boundary" }));
+  panel.document.graphics[1].y2 = 84;
+  expect(warnings()).toContainEqual(expect.objectContaining({ code: "panel-outline-outside-boundary",
+    drawingTarget: { sheetId: panel.id, graphicId: "front" } }));
+  expect(warnings()).not.toContainEqual(expect.objectContaining({ code: "panel-installation-clearance-outside-boundary" }));
+  source.document.components[0].definitionId = "generic.iec.variable-frequency-drive";
+  expect(warnings()).toContainEqual(expect.objectContaining({ code: "panel-outline-outside-boundary" }));
 });

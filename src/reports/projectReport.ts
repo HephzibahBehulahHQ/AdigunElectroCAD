@@ -263,8 +263,13 @@ function panelOverlap(a: PanelShape, b: PanelShape): "exact" | "possible" | unde
 
 function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validation"] {
   const outlines = panelOutlines(document);
+  const boundaries = panelBoundaries(document);
   const warnings: ProjectReport["validation"] = [];
   for (const [index, outline] of outlines.entries()) {
+    if (outsidePanelBounds(outline.bounds, boundaries)) {
+      warnings.push({ severity: "warning", code: "panel-outline-outside-boundary", drawingTarget: { graphicId: outline.id },
+        message: `${outline.name} extends outside the marked panel boundaries.` });
+    }
     for (let prior = 0; prior < index; prior++) {
       const other = outlines[prior];
       const overlap = panelOverlap(outline, other);
@@ -504,7 +509,7 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
       if (!clearance) continue;
       const required = { left: left - (clearance.lateral ?? 0), right: right + (clearance.lateral ?? 0),
         top: top - clearance.above, bottom: bottom + clearance.below };
-      if (outsidePanelBounds(required, boundaries)) {
+      if (!outsidePanelBounds(outline.bounds, boundaries) && outsidePanelBounds(required, boundaries)) {
         validation.push({
           severity: "warning", code: "panel-installation-clearance-outside-boundary", sheet: name,
           drawingTarget: { sheetId: sheet.id, graphicId: outline.id },
