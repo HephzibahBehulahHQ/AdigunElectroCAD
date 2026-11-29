@@ -2720,11 +2720,8 @@ export function App() {
     {helpOpen && <dialog ref={helpDialog} className="studio-help" aria-labelledby="studio-help-title" onClose={() => setHelpOpen(false)}>
       <h2 id="studio-help-title">AdigunElectroCAD Help</h2>
       <ol>
-        <li><strong>Place a component.</strong> Choose a part in the component library or dock, then click the canvas.</li>
-        <li><strong>Connect terminals.</strong> Click a starting terminal, click the canvas to add bends, then click the destination terminal.</li>
-        <li><strong>Edit the drawing.</strong> Drag a component to move it. Double-click it to edit its reference and value.</li>
-        <li><strong>Navigate.</strong> Scroll to zoom, middle-drag to pan, or press F to fit the drawing.</li>
-        <li><strong>Run and save.</strong> Use Run to simulate. Open File to save your project or export JSON.</li>
+        <li><strong>Start a drawing.</strong> Choose a component from the dock and click the canvas to place it, or open an example from Projects. Drag parts to move them and scroll to zoom.</li>
+        <li><strong>Wire and test.</strong> Click two terminals to connect them. Click empty canvas between terminals to add bends. Use Run to simulate or open Adigun BOT for guidance.</li>
       </ol>
       <form method="dialog"><button autoFocus>Close Help</button></form>
     </dialog>}
