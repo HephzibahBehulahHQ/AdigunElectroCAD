@@ -8,6 +8,27 @@ import { evaluateWiredControl } from "../src/simulation/wiredControl";
 import { advanceCircuitClock, resetCircuitClock, setCircuitBooleanInput } from "../src/simulation/circuitClock";
 import { executeCircuitModels } from "../src/simulation/circuitModels";
 import { createTransformerPilotProject } from "../src/projects/transformerPilotProject";
+import { validateCircuit } from "../src/electrical/topology";
+
+it("carries the transformer return through the isolated busbar neutral rail", () => {
+  const { document } = createTransformerPilotProject();
+  const neutral = document.wires.find(wire => wire.id === "neutral")!;
+  const busbar = catalogById.get("panel.busbar-3p-n")!;
+  const wired = {
+    ...document,
+    components: [...document.components, { id: "bar", definitionId: busbar.id, reference: "BB1", x: 440, y: 420, rotation: 0 as const, properties: busbar.propertiesSchema }],
+    wires: [...document.wires.filter(wire => wire.id !== neutral.id),
+      { ...neutral, id: "neutral-feed", to: { componentId: "bar", terminalId: "n-right" } },
+      { ...neutral, id: "neutral-return", from: { componentId: "bar", terminalId: "n-left" } }],
+  };
+  expect(validateCircuit(wired, catalogById)).toEqual([]);
+  const live = press(wired, "start", true);
+  expect(evaluateWiredControl(live, catalogById).get("lamp")).toEqual({ energized: true, voltageV: 24 });
+  for (const id of ["neutral-feed", "neutral-return"]) {
+    const opened = { ...live, wires: live.wires.filter(wire => wire.id !== id) };
+    expect(evaluateWiredControl(opened, catalogById).get("lamp")).toMatchObject({ energized: false, voltageV: 0 });
+  }
+});
 
 it("applies the transformer ratio only through a complete primary and secondary", () => {
   const { document } = createTransformerPilotProject();
