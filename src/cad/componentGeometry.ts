@@ -272,6 +272,17 @@ export function panelHardwareBounds(component: ComponentInstance) {
   return { left: component.x - halfWidth, right: component.x + halfWidth, top: component.y - halfHeight, bottom: component.y + halfHeight };
 }
 
+export function panelMountingPattern(component: ComponentInstance) {
+  if (component.definitionId !== "rittal.ax.1031000.included-plate" || component.customSymbolGraphics?.length) return undefined;
+  const hardware = panelHardwareDimensions(component.definitionId, component.properties);
+  if (hardware?.length !== 330 || hardware.width !== 275) return undefined;
+  const diameter = component.properties.customBoreDiameterMm;
+  return {
+    bore: typeof diameter === "number" && diameter > 0 && diameter < 25 ? diameter : 0,
+    centres: [-140, 140].flatMap(x => [-125, 125].map(y => ({ x, y }))),
+  };
+}
+
 export function instanceFootprint(component: ComponentInstance, millimetres = false) {
   const hardware = millimetres ? panelHardwareBounds(component) : undefined;
   if (hardware) {

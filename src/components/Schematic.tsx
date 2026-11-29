@@ -16,7 +16,7 @@ import { DrawingRulers } from "./DrawingRulers";
 import { PrintFrame } from "./PrintFrame";
 import { snapToDrawingGuides } from "../cad/drawingGuides";
 import { defaultDrawingGrid, snapDrawingCoordinate, visibleGridSpacing } from "../cad/drawingGrid";
-import { usesExternalSwitchTerminalLabels, componentFootprint, componentLabelOffsets, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
+import { usesExternalSwitchTerminalLabels, componentFootprint, componentLabelOffsets, instanceFootprint, panelHardwareDimensions, panelMountingPattern } from "../cad/componentGeometry";
 import { endpointKey, initialSchematicSymbolSize, staticComponentIds, terminalAnchors, terminalHitRadius, type TerminalAnchor } from "../cad/terminalAnchors";
 export { terminalAnchors } from "../cad/terminalAnchors";
 import { insertWireRoutePointAt, orthogonalWirePath, orthogonalWireVertices, wireBranchAtPoint, type WireBranchSource } from "../cad/wirePath";
@@ -292,9 +292,8 @@ export function PlacedSymbol({ component, millimetres = false, evaluatedProperti
   };
   const visualDelta = previewDelta ?? delta;
   const hardware = millimetres && !component.customSymbolGraphics?.length ? panelHardwareDimensions(component.definitionId, component.properties) : undefined;
-  const mountingPlate = component.definitionId === "rittal.ax.1031000.included-plate" && hardware?.length === 330 && hardware.width === 275;
-  const requestedBore = component.properties.customBoreDiameterMm;
-  const bore = mountingPlate && typeof requestedBore === "number" && requestedBore > 0 && requestedBore < 25 ? requestedBore : 0;
+  const mountingPattern = hardware ? panelMountingPattern(component) : undefined;
+  const bore = mountingPattern?.bore ?? 0;
   const halfHeight = hardware && ((component.rotation === 90 || component.rotation === 270) ? hardware.length : hardware.width) / 2;
   return <g onClick={(event) => { event.stopPropagation(); if (dragged.current) { dragged.current = false; return; } onSelect(component.id, event.shiftKey); event.currentTarget.ownerSVGElement?.focus({ preventScroll: true }); }} onContextMenu={(event) => { event.preventDefault(); event.stopPropagation(); onOpenContextMenu?.(component.id, event.clientX, event.clientY); }} transform={`translate(${visualDelta.x} ${visualDelta.y})`} style={{ touchAction: wireMode ? "auto" : "none", cursor: onMove && !wireMode ? "grab" : undefined }}
     onPointerDown={(event) => {
@@ -322,13 +321,13 @@ export function PlacedSymbol({ component, millimetres = false, evaluatedProperti
         width={hardware.length} height={hardware.width} fill="none" />
       <rect x={component.x - hardware.length / 2} y={component.y - hardware.width / 2}
         width={hardware.length} height={hardware.width} className="selection-boundary" />
-      {mountingPlate && <g data-mounting-pattern="" aria-label="Rittal Type 2 attachment centres, 280 by 250 millimetres" pointerEvents="none">
+      {mountingPattern && <g data-mounting-pattern="" aria-label="Rittal Type 2 attachment centres, 280 by 250 millimetres" pointerEvents="none">
         <title>Rittal Type 2 · F2 280 mm · G2 250 mm{bore > 0 && ` · Custom Ø${bore} mm`}</title>
-        {[-140, 140].flatMap(dx => [-125, 125].map(dy =>
+        {mountingPattern.centres.map(({ x: dx, y: dy }) =>
           <g key={dx + ":" + dy}>
             {bore > 0 && <circle data-mounting-bore="" cx={component.x + dx} cy={component.y + dy} r={bore / 2} fill="none" />}
             <path data-mounting-centre="" d={`M ${component.x + dx - 5} ${component.y + dy} h 10 M ${component.x + dx} ${component.y + dy - 5} v 10`} />
-          </g>))}
+          </g>)}
       </g>}
     </g> : <><g transform={`translate(${component.x} ${component.y}) scale(${component.size ?? 1}) translate(${-component.x} ${-component.y})`}><g transform={`rotate(${component.rotation} ${component.x} ${component.y})`} style={{ "--component-ink": draftingStyle.draftingColor, "--component-lineweight": draftingStyle.lineWeight, "--component-linetype": draftingDashArray(draftingStyle.lineType) } as CSSProperties} data-component-ink={draftingStyle.draftingColor} data-component-lineweight={draftingStyle.lineWeight} data-component-linetype={draftingStyle.lineType}><g data-mirrored-symbol={component.mirrored || undefined} transform={component.mirrored ? `translate(${2 * component.x} 0) scale(-1 1)` : undefined}><rect x={component.x - componentFrame.selectX} y={component.y - componentFrame.selectY} width={componentFrame.selectWidth} height={componentFrame.selectHeight} rx="6" className="selection-boundary" />{(!definition || !hasDedicatedFunctionalSymbol(definition.symbolId)) && <rect x={component.x - componentFrame.symbolX} y={component.y - componentFrame.symbolY} width={componentFrame.symbolWidth} height={componentFrame.symbolHeight} rx="4" className="free-symbol" />}{component.customSymbolGraphics?.length ? component.customSymbolGraphics.map((graphic, index) => <UserSymbolGraphicMark key={`${component.id}-symbol-${index}`} graphic={graphic} x={component.x} y={component.y} draftingStyle={draftingStyle} />) : definition?.simulationModelId === "six-terminal-windings" ? <SixTerminalWindings x={component.x} y={component.y} productName={definition.name} /> : <>{definition && <FunctionalSymbol symbolId={definition.symbolId} x={component.x} y={component.y} properties={symbolProperties} componentName={definition.name} showIndicatorTerminalLabels={false} />}{definition && !hasDedicatedFunctionalSymbol(definition.symbolId) && <GenericSymbol symbolId={definition.symbolId} x={component.x} y={component.y} />}</>}</g></g></g>
     {terminalAnchorsForComponent.map(({ endpoint, x: anchorX, y: anchorY, vertical }) => { const x = anchorX - visualDelta.x, y = anchorY - visualDelta.y; const terminals = component.customTerminals ?? definition?.terminals ?? []; const index = terminals.findIndex((item) => item.id === endpoint.terminalId); const label = index < 0 ? undefined : component.terminalLabels?.[endpoint.terminalId] ?? displayTerminalLabel(component.properties, index, terminals[index].label); if (!label) return null; const left = x < component.x; const motorLabel = definition?.simulationModelId === "six-terminal-windings" && terminals[index].kind === "power" && component.rotation % 180 === 0; const labelBelow = (vertical || motorLabel) && y > component.y && (usesExternalSwitchTerminalLabels(definition?.symbolId) || definition?.symbolId === sm1223SymbolId || festoValve || motorLabel); const stacked = vertical || motorLabel || (definition?.simulationModelId === "catalog-safety-relay" && Math.abs(y - component.y) > Math.abs(x - component.x)); return <text key={endpoint.terminalId} x={x + (stacked ? 0 : left ? -8 : 8)} y={y + (labelBelow ? (definition?.symbolId === sm1223SymbolId || festoValve ? 17 : 10) : stacked ? -8 : -4)} textAnchor={stacked ? "middle" : left ? "end" : "start"} textLength={stacked && label.length > 3 ? 18 : undefined} lengthAdjust={stacked && label.length > 3 ? "spacingAndGlyphs" : undefined} className="free-terminal-label" style={terminalLabelScale < 1 ? { fontSize: 10 * terminalLabelScale, strokeWidth: 3 * terminalLabelScale } : undefined}>{label}</text>; })}
