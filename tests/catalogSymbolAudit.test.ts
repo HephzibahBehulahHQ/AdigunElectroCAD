@@ -67,6 +67,7 @@ it.each([
   "hvac.heater", "hvac.cooling-fan", "hvac.chiller",
   "panel.heater", "panel.cooling-fan",
   "safety.light-curtain", "safety.pull-cord", "safety.zero-speed", "safety.earth-leakage",
+  "safety.phase-failure",
   "renewable.charge-controller",
   "renewable.solar-panel-dc", "renewable.battery-bank-dc",
   "renewable.inverter-single-phase",
