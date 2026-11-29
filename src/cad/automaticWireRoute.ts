@@ -1,15 +1,27 @@
-import { instanceFootprint, panelMeterBodyRadius } from "./componentGeometry";
+import { componentLabelOffsets, instanceFootprint, panelMeterBodyRadius } from "./componentGeometry";
+import { catalogById } from "../catalog/dolCatalog";
 import { snapDrawingCoordinate } from "./drawingGrid";
 import { orthogonalWireVertices, wireBranchRoute } from "./wirePath";
 import { endpointKey, type TerminalAnchor } from "./terminalAnchors";
 import type { ComponentInstance, SchematicGraphicPoint, Wire } from "../types/electrical";
 
 type Bounds = ReturnType<typeof instanceFootprint>;
-type Obstacle = Bounds & { componentId: string; endpointBody?: Bounds };
+type Obstacle = Bounds & { componentId: string; endpointBody?: Bounds; endpointLabels?: Bounds[] };
 
 export function wireRouteObstacles(components: readonly ComponentInstance[], millimetres = false): Obstacle[] {
   return components.map((component) => {
     const obstacle: Obstacle = { ...instanceFootprint(component, millimetres), componentId: component.id };
+    if (!millimetres) {
+      const size = component.size ?? 1;
+      const offsets = componentLabelOffsets(component.rotation, component.definitionId, size);
+      const kind = String(component.properties.indication || catalogById.get(component.definitionId)?.referencePrefix || "?");
+      const caption = component.displayName?.trim() ? `${component.displayName.trim()} · ${kind}` : kind;
+      obstacle.endpointLabels = [
+        { offset: offsets.reference, halfWidth: component.reference.length > 6 ? 39 : component.reference.length * 5, height: 16 },
+        { offset: offsets.kind, halfWidth: caption.length > 12 ? 39 : caption.length * 4, height: 14 },
+      ].map(({ offset, halfWidth, height }) => ({ left: component.x - halfWidth * size, right: component.x + halfWidth * size,
+        top: component.y + (offset - height) * size, bottom: component.y + (offset + 3) * size }));
+    }
     if (component.definitionId === "generic.iec.panel-meter" && !component.customSymbolGraphics?.length) {
       const radius = panelMeterBodyRadius * (component.size ?? 1);
       const { x, y } = component;
@@ -26,13 +38,13 @@ function obstaclesForEndpoints(from: TerminalAnchor, to: TerminalAnchor, obstacl
   });
 }
 
-function segmentIsClear(start: SchematicGraphicPoint, end: SchematicGraphicPoint, obstacles: readonly Obstacle[]): boolean {
+function segmentIsClear(start: SchematicGraphicPoint, end: SchematicGraphicPoint, obstacles: readonly Bounds[]): boolean {
   return obstacles.every(({ left, right, top, bottom }) =>
     Math.max(start.x, end.x) < left || Math.min(start.x, end.x) > right ||
     Math.max(start.y, end.y) < top || Math.min(start.y, end.y) > bottom);
 }
 
-function routeIsClear(vertices: readonly SchematicGraphicPoint[], obstacles: readonly Obstacle[]): boolean {
+function routeIsClear(vertices: readonly SchematicGraphicPoint[], obstacles: readonly Bounds[]): boolean {
   return vertices.slice(1).every((end, index) => segmentIsClear(vertices[index], end, obstacles));
 }
 
@@ -111,9 +123,12 @@ export function alternateWireBends(from: SchematicGraphicPoint, to: SchematicGra
 }
 
 export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], alternate = false, snapSpacing: number | null = null): { points: SchematicGraphicPoint[]; storedPoints: SchematicGraphicPoint[] } | null {
+  const endpointLabels = obstacles.flatMap(obstacle => obstacle.componentId === from.endpoint.componentId || obstacle.componentId === to.endpoint.componentId ? obstacle.endpointLabels ?? [] : []);
+  const clear = (bends: SchematicGraphicPoint[]) => !wireRouteObstructions(from, to, bends, obstacles).length &&
+    routeIsClear(orthogonalWireVertices(from, to, bends, from.vertical, to.vertical), endpointLabels);
   if (alternate) {
     const bends = alternateWireBends(from, to, from.vertical);
-    if (bends.length && !wireRouteObstructions(from, to, bends, obstacles).length) return { points: bends, storedPoints: bends };
+    if (bends.length && clear(bends)) return { points: bends, storedPoints: bends };
   }
   if (snapSpacing && Boolean(from.vertical) === Boolean(to.vertical) && from.x !== to.x && from.y !== to.y) {
     const a = from.vertical ? from.y : from.x;
@@ -125,7 +140,7 @@ export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles
       const bends = from.vertical
         ? [{ x: from.x, y: trunk }, { x: to.x, y: trunk }]
         : [{ x: trunk, y: from.y }, { x: trunk, y: to.y }];
-      if (!wireRouteObstructions(from, to, bends, obstacles).length) return { points: bends, storedPoints: bends };
+      if (clear(bends)) return { points: bends, storedPoints: bends };
     }
   }
   if ((from.vertical || to.vertical) && from.x !== to.x && from.y !== to.y) {
@@ -133,7 +148,7 @@ export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles
     const bends = from.vertical && to.vertical
       ? [{ x: from.x, y: middle }, { x: to.x, y: middle }]
       : [from.vertical ? { x: from.x, y: to.y } : { x: to.x, y: from.y }];
-    if (!wireRouteObstructions(from, to, bends, obstacles).length) return { points: bends, storedPoints: bends };
+    if (clear(bends)) return { points: bends, storedPoints: bends };
   }
   const points = findAutomaticWireBends(from, to, obstacles);
   return points === null ? null : { points, storedPoints: [] };
