@@ -31,6 +31,8 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (/^(?:hvac-(?:heater|fan|chiller)|panel-(?:heater|fan))$/.test(symbolId)) return "grid-climate-power";
   if (symbolId === "cable-multicore" || symbolId === "cable-armored") return "grid-cable-power";
   if (symbolId === "cable-shielded") return "grid-cable-shielded";
+  if (symbolId === "solar-panel-dc" || symbolId === "solar-battery-dc") return "grid-renewable-dc";
+  if (symbolId === "panel-busbar-3p-n") return "grid-busbar";
   if (symbolId === "solar-controller") return "grid-charge-controller";
   if (symbolId === "panel-door-interlock" || symbolId === "panel-stack-light") return "grid-panel-control";
   if (symbolId === "panel-distribution") return "grid-distribution-board";
@@ -62,6 +64,14 @@ export function gridPneumaticControlPins(symbolId: string) {
 
 export const gridDualMonitoringPins = { "in-a": { x: -60, y: -20 }, "in-b": { x: -60, y: 0 }, reset: { x: -60, y: 20 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 } };
 
+export const gridRenewableDcPins = { "dc-positive": { x: -60, y: 0 }, "dc-negative": { x: 60, y: 0 }, pe: { x: 0, y: 40 } };
+
+export function gridBusbarPin(id: string) {
+  const match = /^(l1|l2|l3|n)-(left|right)$/.exec(id);
+  if (!match) return undefined;
+  return { x: match[2] === "left" ? -60 : 60, y: -40 + ["l1", "l2", "l3", "n"].indexOf(match[1]) * 20 };
+}
+
 export const gridPoweredSensorPins = { supply: { x: -60, y: -20 }, signal: { x: 60, y: 0 }, common: { x: -60, y: 20 } };
 
 export const gridThreeTerminalControlPins = { in: { x: -60, y: 0 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 } };
@@ -85,6 +95,8 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-busbar") return gridBusbarPin(terminal.id);
+  if (layout === "grid-renewable-dc") return gridRenewableDcPins[terminal.id as keyof typeof gridRenewableDcPins];
   if (layout === "grid-induction-motor") return gridInductionMotorPins[terminal.id as keyof typeof gridInductionMotorPins];
   if (layout === "grid-control-supply") return gridControlSupplyPins[terminal.id as keyof typeof gridControlSupplyPins];
   if (layout === "grid-pneumatic-control") {
