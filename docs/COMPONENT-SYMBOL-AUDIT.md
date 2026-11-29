@@ -252,3 +252,7 @@ In production Studio release `4347a44`, the heating element, cooling fan and chi
 ### Panel climate equipment
 
 In production Studio release `884e276`, all eight drawn L1, L2, L3 and protective-earth leads on the panel heater and cooling fan met their named wiring anchors. [Panel heater and cooling fan in Studio](evidence/engineering/engineering-panel-climate-lead-alignment.png)
+
+### Safety monitoring signal leads
+
+In production Studio release `93233b1`, the light curtain, pull-cord switch, zero-speed switch and earth-leakage relay each showed IN, OUT and COM leads. All twelve rendered lead endpoints met their named wiring anchors. [Monitoring symbols in Studio](evidence/engineering/engineering-monitoring-lead-alignment.png)
