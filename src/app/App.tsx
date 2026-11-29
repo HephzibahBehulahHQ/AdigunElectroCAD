@@ -1640,7 +1640,7 @@ export function App() {
       if (!from || !to) return null;
       const hidden = new Set(document.draftingLayers?.filter((layer) => layer.hidden).map(({ id }) => id));
       const obstacles = wireRouteObstacles(document.components.filter(({ layerId }) => !hidden.has(layerId ?? "")), drawingGrid.units === "mm");
-      return newWireRoute(from, to, obstacles, alternateWireElbow);
+      return newWireRoute(from, to, obstacles, alternateWireElbow, snapSpacing);
     };
     if (reconnectingWire) {
       const next = reconnectWire(document, reconnectingWire.id, endpoint, reconnectSide);
