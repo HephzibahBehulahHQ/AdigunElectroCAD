@@ -1349,12 +1349,7 @@ export function App() {
     const movableComponents = document.components.filter((component) => !(isReferenceSheet && fixedReferenceComponentIds.has(component.id)));
     const saved = customComponentsById.get(definitionId);
     if (saved && isReferenceSheet) { setNotice("Place custom components on a free sheet."); return; }
-    const candidate = saved ? [...movableComponents, saved] : movableComponents;
     const size = saved ? saved.size : !isReferenceSheet && drawingGrid.units !== "mm" ? initialSchematicSymbolSize(definition.id) : undefined;
-    if (!canPlaceComponent(candidate, saved?.id ?? "", x, y, saved?.definitionId ?? definition.id, size, placementLayout(document))) {
-      setNotice(`There is not enough clear space at that position for ${definition.name}. Drop it in another open area.`);
-      return;
-    }
     const idBase = `${definition.id.replaceAll(".", "-")}-${Date.now()}`;
     let id = idBase;
     let suffix = 2;
@@ -1371,6 +1366,10 @@ export function App() {
       ...(size !== undefined && size !== 1 ? { size } : {}),
       properties: { ...definition.propertiesSchema },
     };
+    if (!canPlaceComponent([...movableComponents, instance], instance.id, x, y, undefined, undefined, placementLayout(document))) {
+      setNotice(`There is not enough clear space at that position for ${definition.name}. Drop it in another open area.`);
+      return;
+    }
     updateDocument({ ...document, components: [...document.components, instance], revision: document.revision + 1 });
     setSelectedDefinitionId(definition.id);
     setPlacementDefinitionId("");
@@ -1384,7 +1383,12 @@ export function App() {
     const saved = customComponentsById.get(selectedDefinition.id);
     if (saved && isReferenceSheet) { setNotice("Place custom components on a free sheet."); return; }
     const size = saved ? saved.size : !isReferenceSheet && drawingGrid.units !== "mm" ? initialSchematicSymbolSize(selectedDefinition.id) : undefined;
-    const placement = findOpenPlacement(movableComponents, placementLayout(document), saved?.definitionId ?? selectedDefinition.id, placementView, saved, size);
+    const schematicLayout = !isReferenceSheet && drawingGrid.units !== "mm" ? defaultSchematicLayout(selectedDefinition.symbolId) : undefined;
+    const candidate = saved ?? (schematicLayout ? {
+      id: "", reference: "", definitionId: selectedDefinition.id, x: 0, y: 0, rotation: 0 as const,
+      properties: selectedDefinition.propertiesSchema, schematicLayout,
+    } : undefined);
+    const placement = findOpenPlacement(movableComponents, placementLayout(document), saved?.definitionId ?? selectedDefinition.id, placementView, candidate, size);
     if (!placement) {
       if (!isReferenceSheet) {
         activateSelectTool();

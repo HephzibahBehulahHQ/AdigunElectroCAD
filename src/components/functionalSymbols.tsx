@@ -1,4 +1,5 @@
 import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
+import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
 import type { ComponentInstance } from "../types/electrical";
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
@@ -465,22 +466,34 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <path d={cell(x+20, supplyOpen) + " " + cell(x-16, !supplyOpen)} />
     </g>;
   }
-  if (symbolId === "sensor-encoder-differential") return <g className={mark} aria-label="Incremental encoder with differential A, B and Z outputs">
-    <rect x={x - 25} y={y - 40} width={50} height={80} rx={3} />
-    <path d={[-22, 0, 22].map(offset => `M ${x - 47} ${y + offset} H ${x - 25}`).join(" ")} />
+  if (symbolId === "sensor-encoder-differential") {
+    const grid = schematicLayout === "grid-encoder";
+    return <g className={mark} aria-label="Incremental encoder with differential A, B and Z outputs">
+    <rect x={x - 25} y={y - (grid ? 67 : 40)} width={50} height={grid ? 114 : 80} rx={3} />
+    <path d={["vcc", "zero", "shield"].map((id, index) => {
+      const point = grid ? encoderGridTerminalPosition(true, id)! : { x: -47, y: (index - 1) * 22 };
+      return `M ${x + point.x} ${y + point.y} H ${x - 25}`;
+    }).join(" ")} />
     {(["A", "B", "Z"] as const).map((phase, index) => {
-      const middleY = y - 28 + index * 28;
+      const positive = grid ? encoderGridTerminalPosition(true, "phase-" + phase.toLowerCase())! : { x: 47, y: -35 + index * 28 };
+      const gap = grid ? 20 : 14;
+      const middleY = y + positive.y + gap / 2;
       return <g key={phase} data-encoder-pair={phase}>
-        <path d={`M ${x + 25} ${middleY - 7} h 22 M ${x + 25} ${middleY + 7} h 22`} />
+        <path d={`M ${x + 25} ${y + positive.y} h ${positive.x - 25} M ${x + 25} ${y + positive.y + gap} h ${positive.x - 25}`} />
         <path d={`M ${x - 4} ${middleY + 4} h 5 v -8 h 7 v 8 h 5`} />
-        {index < 2 && <path d={`M ${x - 25} ${middleY + 14} h 50`} strokeDasharray="2 4" />}
+        {index < 2 && <path d={`M ${x - 25} ${middleY + gap} h 50`} strokeDasharray="2 4" />}
       </g>;
     })}
   </g>;
+  }
   if (symbolId === "sensor-encoder-abc") return <g className={mark} aria-label="Incremental encoder with A, B and Z outputs">
     <rect x={x - 24} y={y - 31} width={48} height={62} rx={3} />
     <circle cx={x} cy={y} r={17} />
-    <path d={[-22, 0, 22].map(offset => `M ${x - 47} ${y + offset} H ${x - 24} M ${x + 24} ${y + offset} H ${x + 47}`).join(" ")} />
+    <path d={["vcc", "zero", "shield", "phase-a", "phase-b", "phase-z"].map((id, index) => {
+      const side = index < 3 ? -1 : 1;
+      const point = schematicLayout === "grid-encoder" ? encoderGridTerminalPosition(false, id)! : { x: side * 47, y: (index % 3 - 1) * 22 };
+      return `M ${x + point.x} ${y + point.y} H ${x + side * 24}`;
+    }).join(" ")} />
     <path d={`M ${x - 10} ${y + 5} v -10 h 7 v 10 h 7 v -10 h 6`} />
   </g>;
   if (symbolId === "sensor-load-cell-bridge") return <g className={mark} aria-label="Six-wire load-cell bridge with separate housing shield">

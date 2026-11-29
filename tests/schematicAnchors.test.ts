@@ -1445,6 +1445,13 @@ it("draws the Omron line driver with three separate paired output groups", () =>
     const y = 65 + index * 28;
     expect(markup).toContain('data-encoder-pair="' + phase + '"><path d="M 125 ' + y + ' h 22 M 125 ' + (y + 14) + ' h 22"');
   }
+  const grid = renderToStaticMarkup(createElement(FunctionalSymbol, {
+    symbolId: "sensor-encoder-differential", x: 100, y: 100, schematicLayout: "grid-encoder",
+  }));
+  for (const [index, phase] of ["A", "B", "Z"].entries()) {
+    const y = 40 + index * 40;
+    expect(grid).toContain(`data-encoder-pair="${phase}"><path d="M 125 ${y} h 35 M 125 ${y + 20} h 35"`);
+  }
 });
 
 it("draws both Siemens auxiliary contacts outside the main poles in either state", () => {

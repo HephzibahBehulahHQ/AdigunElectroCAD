@@ -20,6 +20,13 @@ const differentialTerminals: TerminalDefinition[] = [
   ]),
 ];
 
+export function encoderGridTerminalPosition(differential: boolean, terminalId: string) {
+  const index = (differential ? differentialTerminals : terminals).findIndex(pin => pin.id === terminalId);
+  if (index < 0) return undefined;
+  if (index < 3) return { x: -60, y: (index - 1) * 20 };
+  return { x: 60, y: (index - (differential ? 6 : 4)) * 20 };
+}
+
 const families = [
   {
     model: "CWZ6C", type: "npn-open-collector", resolutions: [...standardResolutions, 720, 800, 1000, 1024, 1200, 1500, 1800, 2000],
