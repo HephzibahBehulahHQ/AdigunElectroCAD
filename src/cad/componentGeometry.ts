@@ -41,6 +41,7 @@ export const gridFourWireBridgePins = {
 export const gridWindowCtTerminalOffset = 60;
 
 export const gridM12PinOffset = 20;
+export const gridFeedThroughReach = 60;
 export const gridDoubleLevelReach = 60;
 export const gridDoubleLevelOffset = 20;
 
@@ -86,6 +87,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-selector-switch") return "grid-selector-switch";
   if (simulationModelId === "catalog-plc-digital-io") return "grid-plc-digital-io";
   if (simulationModelId === "catalog-on-delay-timer") return "grid-timer";
+  if (simulationModelId === "catalog-feed-through-terminal") return "grid-feed-through";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -179,6 +181,9 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
   if (layout === "grid-window-ct" && (terminal.id === "signal" || terminal.id === "return")) {
     return { x: gridWindowCtTerminalOffset, y: terminal.id === "signal" ? -gridWindowCtTerminalOffset : gridWindowCtTerminalOffset };
+  }
+  if (layout === "grid-feed-through" && (terminal.id === "1" || terminal.id === "2")) {
+    return { x: terminal.id === "1" ? -gridFeedThroughReach : gridFeedThroughReach, y: 0 };
   }
   if (layout === "grid-terminal-block" && terminal.position) {
     const connector = symbolId === "terminal-m12-male-5";
