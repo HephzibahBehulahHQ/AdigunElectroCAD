@@ -2383,6 +2383,40 @@ export function App() {
             y: Math.max(8, Math.min(event.clientY + 12, window.innerHeight - 220)) });
           setRightPanelOpen(false);
         }} onKeyDown={event => {
+          const canvasTarget = event.target instanceof SVGElement && event.target.closest("svg.schematic");
+          if (!event.defaultPrevented && canvasTarget && !event.altKey && !wireMode && !graphicMode && !annotationMode && !placementDefinitionId) {
+            const key = event.key.toLowerCase();
+            const modifier = event.ctrlKey || event.metaKey;
+            let command: (() => void) | undefined;
+            if (modifier) {
+              if (key === "z") command = event.shiftKey ? redo : undo;
+              else if (key === "y" && !event.shiftKey) command = redo;
+              else if (key === "d" && !event.shiftKey) {
+                if (selectedGraphic) command = duplicateSelectedGraphic;
+                else if (selectedComponent) command = duplicateSelectedComponent;
+              }
+            } else if (!event.shiftKey) {
+              if (key === "delete" || key === "backspace") {
+                if (selectedGraphic) command = removeSelectedGraphic;
+                else if (selectedAnnotationId) command = removeSelectedAnnotation;
+                else if (selectedWireId) command = removeSelectedWire;
+                else if (selectedContinuationId) command = removeSelectedContinuation;
+                else if (selectedComponent) command = removeSelectedComponent;
+              } else if (!isReferenceSheet && selectedComponent) {
+                if (key === "r") command = rotateSelectedComponent;
+                else if (key === "x" || key === "y") {
+                  command = () => applyComponentTransform(selectedComponent.id, {
+                    kind: "mirror", axis: key === "x" ? "horizontal" : "vertical",
+                  });
+                }
+              }
+            }
+            if (command) {
+              event.preventDefault();
+              if (!event.repeat) command();
+              return;
+            }
+          }
           if (!event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
             event.key.toLowerCase() === "f" && event.target instanceof SVGElement && event.target.closest("svg.schematic")) {
             event.preventDefault();
