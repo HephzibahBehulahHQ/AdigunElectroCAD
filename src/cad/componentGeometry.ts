@@ -69,7 +69,7 @@ export function powerTerminalOffset(modelId: string, terminalId: string, poles =
 
 /** Keep supported command wires outside the symbol body; COM is a distinct lower anchor. */
 export function controlTerminalOffset(modelId: string, terminalId: string): { x: number; y: number } | undefined {
-  if (["hvac-heater", "hvac-cooling-fan", "hvac-chiller"].includes(modelId)) {
+  if (["hvac-heater", "hvac-cooling-fan", "hvac-chiller", "panel-heater", "panel-cooling-fan"].includes(modelId)) {
     if (terminalId === "l1") return { x: -47, y: -18 };
     if (terminalId === "l2") return { x: 47, y: -18 };
     if (terminalId === "l3") return { x: -47, y: -6 };
