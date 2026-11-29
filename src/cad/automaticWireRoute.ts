@@ -149,6 +149,10 @@ export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles
     const bends = from.vertical && to.vertical
       ? [{ x: from.x, y: middle }, { x: to.x, y: middle }]
       : [from.vertical ? { x: from.x, y: to.y } : { x: to.x, y: from.y }];
+    if (snapSpacing !== null) {
+      const snapped = bends.map(({ x, y }) => ({ x: snapDrawingCoordinate(x, snapSpacing), y: snapDrawingCoordinate(y, snapSpacing) }));
+      if (clear(snapped)) return { points: snapped, storedPoints: snapped };
+    }
     if (clear(bends)) return { points: bends, storedPoints: bends };
   }
   const aroundLabels = endpointLabels.length ? findAutomaticWireBends(from, to, obstacles, endpointLabels) : null;
