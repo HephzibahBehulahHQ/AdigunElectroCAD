@@ -19,7 +19,7 @@ import { defaultDrawingGrid, snapDrawingCoordinate, visibleGridSpacing } from ".
 import { usesExternalSwitchTerminalLabels, componentFootprint, componentLabelOffsets, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
 import { endpointKey, staticComponentIds, terminalAnchors, terminalHitRadius, type TerminalAnchor } from "../cad/terminalAnchors";
 export { terminalAnchors } from "../cad/terminalAnchors";
-import { insertWireRoutePointAt, orthogonalWirePath, wireBranchAtPoint, type WireBranchSource } from "../cad/wirePath";
+import { insertWireRoutePointAt, orthogonalWirePath, orthogonalWireVertices, wireBranchAtPoint, type WireBranchSource } from "../cad/wirePath";
 import { appendFreehandPoint, freehandPathBounds } from "../cad/freehandPath";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
 
@@ -67,7 +67,8 @@ interface Props {
   onWireBend?: (point: SchematicGraphicPoint) => void;
   onSelect: (componentId: string, additive?: boolean) => void;
   onComponentContextMenu?: (componentId: string, clientX: number, clientY: number) => void;
-  onGroupSelect?: (componentIds: string[], additive: boolean) => void;
+  onGroupSelect?: (componentIds: string[], additive: boolean, wireIds?: string[]) => void;
+  selectedWireIds?: readonly string[];
   onWireSelect: (wireId: string) => void;
   onWireBranchStart?: (wireId: string, source: WireBranchSource, position: number) => void;
   wireRouteEditId?: string;
@@ -425,7 +426,7 @@ export function GenericSymbol({ symbolId, x, y }: { symbolId: string; x: number;
   return <path d={`M ${x - 25} ${y - 13} H ${x + 25}`} className="generic-symbol-mark" />;
 }
 
-function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPreviewDefinitionId, placementPreviewInstance, placementDragging, litIndicatorIds, onComponentTransform, selectedComponentId, selectedComponentIds = [], selectedWireId, wireMode, wireStart, wireNotice, wireBends = [], alternateWireElbow = false, onWireBend, onSelect, onComponentContextMenu, onComponentDrop, onGroupSelect, onWireSelect, onWireBranchStart, wireRouteEditId = "", onWireRouteChange, onTerminalSelect, onMove, zoom = .85, freeView, onAddGuide, showGrid = true, annotationMode = false, selectedAnnotationId = "", onAnnotationSelect = () => {}, onAnnotationPlace = () => {}, onAnnotationMove, graphicMode = null, selectedGraphicId = "", selectedGraphicIds = [], onGraphicSelect = () => {}, onGraphicCreate = () => {}, onGraphicMove, onGraphicResize, onGraphicVertexMove, onGraphicVertexInsert, onGraphicVertexDelete, continuations, projectSheets, activeSheetId, onContinuationNavigate, selectedContinuationId, onContinuationSelect }: Props) {
+function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPreviewDefinitionId, placementPreviewInstance, placementDragging, litIndicatorIds, onComponentTransform, selectedComponentId, selectedComponentIds = [], selectedWireId, selectedWireIds = [], wireMode, wireStart, wireNotice, wireBends = [], alternateWireElbow = false, onWireBend, onSelect, onComponentContextMenu, onComponentDrop, onGroupSelect, onWireSelect, onWireBranchStart, wireRouteEditId = "", onWireRouteChange, onTerminalSelect, onMove, zoom = .85, freeView, onAddGuide, showGrid = true, annotationMode = false, selectedAnnotationId = "", onAnnotationSelect = () => {}, onAnnotationPlace = () => {}, onAnnotationMove, graphicMode = null, selectedGraphicId = "", selectedGraphicIds = [], onGraphicSelect = () => {}, onGraphicCreate = () => {}, onGraphicMove, onGraphicResize, onGraphicVertexMove, onGraphicVertexInsert, onGraphicVertexDelete, continuations, projectSheets, activeSheetId, onContinuationNavigate, selectedContinuationId, onContinuationSelect }: Props) {
   const [transformPreview, setTransformPreview] = useState<{ id: string; action: ComponentTransform } | null>(null);
   const transformTarget = onComponentTransform && !wireMode && !graphicMode && !annotationMode && !wireRouteEditId && selectedComponentIds.length <= 1
     ? document.components.find((component) => component.id === selectedComponentId)
@@ -602,7 +603,24 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
     const start = selectionGesture.current; const point = graphicPoint(event);
     selectionGesture.current = null; setSelectionBox(null);
     if (start && point) {
-      if (start.moved) onGroupSelect?.(componentsInMarquee(visibleComponents, start.x, start.y, point.x, point.y), start.additive);
+      if (start.moved) {
+        const left = Math.min(start.x, point.x), right = Math.max(start.x, point.x);
+        const top = Math.min(start.y, point.y), bottom = Math.max(start.y, point.y);
+        const wireIds = document.wires.filter(wire => {
+          if (hiddenLayers.has(wire.layerId ?? "")) return false;
+          const from = anchorIndex.get(endpointKey(wire.from)), to = anchorIndex.get(endpointKey(wire.to));
+          if (!from || !to) return false;
+          const branch = branchRouteForWire(wire);
+          const vertices = orthogonalWireVertices(from, to, branch?.points ?? currentRoutePoints(wire), from.vertical, to.vertical);
+          const first = branch ? Math.max(0, vertices.findIndex(vertex => vertex.x === branch.point.x && vertex.y === branch.point.y)) : 0;
+          return vertices.slice(first + 1).some((end, index) => {
+            const begin = vertices[first + index];
+            return Math.min(begin.x, end.x) <= right && Math.max(begin.x, end.x) >= left &&
+              Math.min(begin.y, end.y) <= bottom && Math.max(begin.y, end.y) >= top;
+          });
+        }).map(wire => wire.id);
+        onGroupSelect?.(componentsInMarquee(visibleComponents, start.x, start.y, point.x, point.y), start.additive, wireIds);
+      }
       else if (!start.additive) onGroupSelect?.([], false);
     }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
@@ -687,7 +705,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
           if (route) onWireBranchStart?.(wire.id, route.source, route.position);
         };
         return <g key={wire.id}>
-          <path d={path} style={wireDraftingStyle(wire, document.draftingLayers)} className={`wire manual-wire${from.power && to.power ? " power-wire" : from.pneumatic && to.pneumatic ? " pneumatic-wire" : from.hydraulic && to.hydraulic ? " hydraulic-wire" : ""}${wire.id === selectedWireId ? " selected-wire" : ""}`} />
+          <path d={path} style={wireDraftingStyle(wire, document.draftingLayers)} className={`wire manual-wire${from.power && to.power ? " power-wire" : from.pneumatic && to.pneumatic ? " pneumatic-wire" : from.hydraulic && to.hydraulic ? " hydraulic-wire" : ""}${(wire.id === selectedWireId || selectedWireIds.includes(wire.id)) ? " selected-wire" : ""}`} />
           {!wireMode && <path data-export-exclude="" d={path} fill="none" stroke="transparent" strokeWidth="14" pointerEvents="stroke" role="button" tabIndex={0}
             aria-label={`Select wire ${wire.netName ?? wire.id}${branch?.blockedBy.length ? " (route obstructed)" : ""}`}
             onClick={(event) => { event.stopPropagation(); if (wireRouteEditId === wire.id && !wire.branchOfWireId && !lockedLayers.has(wire.layerId ?? "")) insertRoutePoint(event); else onWireSelect(wire.id); }}
@@ -764,10 +782,10 @@ function ProjectContinuationMarkers({ continuations = [], projectSheets = [], ac
   })}</g>;
 }
 
-export function Schematic({ document, symbolStates, onPlaceComponent, placementPreviewDefinitionId, placementPreviewInstance, placementDragging, litIndicatorIds, onComponentTransform, selectedComponentId, selectedComponentIds = [], selectedWireId, simulation, wireMode, wireStart, wireNotice, wireBends = [], alternateWireElbow = false, onWireBend, onSelect, onGroupSelect, onWireSelect, onWireBranchStart, wireRouteEditId, onWireRouteChange, onTerminalSelect, onMove, onComponentDrop, zoom = .85, freeView, onAddGuide, showGrid = true, annotationMode = false, selectedAnnotationId = "", onAnnotationSelect, onAnnotationPlace, onAnnotationMove, graphicMode = null, selectedGraphicId = "", selectedGraphicIds, onGraphicSelect, onGraphicCreate, onGraphicMove, onGraphicResize, onGraphicVertexMove, onGraphicVertexInsert, onGraphicVertexDelete, continuations, projectSheets, activeSheetId, onContinuationNavigate, selectedContinuationId, onContinuationSelect, onComponentContextMenu }: Props) {
+export function Schematic({ document, symbolStates, onPlaceComponent, placementPreviewDefinitionId, placementPreviewInstance, placementDragging, litIndicatorIds, onComponentTransform, selectedComponentId, selectedComponentIds = [], selectedWireId, selectedWireIds = [], simulation, wireMode, wireStart, wireNotice, wireBends = [], alternateWireElbow = false, onWireBend, onSelect, onGroupSelect, onWireSelect, onWireBranchStart, wireRouteEditId, onWireRouteChange, onTerminalSelect, onMove, onComponentDrop, zoom = .85, freeView, onAddGuide, showGrid = true, annotationMode = false, selectedAnnotationId = "", onAnnotationSelect, onAnnotationPlace, onAnnotationMove, graphicMode = null, selectedGraphicId = "", selectedGraphicIds, onGraphicSelect, onGraphicCreate, onGraphicMove, onGraphicResize, onGraphicVertexMove, onGraphicVertexInsert, onGraphicVertexDelete, continuations, projectSheets, activeSheetId, onContinuationNavigate, selectedContinuationId, onContinuationSelect, onComponentContextMenu }: Props) {
   const [wirePointer, setWirePointer] = useState<(SchematicGraphicPoint & { vertical?: boolean }) | null>(null);
   useEffect(() => { setWirePointer(null); }, [wireStart, document.id]);
-  if (document.id !== "reference-dol-motor-starter") return <FreeSchematic document={document} symbolStates={symbolStates} onPlaceComponent={onPlaceComponent} placementPreviewDefinitionId={placementPreviewDefinitionId} placementPreviewInstance={placementPreviewInstance} placementDragging={placementDragging} litIndicatorIds={litIndicatorIds} onComponentTransform={onComponentTransform} selectedComponentId={selectedComponentId} selectedComponentIds={selectedComponentIds} selectedWireId={selectedWireId} simulation={simulation} wireMode={wireMode} wireStart={wireStart} wireNotice={wireNotice} wireBends={wireBends} alternateWireElbow={alternateWireElbow} onWireBend={onWireBend} onSelect={onSelect} onGroupSelect={onGroupSelect} onWireSelect={onWireSelect} onWireBranchStart={onWireBranchStart} wireRouteEditId={wireRouteEditId} onWireRouteChange={onWireRouteChange} onTerminalSelect={onTerminalSelect} onMove={onMove} onComponentDrop={onComponentDrop} zoom={zoom} freeView={freeView} onAddGuide={onAddGuide} showGrid={showGrid} annotationMode={annotationMode} selectedAnnotationId={selectedAnnotationId} onAnnotationSelect={onAnnotationSelect} onAnnotationPlace={onAnnotationPlace} onAnnotationMove={onAnnotationMove} graphicMode={graphicMode} selectedGraphicId={selectedGraphicId} selectedGraphicIds={selectedGraphicIds} onGraphicSelect={onGraphicSelect} onGraphicCreate={onGraphicCreate} onGraphicMove={onGraphicMove} onGraphicResize={onGraphicResize} onGraphicVertexMove={onGraphicVertexMove} onGraphicVertexInsert={onGraphicVertexInsert} onGraphicVertexDelete={onGraphicVertexDelete} continuations={continuations} projectSheets={projectSheets} activeSheetId={activeSheetId} onContinuationNavigate={onContinuationNavigate} selectedContinuationId={selectedContinuationId} onContinuationSelect={onContinuationSelect} onComponentContextMenu={onComponentContextMenu} />;
+  if (document.id !== "reference-dol-motor-starter") return <FreeSchematic document={document} symbolStates={symbolStates} onPlaceComponent={onPlaceComponent} placementPreviewDefinitionId={placementPreviewDefinitionId} placementPreviewInstance={placementPreviewInstance} placementDragging={placementDragging} litIndicatorIds={litIndicatorIds} onComponentTransform={onComponentTransform} selectedComponentId={selectedComponentId} selectedComponentIds={selectedComponentIds} selectedWireId={selectedWireId} selectedWireIds={selectedWireIds} simulation={simulation} wireMode={wireMode} wireStart={wireStart} wireNotice={wireNotice} wireBends={wireBends} alternateWireElbow={alternateWireElbow} onWireBend={onWireBend} onSelect={onSelect} onGroupSelect={onGroupSelect} onWireSelect={onWireSelect} onWireBranchStart={onWireBranchStart} wireRouteEditId={wireRouteEditId} onWireRouteChange={onWireRouteChange} onTerminalSelect={onTerminalSelect} onMove={onMove} onComponentDrop={onComponentDrop} zoom={zoom} freeView={freeView} onAddGuide={onAddGuide} showGrid={showGrid} annotationMode={annotationMode} selectedAnnotationId={selectedAnnotationId} onAnnotationSelect={onAnnotationSelect} onAnnotationPlace={onAnnotationPlace} onAnnotationMove={onAnnotationMove} graphicMode={graphicMode} selectedGraphicId={selectedGraphicId} selectedGraphicIds={selectedGraphicIds} onGraphicSelect={onGraphicSelect} onGraphicCreate={onGraphicCreate} onGraphicMove={onGraphicMove} onGraphicResize={onGraphicResize} onGraphicVertexMove={onGraphicVertexMove} onGraphicVertexInsert={onGraphicVertexInsert} onGraphicVertexDelete={onGraphicVertexDelete} continuations={continuations} projectSheets={projectSheets} activeSheetId={activeSheetId} onContinuationNavigate={onContinuationNavigate} selectedContinuationId={selectedContinuationId} onContinuationSelect={onContinuationSelect} onComponentContextMenu={onComponentContextMenu} />;
   const references = new Map(document.components.map((component) => [component.id, component.reference]));
   const energized = simulation.breakerClosed && simulation.contactorEnergized && !simulation.overloadTripped;
   const switched = simulation.breakerClosed;
@@ -806,7 +824,7 @@ export function Schematic({ document, symbolStates, onPlaceComponent, placementP
       {manualWires.map((wire) => {
         const from = anchorIndex.get(endpointKey(wire.from));
         const to = anchorIndex.get(endpointKey(wire.to));
-        return from && to ? <path key={wire.id} d={wirePath(from, to, wire.points)} style={wireDraftingStyle(wire, document.draftingLayers)} className={`wire manual-wire${from.power && to.power ? " power-wire" : from.pneumatic && to.pneumatic ? " pneumatic-wire" : from.hydraulic && to.hydraulic ? " hydraulic-wire" : ""}${wire.id === selectedWireId ? " selected-wire" : ""}`} onClick={(event) => { event.stopPropagation(); onWireSelect(wire.id); }} /> : null;
+        return from && to ? <path key={wire.id} d={wirePath(from, to, wire.points)} style={wireDraftingStyle(wire, document.draftingLayers)} className={`wire manual-wire${from.power && to.power ? " power-wire" : from.pneumatic && to.pneumatic ? " pneumatic-wire" : from.hydraulic && to.hydraulic ? " hydraulic-wire" : ""}${(wire.id === selectedWireId || selectedWireIds.includes(wire.id)) ? " selected-wire" : ""}`} onClick={(event) => { event.stopPropagation(); onWireSelect(wire.id); }} /> : null;
       })}
       <text x="65" y="43" className="drawing-title">POWER CIRCUIT — DIRECT-ON-LINE MOTOR STARTER</text>
       <text x="500" y="640" className="drawing-title control-title">CONTROL CIRCUIT — START / STOP / HOLD</text>

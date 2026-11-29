@@ -162,7 +162,9 @@ export function App() {
   const [crossSheetContinuationStart, setCrossSheetContinuationStart] = useState<ProjectTerminalReference | null>(null);
   const [crossSheetContinuationExtendId, setCrossSheetContinuationExtendId] = useState("");
   const [wireBranchStart, setWireBranchStart] = useState<{ wireId: string; source: WireBranchSource; position: number } | null>(null);
-  const [selectedWireId, setSelectedWireId] = useState("");
+  const [selectedWireId, setSingleWireId] = useState("");
+  const [selectedWireIds, setSelectedWireIds] = useState<string[]>([]);
+  const setSelectedWireId = (id: string) => { setSingleWireId(id); setSelectedWireIds([]); };
   const [selectedContinuationId, setSelectedContinuationId] = useState("");
   const [draggedSheetId, setDraggedSheetId] = useState("");
   const [componentContextMenu, setComponentContextMenu] = useState<{ componentId: string; x: number; y: number } | null>(null);
@@ -623,14 +625,15 @@ export function App() {
     };
   }, [componentContextMenu]);
 
-  const selectComponents = (componentIds: string[], additive: boolean) => {
+  const selectComponents = (componentIds: string[], additive: boolean, wireIds: string[] = []) => {
     setRightDockView("properties");
     setSelectedContinuationId("");
     setRightPanelOpen(true);
     const next = additive ? [...new Set([...selectedComponentIds, ...componentIds])] : componentIds;
     setSelectedComponentIds(next);
     setSelectedComponentId(next.at(-1) ?? "");
-    setSelectedWireId("");
+    setSingleWireId("");
+    setSelectedWireIds(additive ? [...new Set([...selectedWireIds, ...(selectedWireId ? [selectedWireId] : []), ...wireIds])] : wireIds);
     setSelectedAnnotationId("");
     setSelectedGraphicId(""); setSelectedGraphicIds([]);
     setGraphicMode(null);
@@ -2429,7 +2432,15 @@ export function App() {
               }
             } else if (!event.shiftKey) {
               if (key === "delete" || key === "backspace") {
-                if (selectedGraphic) command = removeSelectedGraphic;
+                if (selectedWireIds.length) command = () => {
+                  const withoutWires = selectedWireIds.reduce(removeWire, document);
+                  const updated = selectedComponentIds.reduce((current, id) => removeComponent(current, id).document, withoutWires);
+                  if (!updateDocument(updated)) return;
+                  setComponentSelection("");
+                  setSelectedWireId("");
+                  setNotice("Selection removed. Use Undo to restore it.");
+                };
+                else if (selectedGraphic) command = removeSelectedGraphic;
                 else if (selectedAnnotationId) command = removeSelectedAnnotation;
                 else if (selectedWireId) command = removeSelectedWire;
                 else if (selectedContinuationId) command = removeSelectedContinuation;
@@ -2484,7 +2495,7 @@ export function App() {
               <button type="button" aria-label="Grid settings" title="Grid settings" onClick={() => { setShowGridEditor(true); setRightPanelOpen(true); setRightDockView("properties"); }}>⚙</button>
             </div>
           </div>}
-          <Schematic document={document} placementPreviewInstance={customComponentsById.get(catalogDragId || placementDefinitionId)} placementPreviewDefinitionId={isReferenceSheet || wireMode || graphicMode || annotationMode ? undefined : catalogDragId || placementDefinitionId} placementDragging={Boolean(catalogDragId)} symbolStates={symbolStates} selectedComponentId={selectedComponentId} selectedComponentIds={selectedComponentIds} selectedWireId={selectedWireId} wireRouteEditId={wireRouteEditId} onWireRouteChange={updateWireRoute} simulation={simulation} wireMode={wireMode} wireStart={wireStart} wireNotice={notice} wireBends={wireBends} alternateWireElbow={alternateWireElbow} onWireBend={wireMode && wireStart && !wireBranchStart && !crossSheetContinuationMode && !reconnectingWireId ? (point) => setWireBends((bends) => { const last = bends.at(-1); return last?.x === point.x && last.y === point.y ? bends : [...bends, point]; }) : undefined} onSelect={selectComponent} onGroupSelect={selectComponents} onWireSelect={selectWire} onWireBranchStart={selectWireBranch} onTerminalSelect={selectWireTerminal} onMove={isReferenceSheet ? undefined : dragComponent} onPlaceComponent={placementDefinitionId && !isReferenceSheet && !wireMode && !graphicMode && !annotationMode ? (x, y) => insertCatalogComponentAt(placementDefinitionId, x, y) : undefined} litIndicatorIds={litIndicatorIds} onComponentTransform={isReferenceSheet || reconnectingWireId || crossSheetContinuationMode ? undefined : applyComponentTransform} onComponentDrop={insertCatalogComponentAt} zoom={currentZoom} freeView={freeView} onAddGuide={isReferenceSheet ? undefined : addDrawingGuide} showGrid={showGrid} annotationMode={annotationMode} selectedAnnotationId={selectedAnnotationId} onAnnotationSelect={selectAnnotation} onAnnotationPlace={addAnnotationAt} onAnnotationMove={(id, x, y) => { const item = document.annotations?.find((annotation) => annotation.id === id); if (item) { selectAnnotation(id); updateDocument({ ...document, annotations: (document.annotations ?? []).map((annotation) => annotation.id === id ? { ...annotation, x: snapDrawingCoordinate(x, snapSpacing), y: snapDrawingCoordinate(y, snapSpacing) } : annotation), revision: document.revision + 1 }); } }} graphicMode={graphicMode} selectedGraphicId={selectedGraphicId} selectedGraphicIds={selectedGraphicIds} onGraphicSelect={selectGraphic} onGraphicCreate={addGraphic} onGraphicMove={moveGraphic} onGraphicResize={resizeGraphic} onGraphicVertexMove={moveGraphicVertex} onGraphicVertexInsert={insertGraphicVertex} onGraphicVertexDelete={deleteGraphicVertex} onComponentContextMenu={openComponentContextMenu} continuations={project.continuations ?? []} projectSheets={project.sheets} activeSheetId={activeSheet.id} onContinuationNavigate={(sheetId) => { setCrossSheetContinuationMode(false); setCrossSheetContinuationStart(null); setCrossSheetContinuationExtendId(""); selectSheet(sheetId); setWireMode(false); setComponentSelection(""); }} selectedContinuationId={selectedContinuationId} onContinuationSelect={selectContinuation} />
+          <Schematic document={document} placementPreviewInstance={customComponentsById.get(catalogDragId || placementDefinitionId)} placementPreviewDefinitionId={isReferenceSheet || wireMode || graphicMode || annotationMode ? undefined : catalogDragId || placementDefinitionId} placementDragging={Boolean(catalogDragId)} symbolStates={symbolStates} selectedComponentId={selectedComponentId} selectedComponentIds={selectedComponentIds} selectedWireId={selectedWireId} selectedWireIds={selectedWireIds} wireRouteEditId={wireRouteEditId} onWireRouteChange={updateWireRoute} simulation={simulation} wireMode={wireMode} wireStart={wireStart} wireNotice={notice} wireBends={wireBends} alternateWireElbow={alternateWireElbow} onWireBend={wireMode && wireStart && !wireBranchStart && !crossSheetContinuationMode && !reconnectingWireId ? (point) => setWireBends((bends) => { const last = bends.at(-1); return last?.x === point.x && last.y === point.y ? bends : [...bends, point]; }) : undefined} onSelect={selectComponent} onGroupSelect={selectComponents} onWireSelect={selectWire} onWireBranchStart={selectWireBranch} onTerminalSelect={selectWireTerminal} onMove={isReferenceSheet ? undefined : dragComponent} onPlaceComponent={placementDefinitionId && !isReferenceSheet && !wireMode && !graphicMode && !annotationMode ? (x, y) => insertCatalogComponentAt(placementDefinitionId, x, y) : undefined} litIndicatorIds={litIndicatorIds} onComponentTransform={isReferenceSheet || reconnectingWireId || crossSheetContinuationMode ? undefined : applyComponentTransform} onComponentDrop={insertCatalogComponentAt} zoom={currentZoom} freeView={freeView} onAddGuide={isReferenceSheet ? undefined : addDrawingGuide} showGrid={showGrid} annotationMode={annotationMode} selectedAnnotationId={selectedAnnotationId} onAnnotationSelect={selectAnnotation} onAnnotationPlace={addAnnotationAt} onAnnotationMove={(id, x, y) => { const item = document.annotations?.find((annotation) => annotation.id === id); if (item) { selectAnnotation(id); updateDocument({ ...document, annotations: (document.annotations ?? []).map((annotation) => annotation.id === id ? { ...annotation, x: snapDrawingCoordinate(x, snapSpacing), y: snapDrawingCoordinate(y, snapSpacing) } : annotation), revision: document.revision + 1 }); } }} graphicMode={graphicMode} selectedGraphicId={selectedGraphicId} selectedGraphicIds={selectedGraphicIds} onGraphicSelect={selectGraphic} onGraphicCreate={addGraphic} onGraphicMove={moveGraphic} onGraphicResize={resizeGraphic} onGraphicVertexMove={moveGraphicVertex} onGraphicVertexInsert={insertGraphicVertex} onGraphicVertexDelete={deleteGraphicVertex} onComponentContextMenu={openComponentContextMenu} continuations={project.continuations ?? []} projectSheets={project.sheets} activeSheetId={activeSheet.id} onContinuationNavigate={(sheetId) => { setCrossSheetContinuationMode(false); setCrossSheetContinuationStart(null); setCrossSheetContinuationExtendId(""); selectSheet(sheetId); setWireMode(false); setComponentSelection(""); }} selectedContinuationId={selectedContinuationId} onContinuationSelect={selectContinuation} />
           <div className="canvas-caption">{isReferenceSheet ? <><strong>Editable reference project:</strong> breaker, START/STOP, overload and contactor states drive the simplified motor model. <button onClick={() => setNotice("This is an educational simplified model, not a real-world installation or protection-coordination calculation.")}>{t.limitations}</button></> : <><strong>Free schematic sheet:</strong> insert catalog components, connect compatible terminals and drag placed symbols freely.</>}</div>
         </section>
 
