@@ -84,7 +84,7 @@ export function terminalAnchors(document: CircuitDocument): TerminalAnchor[] {
       const power = powerTerminalOffset(definition.simulationModelId, terminal.id, Number(component.properties.poles) || 3);
       const control = power ?? controlTerminalOffset(definition.simulationModelId, terminal.id);
       const size = component.size ?? 1;
-      const layoutPosition = schematicLayoutTerminalPosition(component.schematicLayout, definition, terminal);
+      const layoutPosition = schematicLayoutTerminalPosition(component.schematicLayout, definition, terminal, Number(component.properties.poles));
       const terminalOffset = component.customTerminalOffsets?.[terminal.id] ?? layoutPosition ?? terminal.position ?? control ?? { x, y };
       const offset = rotateOffset(terminalOffset.x * size * (component.mirrored ? -1 : 1), terminalOffset.y * size, component.rotation);
       const quarterTurn = component.rotation % 180 !== 0;

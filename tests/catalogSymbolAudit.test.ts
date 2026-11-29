@@ -131,6 +131,16 @@ it("audits rendering and terminal identity across selectable and stored definiti
         for (const x of [-40, 0, 40]) expect(gridMarkup).toContain(`M ${x} -40 V -21`);
         expect(gridMarkup).toContain("M -60 0 H -54");
       }
+      if (layout === "grid-standard-breaker") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.every(pin => pin.x % 20 === 0 && pin.y % 20 === 0), definition.id).toBe(true);
+        const feedback = placed.some(pin => pin.endpoint.terminalId === "aux-closed");
+        const gridMarkup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, properties: definition.propertiesSchema, x: 0, y: 0, schematicLayout: layout, hasBreakerFeedback: feedback,
+        }));
+        expect(gridMarkup.match(/data-breaker-contact/g)).toHaveLength(Number(definition.propertiesSchema.poles));
+        expect(gridMarkup.includes("data-breaker-feedback")).toBe(feedback);
+      }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
         expect(gridPlaced.map(pin => pin.endpoint)).toEqual(placed.map(pin => pin.endpoint));
