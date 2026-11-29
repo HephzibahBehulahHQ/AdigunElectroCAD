@@ -62,7 +62,11 @@ export function terminalAnchors(document: CircuitDocument): TerminalAnchor[] {
       const size = component.size ?? 1;
       const terminalOffset = component.customTerminalOffsets?.[terminal.id] ?? terminal.position ?? control ?? { x, y };
       const offset = rotateOffset(terminalOffset.x * size * (component.mirrored ? -1 : 1), terminalOffset.y * size, component.rotation);
-      anchors.push({ ...anchor(component.id, terminal.id, component.x + offset.x, component.y + offset.y), power: terminal.kind === "power", pneumatic: terminal.kind === "pneumatic", hydraulic: terminal.kind === "hydraulic", vertical: Boolean((terminal.position?.vertical || (sixTerminal || power) && terminal.kind === "power") && component.rotation % 180 === 0) });
+      const quarterTurn = component.rotation % 180 !== 0;
+      const vertical = definition.simulationModelId === "catalog-variable-frequency-drive"
+        ? (terminal.id === "pe") !== quarterTurn
+        : Boolean((terminal.position?.vertical || (sixTerminal || power) && terminal.kind === "power") && !quarterTurn);
+      anchors.push({ ...anchor(component.id, terminal.id, component.x + offset.x, component.y + offset.y), power: terminal.kind === "power", pneumatic: terminal.kind === "pneumatic", hydraulic: terminal.kind === "hydraulic", vertical });
     });
   }
   return anchors;
