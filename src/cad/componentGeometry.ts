@@ -8,6 +8,10 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridServoMotorPins = { u: -40, v: -20, w: 20, pe: 40 };
+export const gridServoEncoderPins = ["enc-1", "enc-2", "enc-4", "enc-5", "enc-7", "enc-8", "enc-9"] as const;
+export const gridServoEncoderPitch = 20;
+
 export function wiredMotorGridPin(position: { x: number; y: number }) {
   return { x: Math.sign(position.x) * 60, y: Math.round(position.y / 20) * 20 };
 }
@@ -23,6 +27,7 @@ export const gridSupplyPhaseReach = 40;
 export const gridSupplyEarthX = 60;
 
 export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId">): ComponentInstance["schematicLayout"] {
+  if (symbolId === "motor-sureservo2-absolute") return "grid-servo";
   if (/^motor-(?:bodine-psc|bodine-pmdc|stepper-bipolar)$/.test(symbolId)) return "grid-wired-motor";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
@@ -113,6 +118,12 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-servo") {
+    const motorPin = gridServoMotorPins[terminal.id as keyof typeof gridServoMotorPins];
+    if (motorPin !== undefined) return { x: -60, y: motorPin };
+    const encoderIndex = gridServoEncoderPins.findIndex(id => id === terminal.id);
+    if (encoderIndex >= 0) return { x: 60, y: (encoderIndex - 3) * gridServoEncoderPitch };
+  }
   if (layout === "grid-wired-motor" && terminal.position) return wiredMotorGridPin(terminal.position);
   if (layout === "grid-renewable-ac") return gridRenewableAcPins[terminal.id];
   if (layout === "grid-busbar") return gridBusbarPin(terminal.id);
