@@ -248,3 +248,7 @@ In Studio release `1a06373`, all four drawn leads met their named source and gri
 ### HVAC power equipment
 
 In production Studio release `4347a44`, the heating element, cooling fan and chiller each showed L1, L2, L3 and protective-earth leads. All twelve drawn endpoints met their named wiring anchors. [HVAC power lead alignment in Studio](evidence/engineering/engineering-hvac-power-lead-alignment.png)
+
+### Panel climate equipment
+
+In production Studio release `884e276`, all eight drawn L1, L2, L3 and protective-earth leads on the panel heater and cooling fan met their named wiring anchors. [Panel heater and cooling fan in Studio](evidence/engineering/engineering-panel-climate-lead-alignment.png)
