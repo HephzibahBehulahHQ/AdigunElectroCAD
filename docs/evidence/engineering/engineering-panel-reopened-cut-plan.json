@@ -1,0 +1,131 @@
+{
+  "id": "control-panel-faceplate-cut-plan",
+  "name": "Control panel faceplate cut plan",
+  "description": "Editable metric faceplate drawing for a 240 × 160 mm blank with an instrument opening, two round controls and four corner mounting bores. Opening sizes are drawing dimensions for this project.",
+  "revision": 5,
+  "sheets": [
+    {
+      "id": "faceplate",
+      "name": "Front cut plan",
+      "kind": "free-schematic",
+      "document": {
+        "id": "faceplate",
+        "name": "Front cut plan",
+        "description": "Editable metric faceplate drawing for a 240 × 160 mm blank with an instrument opening, two round controls and four corner mounting bores. Opening sizes are drawing dimensions for this project.",
+        "revision": 5,
+        "components": [],
+        "wires": [],
+        "graphics": [
+          {
+            "panelBoundary": true,
+            "id": "faceplate",
+            "name": "Faceplate blank",
+            "kind": "rectangle",
+            "x1": 395,
+            "y1": 265,
+            "x2": 635,
+            "y2": 425,
+            "color": "#19324f",
+            "strokeWidth": 1
+          },
+          {
+            "panelCutout": true,
+            "id": "instrument-opening",
+            "name": "Instrument opening",
+            "kind": "rectangle",
+            "x1": 469,
+            "y1": 298,
+            "x2": 561,
+            "y2": 343,
+            "color": "#1565c0",
+            "strokeWidth": 1
+          },
+          {
+            "panelCutout": true,
+            "id": "control-1",
+            "name": "Control 1",
+            "kind": "ellipse",
+            "x1": 467,
+            "y1": 367,
+            "x2": 493,
+            "y2": 393,
+            "color": "#1565c0",
+            "strokeWidth": 1
+          },
+          {
+            "panelCutout": true,
+            "labelHidden": false,
+            "id": "control-2",
+            "name": "Control 2",
+            "kind": "ellipse",
+            "x1": 539,
+            "y1": 369,
+            "x2": 561,
+            "y2": 391,
+            "color": "#1565c0",
+            "strokeWidth": 1
+          },
+          {
+            "panelCutout": true,
+            "labelHidden": true,
+            "id": "mount-1",
+            "name": "Mounting bore 1",
+            "kind": "ellipse",
+            "x1": 406.25,
+            "y1": 276.25,
+            "x2": 411.75,
+            "y2": 281.75,
+            "color": "#1565c0",
+            "strokeWidth": 1
+          },
+          {
+            "panelCutout": true,
+            "labelHidden": true,
+            "id": "mount-2",
+            "name": "Mounting bore 2",
+            "kind": "ellipse",
+            "x1": 618.25,
+            "y1": 276.25,
+            "x2": 623.75,
+            "y2": 281.75,
+            "color": "#1565c0",
+            "strokeWidth": 1
+          },
+          {
+            "panelCutout": true,
+            "labelHidden": true,
+            "id": "mount-3",
+            "name": "Mounting bore 3",
+            "kind": "ellipse",
+            "x1": 406.25,
+            "y1": 408.25,
+            "x2": 411.75,
+            "y2": 413.75,
+            "color": "#1565c0",
+            "strokeWidth": 1
+          },
+          {
+            "panelCutout": true,
+            "labelHidden": false,
+            "id": "mount-4",
+            "name": "Bores (4 places)",
+            "kind": "ellipse",
+            "x1": 618.25,
+            "y1": 408.25,
+            "x2": 623.75,
+            "y2": 413.75,
+            "color": "#1565c0",
+            "strokeWidth": 1
+          }
+        ],
+        "drawingGrid": {
+          "displaySpacing": 10,
+          "snapSpacing": 1,
+          "snapEnabled": true,
+          "units": "mm"
+        }
+      }
+    }
+  ],
+  "schemaVersion": 1
+}
