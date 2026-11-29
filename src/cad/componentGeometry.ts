@@ -88,6 +88,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-plc-digital-io") return "grid-plc-digital-io";
   if (simulationModelId === "catalog-on-delay-timer") return "grid-timer";
   if (simulationModelId === "catalog-feed-through-terminal") return "grid-feed-through";
+  if (simulationModelId === "catalog-panel-meter") return "grid-panel-meter";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -218,7 +219,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
     return pins[terminal.id as keyof typeof pins];
   }
   if (layout === "grid-dual-monitoring") return gridDualMonitoringPins[terminal.id as keyof typeof gridDualMonitoringPins];
-  if (layout === "grid-powered-sensor" || layout === "grid-cable-shielded" || layout === "grid-proximity") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
+  if (layout === "grid-powered-sensor" || layout === "grid-cable-shielded" || layout === "grid-proximity" || layout === "grid-panel-meter") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
   if (layout === "grid-logic-control" || layout === "grid-signal-converter" || layout === "grid-hvac-control" || layout === "grid-monitoring" || layout === "grid-charge-controller" || layout === "grid-panel-control") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
   if (layout === "grid-three-phase-supply") {
