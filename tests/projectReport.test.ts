@@ -453,3 +453,16 @@ it("checks mounted trunking against equipment outlines and documented installati
   duct.definitionId = "phoenix-contact.din-rail.0801733";
   expect(warnings()).toEqual([]);
 });
+
+it("flags a round cutout covered by trunking and allows edge contact", () => {
+  const { document } = createBlankProject().sheets[0];
+  document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
+  document.graphics = [{ id: "bore", name: "Mounting bore", kind: "ellipse", panelCutout: true,
+    x1: 95, x2: 105, y1: 95, y2: 105, color: "#19324f", strokeWidth: 1 }];
+  const duct = { id: "duct", reference: "CT1", definitionId: "panel.cable-tray-mechanical", x: 100, y: 119, rotation: 0 as const, properties: { lengthMm: 100, widthMm: 30 } };
+  document.components = [duct];
+  const warnings = () => createProjectReport(document, catalogById).validation.filter(({ code }) => code === "panel-cutout-trunking-overlap");
+  expect(warnings()).toMatchObject([{ drawingTarget: { graphicId: "bore" } }]);
+  duct.y = 120;
+  expect(warnings()).toEqual([]);
+});
