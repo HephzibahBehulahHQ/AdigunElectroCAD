@@ -41,6 +41,16 @@
 .studio-guide h2 { margin: 0; color: #f1efff; }
 .studio-guide a:hover, .studio-pill:hover { color: white; }
 .studio-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
+@media screen {
+  html:has(.studio-viewport:not([hidden])),
+  body:has(.studio-viewport:not([hidden])) {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
 .studio-back {
   position: fixed; z-index: 12; top: 5px; left: 8px; background: #091426;
   padding: .25rem .65rem; color: #a9efff; border: 1px solid #6abed665; font-size: .75rem;
