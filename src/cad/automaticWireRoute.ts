@@ -92,8 +92,8 @@ export function wireRouteObstructions(from: TerminalAnchor, to: TerminalAnchor, 
 }
 
 /** Preserve the standard center route when clear. Search nearby orthogonal corridors when it is blocked. */
-export function findAutomaticWireBends(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[]): SchematicGraphicPoint[] | null {
-  const otherSymbols = obstaclesForEndpoints(from, to, obstacles);
+export function findAutomaticWireBends(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], endpointLabels: readonly Bounds[] = []): SchematicGraphicPoint[] | null {
+  const otherSymbols = [...obstaclesForEndpoints(from, to, obstacles), ...endpointLabels];
   const vertices = (bends: SchematicGraphicPoint[]) => orthogonalWireVertices(from, to, bends, from.vertical, to.vertical);
   if (routeIsClear(vertices([]), otherSymbols)) return [];
   const candidates: SchematicGraphicPoint[][] = [];
@@ -150,7 +150,8 @@ export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles
       : [from.vertical ? { x: from.x, y: to.y } : { x: to.x, y: from.y }];
     if (clear(bends)) return { points: bends, storedPoints: bends };
   }
-  const points = findAutomaticWireBends(from, to, obstacles);
+  const aroundLabels = endpointLabels.length ? findAutomaticWireBends(from, to, obstacles, endpointLabels) : null;
+  const points = aroundLabels && clear(aroundLabels) ? aroundLabels : findAutomaticWireBends(from, to, obstacles);
   return points === null ? null : { points, storedPoints: [] };
 }
 
