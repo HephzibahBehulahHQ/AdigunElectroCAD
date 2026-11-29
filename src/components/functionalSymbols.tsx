@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -247,19 +247,22 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (symbolId === "timer" || symbolId.startsWith("timer-")) {
+    const onGrid = schematicLayout === "grid-timer";
+    const pin = (id: keyof typeof gridTimerPins) => onGrid ? gridTimerPins[id] : controlTerminalOffset("catalog-on-delay-timer", id)!;
+    const contactReach = onGrid ? 20 : 12;
     const energized = properties.energized === true;
     const timingComplete = energized && Number(properties.elapsedSeconds ?? 0) >= Number(properties.delaySeconds ?? Infinity);
     return <g className={mark} aria-label={`On-delay timer, ${timingComplete ? "timed contact made" : energized ? "timing" : "de-energized"}`} data-state={timingComplete ? "timed" : energized ? "timing" : "idle"}>
-      <path data-timer-lead="a1" d={`M ${x - 47} ${y - 12} H ${x - 38}`} />
-      <path data-timer-lead="a2" d={`M ${x - 47} ${y + 12} H ${x - 38}`} />
-      <rect x={x - 38} y={y - 15} width="16" height="30" rx="2" />
+      <path data-timer-lead="a1" d={`M ${x + pin("a1").x} ${y + pin("a1").y} H ${x - 38}`} />
+      <path data-timer-lead="a2" d={`M ${x + pin("a2").x} ${y + pin("a2").y} H ${x - 38}`} />
+      <rect x={x - 38} y={y - (onGrid ? 24 : 15)} width="16" height={onGrid ? 48 : 30} rx="2" />
       <path d={`M ${x - 35} ${y - 9} q 10 4 0 8 q -10 4 0 8`} />
       <circle cx={x - 1} cy={y - 10} r="11" />
       <path d={`M ${x - 1} ${y - 10} V ${y - 16} M ${x - 1} ${y - 10} L ${x + 5} ${y - 7}`} />
-      <path data-timer-lead="15" d={`M ${x} ${y + 27} V ${y + 5} H ${x + 8}`} />
-      <path data-timer-lead="16" d={`M ${x + 47} ${y - 12} H ${x + 24}`} />
-      <path data-timer-lead="18" d={`M ${x + 47} ${y + 12} H ${x + 24}`} />
-      <path d={`M ${x + 8} ${y + 5} L ${x + 24} ${y + (timingComplete ? 12 : -12)}`} />
+      <path data-timer-lead="15" d={`M ${x} ${y + pin("15").y} V ${y + 5} H ${x + 8}`} />
+      <path data-timer-lead="16" d={`M ${x + pin("16").x} ${y + pin("16").y} H ${x + 24}`} />
+      <path data-timer-lead="18" d={`M ${x + pin("18").x} ${y + pin("18").y} H ${x + 24}`} />
+      <path d={`M ${x + 8} ${y + 5} L ${x + 24} ${y + (timingComplete ? contactReach : -contactReach)}`} />
     </g>;
   }
   if (symbolId === "vfd" || symbolId.startsWith("vfd-")) return <g className={mark} aria-label="Variable-frequency drive with three-phase input and U/V/W output">
