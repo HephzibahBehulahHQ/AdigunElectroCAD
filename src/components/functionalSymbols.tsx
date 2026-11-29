@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridThreeTerminalControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -59,8 +59,8 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (symbolId === "control-supply") return <g className={mark} aria-label="Isolated AC control supply">
-    {["line", "neutral"].map((id, index) => {
-      const offset = controlTerminalOffset("control-supply-v1", id)!;
+    {(["line", "neutral"] as const).map((id, index) => {
+      const offset = schematicLayout === "grid-control-supply" ? gridControlSupplyPins[id] : controlTerminalOffset("control-supply-v1", id)!;
       return <path key={id} data-ac-supply-lead={id} d={`M ${x + offset.x} ${y + offset.y} H ${x + 24} V ${cy + (index === 0 ? -5 : 5)} H ${x + 12}`} />;
     })}
     <circle cx={x} cy={cy} r="13" />
@@ -116,13 +116,13 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const name = componentName?.startsWith("Generic ") ? `${componentName}, three-phase induction motor` : componentName?.startsWith("Siemens SIMOTICS") ? identifiedMotor : componentName ?? (symbolId === "motor-01" ? identifiedMotor : "Three-phase induction motor");
     const modelId = symbolId === "motor-3p" ? "induction-motor-educational-v1" : "catalog-induction-motor";
     return <g className={mark} aria-label={name}>
-      {["u1", "v1", "w1"].map((id, index) => {
-        const terminal = powerTerminalOffset(modelId, id)!;
+      {(["u1", "v1", "w1"] as const).map((id, index) => {
+        const terminal = schematicLayout === "grid-induction-motor" ? gridInductionMotorPins[id] : powerTerminalOffset(modelId, id)!;
         const rimX = [-12, 0, 12][index];
         const rimY = rimX === 0 ? -20 : -16;
         return <path key={id} data-motor-lead={id} d={`M ${x + terminal.x} ${y + terminal.y} V ${y - 23} L ${x + rimX} ${y + rimY}`} />;
       })}
-      <path data-motor-lead="pe" d={`M ${x + powerTerminalOffset(modelId, "pe")!.x} ${y} H ${x + 20}`} />
+      <path data-motor-lead="pe" d={`M ${x + (schematicLayout === "grid-induction-motor" ? gridInductionMotorPins.pe.x : powerTerminalOffset(modelId, "pe")!.x)} ${y} H ${x + 20}`} />
       <circle cx={x} cy={y} r="20" />
       <text x={x} y={y - 1} textAnchor="middle" className={text}>M</text>
       <text x={x} y={y + 13} textAnchor="middle" className={text}>3~</text>

@@ -71,7 +71,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
       if (anchors.length === 2) {
         const [first, second] = anchors;
         const originalSpan = Math.hypot(first.x - second.x, first.y - second.y);
-        const minimumSpan = isSinglePoleSwitchingSymbol(definition.symbolId) || ["pushbutton-no", "pushbutton-nc"].includes(definition.symbolId) ? 120 : 96;
+        const minimumSpan = layout === "grid-control-supply" || isSinglePoleSwitchingSymbol(definition.symbolId) || ["pushbutton-no", "pushbutton-nc"].includes(definition.symbolId) ? 120 : 96;
         expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, minimumSpan));
         if (minimumSpan === 120) {
           for (const pin of placed) {
@@ -162,6 +162,19 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(gridMarkup).toContain('data-sensor-lead="supply" d="M -60 -20 H -30"');
         expect(gridMarkup).toContain('data-sensor-lead="signal" d="M 60 0 H 30"');
         expect(gridMarkup).toContain('data-sensor-lead="common" d="M -60 20 H -30"');
+      }
+      if (layout === "grid-induction-motor" || layout === "grid-control-supply") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        const isMotor = layout === "grid-induction-motor";
+        expect(placed.map(({ x, y }) => [x, y])).toEqual(isMotor
+          ? [[-40, -40], [0, -40], [40, -40], [60, 0]] : [[60, -60], [60, 60]]);
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        for (const pin of placed) {
+          expect(markup).toContain((isMotor ? 'data-motor-lead="' : 'data-ac-supply-lead="')
+            + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
+        }
       }
       if (layout === "grid-signal-converter") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));

@@ -11,11 +11,15 @@ export const panelMeterBodyRadius = 22;
 export const gridMotorWindingXs = [-40, 0, 40] as const;
 export const gridMotorWindingReach = 40;
 export const gridMotorEarthX = -60;
+export const gridInductionMotorPins = { u1: { x: -40, y: -40 }, v1: { x: 0, y: -40 }, w1: { x: 40, y: -40 }, pe: { x: 60, y: 0 } };
+export const gridControlSupplyPins = { line: { x: 60, y: -60 }, neutral: { x: 60, y: 60 } };
 export const gridSupplyPhasePitch = 40;
 export const gridSupplyPhaseReach = 40;
 export const gridSupplyEarthX = 60;
 
 export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId">): ComponentInstance["schematicLayout"] {
+  if (symbolId === "motor-3p") return "grid-induction-motor";
+  if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "breaker-3p" || /^breaker-\d+$/.test(symbolId)) return "grid-standard-breaker";
@@ -53,6 +57,8 @@ export function gridContactorTerminalPosition(id: string) {
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition, poles = 3) {
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
+  if (layout === "grid-induction-motor") return gridInductionMotorPins[terminal.id as keyof typeof gridInductionMotorPins];
+  if (layout === "grid-control-supply") return gridControlSupplyPins[terminal.id as keyof typeof gridControlSupplyPins];
   if (layout === "grid-powered-sensor") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
   if (layout === "grid-logic-control" || layout === "grid-signal-converter") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
