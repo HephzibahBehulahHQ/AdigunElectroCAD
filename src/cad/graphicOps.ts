@@ -13,9 +13,14 @@ export function setSchematicGraphicBounds(graphic: SchematicGraphic, bounds: Pic
   const { x1, y1, x2, y2 } = bounds;
   const span = graphic.kind === "line" ? Math.hypot(x2 - x1, y2 - y1) : Math.min(Math.abs(x2 - x1), Math.abs(y2 - y1));
   if (span < minimumSpan - 1e-8) return null;
-  const sizeChanged = Math.abs(Math.abs(x2 - x1) - Math.abs(graphic.x2 - graphic.x1)) > 1e-8 ||
-    Math.abs(Math.abs(y2 - y1) - Math.abs(graphic.y2 - graphic.y1)) > 1e-8;
-  const next = { ...graphic, ...bounds, ...(graphic.deviceLink && sizeChanged && { footprintReviewRequired: true }) };
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const originalDx = graphic.x2 - graphic.x1;
+  const originalDy = graphic.y2 - graphic.y1;
+  const dimensionsChanged = Math.abs(Math.abs(dx) - Math.abs(originalDx)) > 1e-8 ||
+    Math.abs(Math.abs(dy) - Math.abs(originalDy)) > 1e-8;
+  const reflectedLine = graphic.kind === "line" && dx * dy * originalDx * originalDy < 0;
+  const next = { ...graphic, ...bounds, ...(graphic.deviceLink && (dimensionsChanged || reflectedLine) && { footprintReviewRequired: true }) };
   if (!graphic.points) return next;
   if (graphic.kind !== "polygon" || x1 >= x2 || y1 >= y2) return null;
   const original = graphicPathBounds(graphic.points);

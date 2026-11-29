@@ -49,6 +49,13 @@ it("resizes a linked polygon proportionally on each axis and rejects a collapsed
   expect(setSchematicGraphicBounds(polygon, { x1: 0, y1: 0, x2: 0.5, y2: 0.5 }, 0.1)).toBeNull();
 });
 
+it("requires review when a linked diagonal changes slope with the same extents", () => {
+  const line: SchematicGraphic = { ...rectangle, kind: "line", deviceLink: { sheetId: "source", componentId: "enclosure" } };
+  expect(setSchematicGraphicBounds(line, { x1: 100, y1: 240, x2: 300, y2: 120 })).toMatchObject({ footprintReviewRequired: true });
+  expect(setSchematicGraphicBounds(line, { x1: 300, y1: 240, x2: 100, y2: 120 }))
+    .toEqual({ ...line, x1: 300, y1: 240, x2: 100, y2: 120 });
+});
+
 it("keeps polyline geometry on the vertex editor", () => {
   const path = { ...rectangle, kind: "polyline" as const, points: [{ x: 100, y: 120 }, { x: 300, y: 240 }] };
   expect(setSchematicGraphicBounds(path, { x1: 80, y1: 90, x2: 360, y2: 270 })).toBeNull();
