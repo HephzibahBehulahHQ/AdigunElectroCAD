@@ -2,7 +2,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { validateCircuit } from "../electrical/topology";
 import { validateProjectContinuations } from "./projectContinuations";
 import { maxSchematicSymbolSize } from "../cad/componentGeometry";
-import { genericTopologyTerminalsForChange } from "../cad/componentTopology";
+import { genericTopologyChoices, genericTopologyTerminalsForChange } from "../cad/componentTopology";
 import { endpointKey, terminalAnchorGridReference, terminalAnchorIndex } from "../cad/terminalAnchors";
 import { draftingLineTypes, MAX_DRAFTING_LAYERS, validLineWeight } from "../cad/draftingLayers";
 import type { DraftingStyle, DraftingLayer } from "../types/electrical";
@@ -340,7 +340,7 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
     ...(customTerminals === undefined ? {} : { customTerminals }),
     ...(customTerminalOffsets === undefined ? {} : { customTerminalOffsets }),
     ...(customSymbolGraphics === undefined ? {} : { customSymbolGraphics }),
-    ...(component.terminalLabels === undefined ? {} : { terminalLabels: terminalLabelOverrides(component.terminalLabels, definitionId, customTerminals) }),
+    ...(component.terminalLabels === undefined ? {} : { terminalLabels: terminalLabelOverrides(component.terminalLabels, definitionId, componentProperties, customTerminals) }),
     properties: componentProperties,
       ...(component.customProperties === undefined ? {} : { customProperties: customProperties(component.customProperties) }),
   };
@@ -487,15 +487,22 @@ function isUserSymbolDefinition(definitionId: string) {
   return definitionId === "user.indicator-lamp" || definitionId === "user.drawn-symbol";
 }
 
-function terminalLabelOverrides(value: unknown, definitionId: string, customTerminals?: TerminalDefinition[]): Record<string, string> {
+function terminalLabelOverrides(value: unknown, definitionId: string, componentProperties: ReturnType<typeof properties>, customTerminals?: TerminalDefinition[]): Record<string, string> {
   const source = object(value, "Component terminal labels are invalid.");
   const terminals = new Set((customTerminals ?? catalogById.get(definitionId)?.terminals ?? []).map((terminal) => terminal.id));
   const entries = Object.entries(source);
-  if (entries.length > terminals.size) throw new Error("Component terminal labels exceed the catalog terminal count.");
   const result: Record<string, string> = {};
   for (const [terminalId, label] of entries) {
-    if (!terminals.has(terminalId)) throw new Error(`Component terminal label ${terminalId} is not a catalog terminal.`);
     if (typeof label !== "string" || !label.trim() || label.length > 8) throw new Error("Component terminal labels must be non-empty and at most 8 characters.");
+    if (!terminals.has(terminalId)) {
+      // Older editors retained labels after a generic profile removed their pins.
+      const formerPin = Object.entries(componentProperties).some(([property, setting]) =>
+        genericTopologyTerminalsForChange(definitionId, property, setting) &&
+        genericTopologyChoices(definitionId, property)?.some(choice =>
+          genericTopologyTerminalsForChange(definitionId, property, choice)?.some(pin => pin.id === terminalId)));
+      if (formerPin) continue;
+      throw new Error(`Component terminal label ${terminalId} is not a catalog terminal.`);
+    }
     result[terminalId] = label.trim();
   }
   return result;

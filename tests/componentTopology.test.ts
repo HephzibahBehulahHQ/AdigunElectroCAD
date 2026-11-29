@@ -72,6 +72,19 @@ it("reopens the exact generic relay topology with a wire on an added contact", (
   expect(reopened.sheets[1].document.components.find(component => component.id === relay.id)).toEqual(relay);
   expect(reopened.sheets[1].document.wires.find(item => item.id === wire.id)?.from.terminalId).toBe("34");
 
+  const savedTerminals = relay.customTerminals;
+  delete relay.customTerminals;
+  relay.properties.changeoverContacts = 1;
+  relay.terminalLabels = { "11": "Feed", "34": "Old NO" };
+  wire.from.terminalId = "14";
+  const repaired = parseProjectJson(JSON.stringify(encodeProject(project)));
+  expect(repaired.sheets[1].document.components.find(component => component.id === relay.id)?.terminalLabels).toEqual({ "11": "Feed" });
+  expect(repaired.sheets[1].document.wires.find(item => item.id === wire.id)?.from.terminalId).toBe("14");
+  relay.terminalLabels = { unknown: "Invalid" };
+  expect(() => parseProjectJson(JSON.stringify(encodeProject(project)))).toThrow("is not a catalog terminal");
+
+  relay.properties.changeoverContacts = 3;
+  relay.customTerminals = savedTerminals;
   relay.customTerminals = relay.customTerminals.map(pin => pin.id === "34" ? { ...pin, id: "wrong" } : pin);
   expect(() => parseProjectJson(JSON.stringify(encodeProject(project)))).toThrow("Saved terminals must match");
 });
