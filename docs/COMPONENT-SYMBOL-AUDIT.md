@@ -320,3 +320,5 @@ In production Studio release `30dae8c`, a DIN rail rotated 90° exceeded the mar
 ### Cable trunking interference
 
 In production Studio release `1350e00`, CT1 first entered the documented contactor mounting clearance. Moving it closer changed the warning to a physical footprint overlap. Both warnings selected CT1. Moving it clear removed the warning, and Undo restored the overlap warning. [Mounting clearance](evidence/engineering/engineering-panel-trunking-clearance.png) · [Physical overlap](evidence/engineering/engineering-panel-trunking-overlap.png) · [Editable drawing](evidence/engineering/engineering-panel-trunking-clearance.json)
+
+In production Studio release `441691a`, a round bore overlapped CT1. **Open affected cutout** selected the bore. Moving its centre from Y 342 to Y 340 mm left it tangent to the trunking and cleared the warning. Undo restored the overlap. [Studio warning](evidence/engineering/engineering-panel-trunking-cutout.png) · [Editable drawing](evidence/engineering/engineering-panel-trunking-cutout.json)

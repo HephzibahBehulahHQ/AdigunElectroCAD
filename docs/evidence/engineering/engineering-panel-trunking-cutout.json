@@ -1,0 +1,82 @@
+{
+  "id": "untitled-electrical-project",
+  "name": "Trunking and round cutout check",
+  "description": "New blank electrical project.",
+  "revision": 10,
+  "sheets": [
+    {
+      "id": "sheet-1",
+      "name": "Panel plan",
+      "kind": "free-schematic",
+      "document": {
+        "id": "sheet-1",
+        "name": "Sheet 1",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 9,
+        "components": [
+          {
+            "id": "duct",
+            "reference": "CT1",
+            "definitionId": "panel.cable-tray-mechanical",
+            "x": 430,
+            "y": 360,
+            "rotation": 0,
+            "properties": {
+              "lengthMm": 100,
+              "widthMm": 30,
+              "depthMm": 40
+            }
+          }
+        ],
+        "wires": [],
+        "graphics": [
+          {
+            "id": "bore",
+            "name": "Mounting bore",
+            "kind": "ellipse",
+            "panelCutout": true,
+            "x1": 425,
+            "x2": 435,
+            "y1": 337,
+            "y2": 347,
+            "color": "#19324f",
+            "strokeWidth": 1
+          }
+        ],
+        "drawingGrid": {
+          "displaySpacing": 20,
+          "snapSpacing": 1,
+          "snapEnabled": true,
+          "units": "mm"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "name": "Contactor schematic",
+      "kind": "free-schematic",
+      "document": {
+        "id": "control",
+        "name": "Contactor schematic",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 8,
+        "components": [
+          {
+            "id": "contactor",
+            "definitionId": "iec.motor-starter.01",
+            "reference": "KM2",
+            "x": 520,
+            "y": 340,
+            "rotation": 0,
+            "properties": {
+              "coilVoltageV": 24,
+              "energized": false
+            }
+          }
+        ],
+        "wires": []
+      }
+    }
+  ],
+  "schemaVersion": 1
+}
