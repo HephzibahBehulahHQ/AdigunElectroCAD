@@ -1,0 +1,8 @@
+"Sheet","Opening","Shape","Bounds centre X (mm)","Bounds centre Y (mm)","Width (mm)","Height (mm)"
+"Front cut plan · Sheet 1","Instrument opening","rectangle","515","320.5","92","45"
+"Front cut plan · Sheet 1","Control 1","ellipse","480","380","26","26"
+"Front cut plan · Sheet 1","Control 2","ellipse","550","380","22","22"
+"Front cut plan · Sheet 1","Mounting bore 1","ellipse","409","279","5.5","5.5"
+"Front cut plan · Sheet 1","Mounting bore 2","ellipse","621","279","5.5","5.5"
+"Front cut plan · Sheet 1","Mounting bore 3","ellipse","409","411","5.5","5.5"
+"Front cut plan · Sheet 1","Bores (4 places)","ellipse","621","411","5.5","5.5"
