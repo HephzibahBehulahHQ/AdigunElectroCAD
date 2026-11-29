@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -434,6 +434,20 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     xor: { label: "=1", inverted: false },
   };
   const gate = gates[symbolId.replace(/^logic-(gate-)?/, "")];
+  if (schematicLayout === "grid-logic-block") {
+    const operation = symbolId.replace(/^logic-(?:comparator-|math-)?/, "");
+    const labels: Record<string, string> = {
+      "greater-than": ">", "less-than": "<", "equal-to": "=", add: "+", subtract: "−", multiply: "×", divide: "÷",
+    };
+    const { "in-a": inputA, "in-b": inputB, out, common } = gridLogicBlockPins;
+    return <g className={mark} aria-label={operation + (gate ? " logic gate" : " logic operation")}>
+      <rect x={x - 24} y={y - 27} width="48" height="54" rx={gate ? 0 : 3} />
+      <text x={x} y={y + 4} textAnchor="middle" className={text}>{gate?.label ?? labels[operation]}</text>
+      {gate?.inverted && <circle cx={x + 28} cy={y} r={4} />}
+      <path data-logic-grid-leads="" d={`M ${x + inputA.x} ${y + inputA.y} H ${x - 24} M ${x + inputB.x} ${y + inputB.y} H ${x - 24}
+        M ${x + (gate?.inverted ? 32 : 24)} ${y + out.y} H ${x + out.x} M ${x + common.x} ${y + 27} V ${y + common.y}`} />
+    </g>;
+  }
   if (gate) return <g className={mark} aria-label={symbolId.replace(/^logic-(gate-)?/, "").toUpperCase() + " logic gate"}>
     <rect x={x - 24} y={y - 22} width="44" height="32" />
     <text x={x - 2} y={y - 2} textAnchor="middle" className={text}>{gate.label}</text>

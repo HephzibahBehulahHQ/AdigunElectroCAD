@@ -153,6 +153,15 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(gridMarkup).toContain(`M -40 ${placed[0].y} V`);
         expect(gridMarkup).toContain("M 60 0 H 46");
       }
+      if (layout === "grid-logic-block") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, -20], [-60, 20], [60, 0], [0, 40]]);
+        const gridMarkup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        expect(gridMarkup).toContain('data-logic-grid-leads="" d="M -60 -20 H -24 M -60 20 H -24');
+        expect(gridMarkup).toContain("H 60 M 0 27 V 40");
+      }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
         expect(gridPlaced.map(pin => pin.endpoint)).toEqual(placed.map(pin => pin.endpoint));

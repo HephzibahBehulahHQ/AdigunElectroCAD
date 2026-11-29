@@ -25,7 +25,12 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === "contactor-3p") return "grid-contactor";
   if (symbolId === "overload-3p") return "grid-overload";
   if (simulationModelId === "three-phase-source-v1" || simulationModelId === "catalog-ac-supply") return "grid-three-phase-supply";
+  if (/^logic-(?:and|or|not|nand|nor|xor|comparator-.*|math-.*)$/.test(symbolId)) return "grid-logic-block";
 }
+
+export const gridLogicBlockPins = {
+  "in-a": { x: -60, y: -20 }, "in-b": { x: -60, y: 20 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 },
+};
 
 export function gridContactorTerminalPosition(id: string) {
   const main = /^l([123])-(in|out)$/.exec(id);
@@ -41,6 +46,7 @@ export function gridContactorTerminalPosition(id: string) {
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition, poles = 3) {
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
+  if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
   if (layout === "grid-three-phase-supply") {
     if (terminal.id === "pe") return { x: gridSupplyEarthX, y: 0 };
     const phase = /^l([123])(?:-out)?$/.exec(terminal.id);

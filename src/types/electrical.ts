@@ -60,7 +60,7 @@ export interface ComponentInstance extends DraftingEntity {
   zIndex?: number;
   /** Relative symbol size. Missing values in older projects render at 100%. */
   size?: number;
-  schematicLayout?: "grid-breaker" | "grid-standard-breaker" | "grid-load-cell" | "grid-encoder" | "grid-vovg" | "grid-contactor" | "grid-overload" | "grid-six-lead-motor" | "grid-three-phase-supply";
+  schematicLayout?: "grid-breaker" | "grid-standard-breaker" | "grid-load-cell" | "grid-encoder" | "grid-vovg" | "grid-contactor" | "grid-overload" | "grid-six-lead-motor" | "grid-three-phase-supply" | "grid-logic-block";
   properties: Record<string, string | number | boolean>;
   /** User-selected display labels keyed by stable catalog terminal ID; connectivity is unchanged. */
   terminalLabels?: Record<string, string>;
