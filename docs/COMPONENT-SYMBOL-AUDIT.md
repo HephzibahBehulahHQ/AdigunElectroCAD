@@ -325,7 +325,7 @@ In production Studio release `441691a`, a round bore overlapped CT1. **Open affe
 
 ### Published drawing library and functional rewiring
 
-The production library check opened all 17 native drawings through **Projects → Engineering drawings** and rendered their 40 sheets. Each drawing accepted a reference or profile name edit and Undo. On each of the 17 wired sheets, a net rename preserved both terminal IDs and Undo restored the original name. A separate check recreated one connection per wired sheet through the Wiring tool.
+The production library check opened all 17 native drawings through **Projects → Engineering drawings** and rendered their 40 sheets. Each drawing accepted a reference or profile name edit and Undo. On each of the 17 wired sheets, a net rename preserved both terminal IDs and Undo restored the original name. A separate check recreated one connection per wired sheet through the Wiring tool. In production release a341dd5, an edited device reference or profile name also survived Export JSON and Import JSON for each of the 17 drawings. The automated library check verifies that the native round trip preserves the complete parsed document and that each physical outline link still resolves.
 
 Removing and recreating a connection restored the simulated 8 V AC SENTRON pilot and the 24 V DC Finder normally open pilot. In release `7b04334`, opening the SM 1223 field wire cleared I0. Reconnecting the switch to X10 pin 4 restored I0 with the switch pressed. [SENTRON pilot](evidence/engineering/engineering-sentron-pilot-rewired.png) · [Finder pilot](evidence/engineering/engineering-finder-pilot-rewired.png) · [SM 1223 input](evidence/engineering/engineering-sm1223-input-rewired.png)
 
