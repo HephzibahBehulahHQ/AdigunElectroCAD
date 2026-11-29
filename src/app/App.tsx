@@ -1689,6 +1689,7 @@ export function App() {
       const check = canConnectTerminals(document, catalogById, endpoint, wireStart);
       if (!check.ok) { setNotice(check.reason ?? "This terminal cannot join the selected wire."); return; }
       const branch = createManualWire(document, endpoint, wireStart, { wireId, source, position });
+      branch.points = wireBends;
       if (!updateDocument({ ...document, wires: [...document.wires, branch], revision: document.revision + 1 })) return;
       setSelectedWireId(branch.id);
       setWireMode(false);

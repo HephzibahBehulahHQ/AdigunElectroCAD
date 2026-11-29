@@ -170,5 +170,15 @@ export function resolveBranchWireRoute(
   if (!from || !to || !source || !target) return null;
   const parentBranch = resolveBranchWireRoute(parent, wires, anchors, obstacles, routePoints, new Set([...seen, wire.id]));
   const junction = wireBranchRoute(from, to, parentBranch?.points ?? routePoints(parent), from.vertical ?? false, to.vertical ?? false, wire.branchSource, wire.branchPosition);
-  return junction && automaticBranchWireRoute(source, target, junction, obstacles);
+  if (!junction) return null;
+  if (!wire.points.length) return automaticBranchWireRoute(source, target, junction, obstacles);
+  // Manual bends are stored in the order entered, from the terminal to the tap.
+  const tap = { ...junction.point, endpoint: source.endpoint };
+  const leg = orthogonalWireVertices(target, tap, wire.points, target.vertical, false);
+  return {
+    point: junction.point,
+    points: [...junction.points, ...leg.slice(1, -1).reverse()],
+    blockedBy: obstaclesForEndpoints(source, target, obstacles)
+      .filter(obstacle => !routeIsClear(leg, [obstacle])).map(({ componentId }) => componentId),
+  };
 }

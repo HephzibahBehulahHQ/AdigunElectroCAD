@@ -192,5 +192,9 @@ it("keeps a branch attached while routing its outgoing leg around a symbol", () 
     expect(vertices).toContainEqual(junction.point);
     expect(vertices.at(-1)).toEqual(to);
     expect(wireRouteObstructions(from, to, points, obstacles)).toEqual([]);
+    const bend = { x: 550, y: 410 };
+    const manual = resolveBranchWireRoute({ ...branch, points: [bend] }, [parent, branch], anchors, obstacles, (wire) => wire.points)!;
+    expect(manual.point).toEqual(junction.point);
+    expect(manual.points).toContainEqual(bend);
   }
 });
