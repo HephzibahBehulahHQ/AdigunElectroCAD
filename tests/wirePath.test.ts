@@ -8,6 +8,8 @@ it("snaps an alternate elbow while retaining off-grid terminal endpoints", () =>
   const vertices = orthogonalWireVertices(from, to, route.points);
   expect(vertices[0]).toBe(from);
   expect(vertices.at(-1)).toBe(to);
+  const mixed = newWireRoute({ ...from, vertical: true }, to, [], false, 20)!;
+  expect(mixed.storedPoints).toEqual([{ x: 100, y: 260 }]);
 });
 
 it("aligns an automatic trunk to the sheet grid while retaining exact terminal coordinates", () => {
