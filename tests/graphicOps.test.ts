@@ -33,10 +33,18 @@ it("accepts signed graphic coordinates and rejects spans too small to draw", () 
   expect(setSchematicGraphicBounds(rectangle, { x1: 80, y1: 90, x2: 82, y2: 270 })).toBeNull();
 });
 
+it("requires review after resizing a linked outline but allows translation", () => {
+  const linked = { ...rectangle, deviceLink: { sheetId: "control", componentId: "contactor" } };
+  expect(setSchematicGraphicBounds(linked, { x1: 110, y1: 130, x2: 310, y2: 250 })).not.toHaveProperty("footprintReviewRequired");
+  expect(setSchematicGraphicBounds(linked, { x1: 110, y1: 130, x2: 320, y2: 250 })).toMatchObject({
+    deviceLink: linked.deviceLink, footprintReviewRequired: true,
+  });
+});
+
 it("resizes a linked polygon proportionally on each axis and rejects a collapsed profile", () => {
   const polygon: SchematicGraphic = { ...pathGraphic, kind: "polygon", deviceLink: { sheetId: "source", componentId: "encoder" } };
   const bounds = { x1: 40, y1: 50, x2: 240, y2: 100 };
-  expect(setSchematicGraphicBounds(polygon, bounds, 0.1)).toEqual({ ...polygon, ...bounds,
+  expect(setSchematicGraphicBounds(polygon, bounds, 0.1)).toEqual({ ...polygon, ...bounds, footprintReviewRequired: true,
     points: [{ x: 40, y: 50 }, { x: 40, y: 100 }, { x: 240, y: 100 }] });
   expect(setSchematicGraphicBounds(polygon, { x1: 0, y1: 0, x2: 0.5, y2: 0.5 }, 0.1)).toBeNull();
 });
