@@ -12,6 +12,7 @@ export const gridMotorWindingXs = [-40, 0, 40] as const;
 export const gridMotorWindingReach = 40;
 export const gridMotorEarthX = -60;
 export const gridInductionMotorPins = { u1: { x: -40, y: -40 }, v1: { x: 0, y: -40 }, w1: { x: 40, y: -40 }, pe: { x: 60, y: 0 } };
+export const gridCompressorPins = { l1: gridInductionMotorPins.u1, l2: gridInductionMotorPins.v1, l3: gridInductionMotorPins.w1, pe: gridInductionMotorPins.pe };
 export const gridControlSupplyPins = { line: { x: 60, y: -60 }, neutral: { x: 60, y: 60 } };
 export const gridSupplyPhasePitch = 40;
 export const gridSupplyPhaseReach = 40;
@@ -27,6 +28,8 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (/^sensor-(?:flow|level|vibration|encoder)$/.test(symbolId)) return "grid-powered-sensor";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
+  if (symbolId === "pneumatic-compressor") return "grid-compressor";
+  if (symbolId === "pneumatic-frl") return "grid-pneumatic-control";
   if (/^pneumatic-(?:valve-(?:5-2|3-2)|cylinder-(?:single|double))$/.test(symbolId)) return "grid-pneumatic-control";
   if (symbolId.startsWith("pneumatic-vovg-")) return "grid-vovg";
   if (symbolId === "contactor-3p") return "grid-contactor";
@@ -69,6 +72,7 @@ export function gridContactorTerminalPosition(id: string) {
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition, poles = 3) {
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
+  if (layout === "grid-compressor") return gridCompressorPins[terminal.id as keyof typeof gridCompressorPins];
   if (layout === "grid-induction-motor") return gridInductionMotorPins[terminal.id as keyof typeof gridInductionMotorPins];
   if (layout === "grid-control-supply") return gridControlSupplyPins[terminal.id as keyof typeof gridControlSupplyPins];
   if (layout === "grid-pneumatic-control") {

@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridCompressorPins, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -634,10 +634,12 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
 
-  if (/^pneumatic-(?:valve-|cylinder-)/.test(symbolId)) {
+  if (symbolId === "pneumatic-frl" || /^pneumatic-(?:valve-|cylinder-)/.test(symbolId)) {
     const onGrid = schematicLayout === "grid-pneumatic-control";
     const center = onGrid ? y : cy;
-    const symbol = symbolId.startsWith("pneumatic-valve-")
+    const symbol = symbolId === "pneumatic-frl"
+      ? <g className={mark}>{[-18, 0, 18].map((offset) => <rect key={offset} x={x + offset - 7} y={center - 12} width="14" height="24" rx="2" />)}<path d={`M ${x - 18} ${center - 8} L ${x - 18} ${center + 8} M ${x} ${center - 8} L ${x} ${center + 8}`} /></g>
+      : symbolId.startsWith("pneumatic-valve-")
       ? <g className={mark}>{symbolId.endsWith("5-2") ? <><rect x={x - 26} y={center - 15} width="26" height="30" /><rect x={x} y={center - 15} width="26" height="30" /><path d={`M ${x - 22} ${center + 8} L ${x - 4} ${center - 8} M ${x + 4} ${center - 8} L ${x + 22} ${center + 8}`} /></> : <><rect x={x - 18} y={center - 15} width="36" height="30" /><path d={`M ${x - 13} ${center + 8} L ${x + 13} ${center - 8} M ${x} ${center - 15} V ${center + 15}`} /></>}<circle cx={x - 32} cy={center} r="4" /><circle cx={x + 32} cy={center} r="4" /></g>
       : <g className={mark}><rect x={x - 24} y={center - 12} width="34" height="24" /><path d={`M ${x + 10} ${center} H ${x + 28}`} />{symbolId.endsWith("single") ? <path d={`M ${x - 18} ${center - 8} L ${x - 10} ${center + 8} L ${x - 2} ${center - 8} L ${x + 6} ${center + 8}`} /> : <path d={`M ${x - 24} ${center} H ${x + 10}`} />}</g>;
     if (!onGrid) return symbol;
@@ -667,8 +669,18 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "hydraulic-pump") return <g className={mark}><circle cx={x} cy={cy} r="15" /><path d={`M ${x - 8} ${cy + 9} L ${x + 9} ${cy} L ${x - 8} ${cy - 9} Z`} /></g>;
   if (symbolId === "hydraulic-cylinder") return <g className={mark}><rect x={x - 24} y={cy - 12} width="34" height="24" /><path d={`M ${x + 10} ${cy} H ${x + 28} M ${x - 24} ${cy} H ${x + 2}`} /></g>;
   if (symbolId === "hydraulic-relief") return <g className={mark}><path d={`M ${x - 25} ${cy} H ${x - 9} M ${x + 9} ${cy} H ${x + 25} M ${x - 9} ${cy - 10} L ${x + 9} ${cy + 10}`} /><path d={`M ${x - 14} ${cy - 15} L ${x - 7} ${cy - 9} L ${x - 14} ${cy - 3} L ${x - 7} ${cy + 3}`} /></g>;
+  if (schematicLayout === "grid-compressor") {
+    return <g className={mark} aria-label="Air compressor electrical connections">
+      <rect x={x - 48} y={y - 24} width={96} height={48} rx={3} />
+      <circle cx={x} cy={y} r={15} />
+      <path d={`M ${x - 8} ${y + 9} L ${x + 9} ${y} L ${x - 8} ${y - 9} Z`} />
+      {Object.entries(gridCompressorPins).map(([id, pin]) =>
+        <path key={id} data-compressor-lead={id} d={`M ${x + pin.x} ${y + pin.y} ${id === "pe" ? `H ${x + 48}` : `V ${y - 24}`}`} />
+      )}
+    </g>;
+  }
   if (symbolId === "pneumatic-compressor") return <g className={mark}><circle cx={x} cy={cy} r="15" /><path d={`M ${x - 8} ${cy + 9} L ${x + 9} ${cy} L ${x - 8} ${cy - 9} Z`} /><path d={`M ${x + 15} ${cy} H ${x + 27}`} /></g>;
-  if (symbolId === "pneumatic-frl") return <g className={mark}>{[-18, 0, 18].map((offset) => <rect key={offset} x={x + offset - 7} y={cy - 12} width="14" height="24" rx="2" />)}<path d={`M ${x - 18} ${cy - 8} L ${x - 18} ${cy + 8} M ${x} ${cy - 8} L ${x} ${cy + 8}`} /></g>;
+
 
   if (["hvac-heater", "hvac-fan", "hvac-chiller", "panel-heater", "panel-fan"].includes(symbolId)) {
     const heater = symbolId.endsWith("-heater");
