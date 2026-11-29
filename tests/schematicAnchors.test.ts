@@ -1601,7 +1601,7 @@ it("reserves reference and placement clearance below lower Festo terminal labels
         const lowerLabel = Math.max(...pins.filter(({ vertical, y }) => vertical && y > component.y).map(({ y }) => y + 17));
         expect(Number.isFinite(lowerLabel)).toBe(true);
         const labels = componentLabelOffsets(rotation, definitionId, size);
-        expect(component.y + (labels.reference - 15) * size).toBeGreaterThan(lowerLabel);
+        expect(component.y + (labels.reference - 20) * size - lowerLabel).toBeGreaterThanOrEqual(5);
         expect(instanceFootprint(component).bottom).toBeGreaterThan(component.y + labels.kind * size);
       }
     }

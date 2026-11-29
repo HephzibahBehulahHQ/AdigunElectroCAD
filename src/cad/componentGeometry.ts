@@ -210,7 +210,7 @@ export function componentLabelOffsets(rotation: ComponentInstance["rotation"], d
   if (rotation !== 90 && catalogById.get(definitionId ?? "")?.symbolId.startsWith("pneumatic-vovg-")) {
     // Terminal text sits 17 drawing units below the lower vertical lead, independently of symbol scale.
     const lowerTerminal = rotation === 270 ? 52 : 38;
-    const baseline = lowerTerminal + 17 / size + 19;
+    const baseline = lowerTerminal + 22 + (17 + 5) / size;
     return { reference: baseline, kind: baseline + 17 };
   }
   return { reference, kind: reference + 17 };
