@@ -635,7 +635,10 @@ it("draws all VFD line, motor, and earth leads at their wiring anchors", () => {
   for (const anchor of anchors) {
     const leadEnd = anchor.endpoint.terminalId === "pe" ? "V 342" : `H ${anchor.x < 450 ? 420 : 480}`;
     expect(svg).toContain(`d="M ${anchor.x} ${anchor.y} ${leadEnd}"`);
+    expect(anchor.vertical).toBe(anchor.endpoint.terminalId === "pe");
   }
+  const rotated = terminalAnchors({ ...document, components: [{ ...document.components[0], rotation: 90 }] });
+  expect(rotated.map(({ endpoint, vertical }) => [endpoint, vertical])).toEqual(anchors.map(({ endpoint, vertical }) => [endpoint, !vertical]));
 });
 
 it("positions all PLC I/O terminals around a dedicated module symbol", () => {
