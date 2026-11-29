@@ -108,7 +108,7 @@ const fixedReferenceComponentIds = new Set(["supply", "breaker", "contactor", "o
 const isUserSymbolDefinition = (definitionId: string) => definitionId === "user.indicator-lamp" || definitionId === "user.drawn-symbol";
 
 
-const studioPanelsKey = "electrocad.studio.panels.v2";
+const studioPanelsKey = "electrocad.studio.panels.v3";
 function readStudioPanels(): [boolean, boolean, boolean] {
   try {
     const value = JSON.parse(sessionStorage.getItem(studioPanelsKey) ?? "null");
@@ -116,7 +116,7 @@ function readStudioPanels(): [boolean, boolean, boolean] {
       return [value[0], value[1], value[2]];
     }
   } catch { /* Storage may be unavailable. */ }
-  return [false, false, true];
+  return [true, true, true];
 }
 
 export function App({ locale = "en", onLocale = () => undefined }: { locale?: Locale; onLocale?: (value: Locale) => void } = {}) {
@@ -2340,7 +2340,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
           const focus = componentPanelOpen || rightPanelOpen || !consoleCollapsed;
           setComponentPanelOpen(!focus);
           setRightPanelOpen(!focus);
-          setConsoleCollapsed(focus);
+          setConsoleCollapsed(true);
         }}>Focus Canvas</button><button onClick={() => zoomSchematicAroundCenter(1)}>Actual Size · 100%</button><button onClick={() => setShowGrid((value) => !value)} aria-pressed={showGrid}>Grid</button>{!isReferenceSheet && <button aria-pressed={showGuideEditor} onClick={() => { setShowGuideEditor(value => !value); setRightPanelOpen(true); setRightDockView("properties"); }}>Drawing guides</button>}{!isReferenceSheet && <button aria-pressed={showGridEditor} onClick={() => { setShowGridEditor(value => !value); setRightPanelOpen(true); setRightDockView("properties"); }}>Grid settings</button>}{!isReferenceSheet && <button aria-pressed={showPrintLayout} onClick={() => { setShowPrintLayout(value => !value); setRightPanelOpen(true); setRightDockView("properties"); }}>Print layout</button>}{!isReferenceSheet && document.printLayout && <button onClick={fitPrintFrame}>Fit Print Frame</button>}{!isReferenceSheet && <>{document.draftingLayers?.map((layer) => <button key={layer.id} type="button" aria-pressed={!layer.hidden} onClick={() => toggleDraftingLayerVisibility(layer)}>Layer visibility · {layer.name}</button>)}{document.draftingLayers?.map((layer) => <button key={layer.id} type="button" aria-pressed={layer.locked === true} onClick={() => { if (applyDraftingEdit(updateDraftingLayer(document, layer.id, { locked: !layer.locked }))) setNotice(layer.name + (layer.locked ? " unlocked." : " locked.")); }}>Layer lock · {layer.name}</button>)}<button onClick={() => fitSchematicContent("selection")}>Fit Selection</button><button onClick={() => setFreeCamera(camera => ({ ...camera, center: { x: 0, y: 0 } }))}>Go to Origin</button></>}</div></details>
         <details><summary>{t.insert}</summary><div className="menu-popover"><button onClick={addSelectedComponent}>{t.component}</button></div></details>
         <details><summary>{t.electrical}</summary><div className="menu-popover"><button onClick={() => setNotice(`${topologyIssues.length ? `${topologyIssues.length} topology issue(s) found.` : t.valid}.`)}>Validate</button><button onClick={beginCrossSheetContinuation} disabled={project.sheets.length < 2}>Add sheet continuation</button><button onClick={beginExtendSelectedContinuation} disabled={!selectedContinuation || project.sheets.every((sheet) => selectedContinuation.points.some((point) => point.sheetId === sheet.id))}>Extend selected continuation</button></div></details>
@@ -2542,7 +2542,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
             </div>
             <div className="focus-canvas-utilities">
               <button type="button" aria-label="Wire terminals" title="Wire terminals" aria-pressed={wireMode} onClick={toggleWireMode}>⌁</button>
-              <button type="button" aria-label="Show Studio panels" title="Show Studio panels" onClick={() => { setComponentPanelOpen(true); setRightPanelOpen(true); setConsoleCollapsed(false); }}>▤</button>
+              <button type="button" aria-label="Show Studio panels" title="Show Studio panels" onClick={() => { setComponentPanelOpen(true); setRightPanelOpen(true); setConsoleCollapsed(true); }}>Studio panels</button>
               <button type="button" aria-label="Canvas help" title="Canvas help" onClick={() => setHelpOpen(true)}>?</button>
               <button type="button" aria-label="Open account" title="Account" onClick={() => setAuthOpen(true)}>♙</button>
               <button type="button" aria-label="Fit to Screen" title="Fit to Screen (F)" onClick={() => fitSchematicContent()}>⛶</button>
