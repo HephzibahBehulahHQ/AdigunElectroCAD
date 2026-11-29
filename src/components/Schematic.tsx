@@ -269,7 +269,7 @@ export function SixTerminalWindings({ x, y, productName }: { x: number; y: numbe
 
 export function PlacedSymbol({ component, millimetres = false, evaluatedProperties, indicatorLit, draftingStyle, selectedComponentId, selectedComponentIds = [], onSelect, onMove, onMovePreview, onOpenContextMenu, previewDelta, wireMode, terminalAnchorsForComponent }: { component: CircuitDocument["components"][number]; millimetres?: boolean; evaluatedProperties?: CircuitDocument["components"][number]["properties"]; indicatorLit?: boolean; draftingStyle: DraftingStyle; selectedComponentId: string; selectedComponentIds?: string[]; onSelect: Props["onSelect"]; onMove?: Props["onMove"]; onMovePreview?: Props["onMovePreview"]; onOpenContextMenu?: Props["onComponentContextMenu"]; previewDelta?: { x: number; y: number }; wireMode?: boolean; terminalAnchorsForComponent: TerminalAnchor[] }) {
   const definition = catalogById.get(component.definitionId);
-  const labels = componentLabelOffsets(component.rotation, component.definitionId);
+  const labels = componentLabelOffsets(component.rotation, component.definitionId, component.size);
   const festoValve = definition?.symbolId.startsWith("pneumatic-vovg-") === true;
   const terminalLabelScale = definition?.symbolId === sm1223SymbolId ? Math.min(component.size ?? 1, 1) : 1;
   const typeLabel = typeof component.properties.indication === "string" && component.properties.indication.trim() ? component.properties.indication.trim() : definition?.referencePrefix ?? "?";

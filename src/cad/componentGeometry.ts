@@ -199,7 +199,7 @@ export function usesExternalSwitchTerminalLabels(symbolId: string | undefined): 
   return Boolean(symbolId && /^(?:breaker(?:-|$)|switch-disconnector-)/.test(symbolId));
 }
 
-export function componentLabelOffsets(rotation: ComponentInstance["rotation"], definitionId?: string) {
+export function componentLabelOffsets(rotation: ComponentInstance["rotation"], definitionId?: string, size = 1) {
   const reference = rotation === 90 || rotation === 270 ? 75 : 50;
   if (definitionId === sm1223DefinitionId) {
     const labelY = reference === 75 ? 175 : 81;
@@ -207,6 +207,12 @@ export function componentLabelOffsets(rotation: ComponentInstance["rotation"], d
   }
   if (definitionId === "motor.six-terminal" || definitionId === "iec.induction-motor.41") return { reference: reference + 28, kind: reference + 45 };
   if (definitionId === "iec.safety-relay.01") return { reference: reference + 14, kind: reference + 31 };
+  if (rotation !== 90 && catalogById.get(definitionId ?? "")?.symbolId.startsWith("pneumatic-vovg-")) {
+    // Terminal text sits 17 drawing units below the lower vertical lead, independently of symbol scale.
+    const lowerTerminal = rotation === 270 ? 52 : 38;
+    const baseline = lowerTerminal + 17 / size + 19;
+    return { reference: baseline, kind: baseline + 17 };
+  }
   return { reference, kind: reference + 17 };
 }
 
@@ -224,7 +230,7 @@ export function componentFootprint(x: number, y: number, rotation: ComponentInst
   }
   const halfWidth = (Math.max(sideways ? 35 : 55, 55) + 6) * size;
   const terminalExtension = (definitionId === "motor.six-terminal" || definitionId === "iec.induction-motor.41" ? 16 : 0) * size;
-  return { left: x - halfWidth, right: x + halfWidth, top: y - (sideways ? 55 : 35) * size - 6 - terminalExtension, bottom: y + componentLabelOffsets(rotation, definitionId).kind * size + 8 };
+  return { left: x - halfWidth, right: x + halfWidth, top: y - (sideways ? 55 : 35) * size - 6 - terminalExtension, bottom: y + componentLabelOffsets(rotation, definitionId, size).kind * size + 8 };
 }
 
 export function componentFitsSheet(x: number, y: number, rotation: ComponentInstance["rotation"], definitionId?: string, size = 1): boolean {

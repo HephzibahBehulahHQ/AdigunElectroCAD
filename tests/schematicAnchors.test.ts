@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { catalogById, componentLibraryCatalog } from "../src/catalog/dolCatalog";
 import { PlacedSymbol, Schematic, SixTerminalWindings } from "../src/components/Schematic";
 import { initialSchematicSymbolSize, terminalAnchors, terminalGridReference, terminalHitRadius } from "../src/cad/terminalAnchors";
-import { componentFootprint, instanceFootprint } from "../src/cad/componentGeometry";
+import { componentFootprint, componentLabelOffsets, instanceFootprint } from "../src/cad/componentGeometry";
 import { componentsInStackOrder, reorderComponents } from "../src/cad/componentStack";
 import { moveComponent, transformComponent } from "../src/cad/documentOps";
 import { orthogonalWirePath } from "../src/cad/wirePath";
@@ -1589,6 +1589,22 @@ it("routes Festo 3/2 air lines along the drawn port axes while keeping coil lead
     const rotated = terminalAnchors({ ...document, components: [{ ...component, rotation: 90 }] });
     expect(rotated.map(({ endpoint }) => endpoint.terminalId)).toEqual(anchors.map(({ endpoint }) => endpoint.terminalId));
     expect(rotated.map(({ vertical }) => vertical)).toEqual(anchors.map(({ vertical }) => !vertical));
+  }
+});
+
+it("reserves reference and placement clearance below lower Festo terminal labels", () => {
+  for (const definitionId of ["festo.vovg.560697", "festo.vovg.560708"]) {
+    for (const rotation of [0, 180, 270] as const) {
+      for (const size of [.5, 1, 2]) {
+        const component = { id: "valve", definitionId, reference: "V1", x: 300, y: 300, rotation, size, properties: {} };
+        const pins = terminalAnchors({ id: "valve-sheet", name: "Valve", description: "", revision: 0, components: [component], wires: [] });
+        const lowerLabel = Math.max(...pins.filter(({ vertical, y }) => vertical && y > component.y).map(({ y }) => y + 17));
+        expect(Number.isFinite(lowerLabel)).toBe(true);
+        const labels = componentLabelOffsets(rotation, definitionId, size);
+        expect(component.y + (labels.reference - 15) * size).toBeGreaterThan(lowerLabel);
+        expect(instanceFootprint(component).bottom).toBeGreaterThan(component.y + labels.kind * size);
+      }
+    }
   }
 });
 
