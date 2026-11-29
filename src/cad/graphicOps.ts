@@ -1,5 +1,12 @@
-import type { SchematicGraphic } from "../types/electrical";
+import type { SchematicGraphic, SchematicGraphicPoint } from "../types/electrical";
 import { graphicPathBounds, polygonHasArea } from "./graphicPath";
+
+export function setSchematicGraphicProfile(graphic: SchematicGraphic, points: SchematicGraphicPoint[], kind = graphic.kind): SchematicGraphic {
+  const current = graphic.points;
+  if (kind === graphic.kind && current?.length === points.length && current.every(({ x, y }, index) =>
+    Math.abs(x - points[index].x) < 1e-8 && Math.abs(y - points[index].y) < 1e-8)) return graphic;
+  return { ...graphic, kind, points, ...graphicPathBounds(points), ...(graphic.deviceLink && { footprintReviewRequired: true }) };
+}
 
 export function setSchematicGraphicBounds(graphic: SchematicGraphic, bounds: Pick<SchematicGraphic, "x1" | "y1" | "x2" | "y2">, minimumSpan = 4): SchematicGraphic | null {
   if (!Object.values(bounds).every(Number.isFinite)) return null;
