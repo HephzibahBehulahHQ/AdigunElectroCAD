@@ -3,7 +3,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { catalogById, componentLibraryCatalog } from "../src/catalog/dolCatalog";
 import { PlacedSymbol, Schematic, SixTerminalWindings } from "../src/components/Schematic";
-import { initialSchematicSymbolSize, terminalAnchors, terminalGridReference, terminalHitRadius } from "../src/cad/terminalAnchors";
+import { initialSchematicSymbolSize, terminalAnchors, terminalGridReference, terminalHitClip } from "../src/cad/terminalAnchors";
+
+it("clips overlapping pin targets at their midpoint while retaining reach on the outside", () => {
+  const left = { endpoint: { componentId: "relay", terminalId: "a" }, x: 0, y: 0 };
+  const right = { endpoint: { componentId: "relay", terminalId: "b" }, x: 20, y: 0 };
+  expect(terminalHitClip(left, [left, right], 14)).toBe("-14,-14 10,-14 10,14 -14,14");
+  expect(terminalHitClip(right, [left, right], 14)).toBe("10,-14 34,-14 34,14 10,14");
+});
 import { componentFootprint, componentLabelOffsets, instanceFootprint } from "../src/cad/componentGeometry";
 import { componentsInStackOrder, reorderComponents } from "../src/cad/componentStack";
 import { moveComponent, transformComponent } from "../src/cad/documentOps";
@@ -216,10 +223,8 @@ it("lays out every documented PNOZ terminal outside its module symbol", () => {
   expect(symbol).toContain("PNOZ X2.7P");
   for (const anchor of anchors) expect(symbol).toContain(`M ${anchor.x} ${anchor.y} `);
   const right = anchors.filter(anchor => anchor.x === component.x + 74);
-  expect(terminalHitRadius(right[0], anchors, .25)).toBeLessThan(6);
-  expect(terminalHitRadius(right[0], anchors, 2)).toBeLessThan(6);
-  expect(terminalHitRadius(right[0], [right[0]], 1)).toBe(14);
-  expect(terminalHitRadius(right[0], [right[0]], 2)).toBe(7);
+  expect(terminalHitClip(right[0], anchors, 14)).toBeDefined();
+  expect(terminalHitClip(right[0], [right[0]], 14)).toBeUndefined();
   for (const rotation of [0, 90, 180, 270] as const) {
     const scaled = { ...component, rotation, size: 1.5 };
     const bounds = componentFootprint(scaled.x, scaled.y, rotation, definition.id, scaled.size);
