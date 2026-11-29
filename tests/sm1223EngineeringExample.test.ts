@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { catalogById } from "../src/catalog/dolCatalog";
 import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
 import { evaluateWiredControl } from "../src/simulation/wiredControl";
+import { executeCircuitModels } from "../src/simulation/circuitModels";
 
 it("reopens the linked SM 1223 example with distinct connector endpoints and a working field pilot", () => {
   const file = new URL("../public/examples/siemens-sm1223-input-wiring.json", import.meta.url);
@@ -22,4 +23,9 @@ it("reopens the linked SM 1223 example with distinct connector endpoints and a w
     : component);
   expect(evaluateWiredControl({ ...document, components }, catalogById).get("lamp"))
     .toMatchObject({ energized: true, voltageV: 24 });
+  const inputs = (wires = document.wires) => executeCircuitModels({ ...document, components, wires }, catalogById).find(run => run.componentId === "io")?.output.value;
+  expect(inputs()).toBe("I0");
+  expect(inputs(document.wires.filter(wire => wire.id !== "io-i0"))).toBe("None");
+  expect(inputs(document.wires.filter(wire => wire.id !== "io-common-one"))).toBe("None");
+  expect(inputs(document.wires.filter(wire => wire.id !== "io-m"))).toBe("UNPOWERED");
 });
