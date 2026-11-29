@@ -544,8 +544,25 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "pneumatic-compressor") return <g className={mark}><circle cx={x} cy={cy} r="15" /><path d={`M ${x - 8} ${cy + 9} L ${x + 9} ${cy} L ${x - 8} ${cy - 9} Z`} /><path d={`M ${x + 15} ${cy} H ${x + 27}`} /></g>;
   if (symbolId === "pneumatic-frl") return <g className={mark}>{[-18, 0, 18].map((offset) => <rect key={offset} x={x + offset - 7} y={cy - 12} width="14" height="24" rx="2" />)}<path d={`M ${x - 18} ${cy - 8} L ${x - 18} ${cy + 8} M ${x} ${cy - 8} L ${x} ${cy + 8}`} /></g>;
 
-  if (symbolId === "hvac-heater" || symbolId === "panel-heater") return <g className={mark}><path d={`M ${x - 26} ${cy} H ${x - 17} L ${x - 9} ${cy - 12} L ${x} ${cy + 12} L ${x + 9} ${cy - 12} L ${x + 17} ${cy} H ${x + 26}`} /></g>;
-  if (symbolId === "hvac-fan" || symbolId === "panel-fan") return <g className={mark}><circle cx={x} cy={cy} r="15" />{[0, 120, 240].map((angle) => <path key={angle} d={`M ${x} ${cy} C ${x + 14} ${cy - 3} ${x + 15} ${cy - 12} ${x + 4} ${cy - 13}`} transform={`rotate(${angle} ${x} ${cy})`} />)}</g>;
+  if (["hvac-heater", "hvac-fan", "hvac-chiller"].includes(symbolId)) {
+    const heater = symbolId === "hvac-heater";
+    const fan = symbolId === "hvac-fan";
+    const modelId = fan ? "hvac-cooling-fan" : symbolId;
+    return <g className={mark} aria-label={heater ? "Three-phase heater" : fan ? "Three-phase cooling fan" : "Three-phase chiller"}>
+      <rect x={x - 27} y={cy - 20} width="54" height="40" rx="2" />
+      {["l1", "l2", "l3", "pe"].map((id) => {
+        const offset = controlTerminalOffset(modelId, id)!;
+        return <path key={id} data-hvac-power-lead={id}
+          d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 27}`} />;
+      })}
+      {heater ? <path d={`M ${x - 19} ${cy} H ${x - 14} L ${x - 7} ${cy - 10} L ${x} ${cy + 10} L ${x + 7} ${cy - 10} L ${x + 14} ${cy} H ${x + 19}`} />
+        : <><circle cx={x} cy={cy} r="15" />{(fan ? [0, 120, 240] : [0, 60, 120]).map((angle) => <path key={angle}
+          d={fan ? `M ${x} ${cy} C ${x + 14} ${cy - 3} ${x + 15} ${cy - 12} ${x + 4} ${cy - 13}` : `M ${x - 13} ${cy} H ${x + 13}`}
+          transform={`rotate(${angle} ${x} ${cy})`} />)}</>}
+    </g>;
+  }
+  if (symbolId === "panel-heater") return <g className={mark}><path d={`M ${x - 26} ${cy} H ${x - 17} L ${x - 9} ${cy - 12} L ${x} ${cy + 12} L ${x + 9} ${cy - 12} L ${x + 17} ${cy} H ${x + 26}`} /></g>;
+  if (symbolId === "panel-fan") return <g className={mark}><circle cx={x} cy={cy} r="15" />{[0, 120, 240].map((angle) => <path key={angle} d={`M ${x} ${cy} C ${x + 14} ${cy - 3} ${x + 15} ${cy - 12} ${x + 4} ${cy - 13}`} transform={`rotate(${angle} ${x} ${cy})`} />)}</g>;
   const hvacTerminals = ["hvac-thermostat", "hvac-humidistat", "hvac-damper"].includes(symbolId) && <>
     <rect x={x - 24} y={cy - 19} width="48" height="51" rx="2" />
     {["in", "out", "common"].map((terminalId) => {
@@ -576,7 +593,6 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const label = validPosition ? `Damper position ${position.toFixed(1)}%` : "Damper position unavailable";
     return <g className={mark} aria-label={label}><title>{label}</title>{hvacTerminals}{[-9, 0, 9].map((offset) => <path key={offset} d={`M ${x - 20} ${cy + offset + rise} L ${x + 20} ${cy + offset - rise}`} />)}</g>;
   }
-  if (symbolId === "hvac-chiller") return <g className={mark}><circle cx={x} cy={cy} r="15" />{[0, 60, 120].map((angle) => <path key={angle} d={`M ${x - 13} ${cy} H ${x + 13}`} transform={`rotate(${angle} ${x} ${cy})`} />)}</g>;
 
   if (symbolId === "solar-panel-dc" || symbolId === "solar-battery-dc") {
     const panel = symbolId === "solar-panel-dc";
