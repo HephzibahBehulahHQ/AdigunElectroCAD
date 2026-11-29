@@ -2,6 +2,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { validateCircuit } from "../electrical/topology";
 import { validateProjectContinuations } from "./projectContinuations";
 import { maxSchematicSymbolSize } from "../cad/componentGeometry";
+import { genericTopologyTerminalsForChange } from "../cad/componentTopology";
 import { endpointKey, terminalAnchorGridReference, terminalAnchorIndex } from "../cad/terminalAnchors";
 import { draftingLineTypes, MAX_DRAFTING_LAYERS, validLineWeight } from "../cad/draftingLayers";
 import type { DraftingStyle, DraftingLayer } from "../types/electrical";
@@ -323,7 +324,9 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
   if (rotation !== 0 && rotation !== 90 && rotation !== 180 && rotation !== 270) throw new Error("Component rotation is invalid.");
   const size = component.size === undefined ? undefined : finiteNumber(component.size, "component size");
   if (size !== undefined && (size < .5 || size > maxSchematicSymbolSize(definitionId))) throw new Error(`Component size must be between 0.5 and ${maxSchematicSymbolSize(definitionId)}.`);
-  const customTerminals = component.customTerminals === undefined ? undefined : customTerminalDefinitions(component.customTerminals, definitionId);
+  const componentProperties = properties(component.properties);
+  const customTerminals = component.customTerminals === undefined ? undefined :
+    customTerminalDefinitions(component.customTerminals, definitionId, componentProperties);
   const customTerminalOffsets = component.customTerminalOffsets === undefined ? undefined : customTerminalOffsetsValue(component.customTerminalOffsets, definitionId, customTerminals);
   const customSymbolGraphics = component.customSymbolGraphics === undefined ? undefined : userSymbolGraphics(component.customSymbolGraphics, definitionId);
   return {
@@ -338,7 +341,7 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
     ...(customTerminalOffsets === undefined ? {} : { customTerminalOffsets }),
     ...(customSymbolGraphics === undefined ? {} : { customSymbolGraphics }),
     ...(component.terminalLabels === undefined ? {} : { terminalLabels: terminalLabelOverrides(component.terminalLabels, definitionId, customTerminals) }),
-    properties: properties(component.properties),
+    properties: componentProperties,
       ...(component.customProperties === undefined ? {} : { customProperties: customProperties(component.customProperties) }),
   };
 }
@@ -392,9 +395,18 @@ function customProperties(value: unknown): Record<string, string> {
   return result;
 }
 
-function customTerminalDefinitions(value: unknown, definitionId: string): TerminalDefinition[] {
-  if (!isUserSymbolDefinition(definitionId)) throw new Error("Custom terminals are only supported on user-defined symbols.");
+function customTerminalDefinitions(value: unknown, definitionId: string, componentProperties: ReturnType<typeof properties>): TerminalDefinition[] {
   const values = array(value, "Custom component terminals are invalid.");
+  if (!isUserSymbolDefinition(definitionId)) {
+    const expected = Object.entries(componentProperties)
+      .map(([key, setting]) => genericTopologyTerminalsForChange(definitionId, key, setting))
+      .find(terminals => terminals !== undefined);
+    if (!expected || values.length !== expected.length || !expected.every((pin, index) => {
+      const item = object(values[index], "Generic profile terminal is invalid.");
+      return item.id === pin.id && item.label === pin.label && item.kind === pin.kind && item.direction === pin.direction;
+    })) throw new Error("Saved terminals must match the selected generic topology or belong to a user-defined symbol.");
+    return expected;
+  }
   if (values.length < 2 || values.length > 8) throw new Error("A user-defined symbol must have between 2 and 8 terminals.");
   const terminals = values.map((item) => {
     const terminal = object(item, "Custom component terminal is invalid.");

@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { applyGenericTopologyTerminals, genericTopologyChoices, genericTopologyTerminalsForChange } from "../src/cad/componentTopology";
 import { genericComponentProfiles } from "../src/catalog/dolCatalog";
 import type { CircuitDocument } from "../src/types/electrical";
+import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
 
 function documentWithWires(componentId: string, terminalIds: string[]): CircuitDocument {
   const components = [{ id: componentId, definitionId: "generic.iec.interface-relay", reference: "K1", x: 0, y: 0, rotation: 0 as const, properties: {} }];
@@ -52,4 +54,22 @@ it("rejects a generic PLC channel count that has no matching terminal set", () =
   expect(genericTopologyTerminalsForChange("generic.iec.plc-digital-io", "channelCount", 4)).toHaveLength(7);
   expect(genericTopologyTerminalsForChange("generic.iec.plc-digital-io", "channelCount", 8)).toBeNull();
   expect(genericTopologyTerminalsForChange("generic.iec.circuit-breaker", "ratedCurrentA", 20)).toBeUndefined();
+});
+
+it("reopens the exact generic relay topology with a wire on an added contact", () => {
+  const project = parseProjectJson(readFileSync(new URL("../public/examples/finder-3851-changeover-panel.json", import.meta.url), "utf8"));
+  const { document } = project.sheets[1];
+  const relay = document.components.find(component => component.id === "relay")!;
+  relay.definitionId = "generic.iec.interface-relay";
+  relay.properties = { changeoverContacts: 3 };
+  relay.customTerminals = genericTopologyTerminalsForChange(relay.definitionId, "changeoverContacts", 3)!;
+  const wire = document.wires.find(item => item.from.componentId === relay.id && item.from.terminalId === "14")!;
+  wire.from.terminalId = "34";
+
+  const reopened = parseProjectJson(JSON.stringify(encodeProject(project)));
+  expect(reopened.sheets[1].document.components.find(component => component.id === relay.id)).toEqual(relay);
+  expect(reopened.sheets[1].document.wires.find(item => item.id === wire.id)?.from.terminalId).toBe("34");
+
+  relay.customTerminals = relay.customTerminals.map(pin => pin.id === "34" ? { ...pin, id: "wrong" } : pin);
+  expect(() => parseProjectJson(JSON.stringify(encodeProject(project)))).toThrow("Saved terminals must match");
 });
