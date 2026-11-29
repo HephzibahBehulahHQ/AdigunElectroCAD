@@ -58,13 +58,18 @@ export function insertWireRoutePointAt(from: Point, to: Point, bends: readonly P
     const projected = Math.max(low, Math.min(high, coordinate));
     const fixed = horizontal ? segment.start.y : segment.start.x;
     const distance = Math.hypot(pointer.x - (horizontal ? projected : fixed), pointer.y - (horizontal ? fixed : projected));
-    const gridCoordinate = spacing === null ? projected : Math.max(low, Math.min(high, Math.round(projected / spacing) * spacing));
-    const point = horizontal ? { x: gridCoordinate, y: fixed } : { x: fixed, y: gridCoordinate };
+    const point = horizontal ? { x: projected, y: fixed } : { x: fixed, y: projected };
+    if (spacing !== null) {
+      point.x = snapDrawingCoordinate(point.x, spacing);
+      point.y = snapDrawingCoordinate(point.y, spacing);
+    }
     if (!best || distance < best.distance) best = { point, index: segment.index, distance };
   }
-  if (!best || best.distance > tolerance || bends.some((bend) => bend.x === best!.point.x && bend.y === best!.point.y)) return null;
-  const points = [...bends]; points.splice(best.index, 0, best.point);
-  return { points, point: best.point, index: best.index };
+  if (!best || best.distance > tolerance) return null;
+  const { point, index } = best;
+  if ([from, ...bends, to].some(bend => bend.x === point.x && bend.y === point.y)) return null;
+  const points = [...bends]; points.splice(index, 0, point);
+  return { points, point, index };
 }
 
 export function wireBranchAtPoint(from: Point, to: Point, bends: readonly Point[], fromVertical: boolean, toVertical: boolean, point: Point, tolerance = 18): { source: WireBranchSource; position: number } | null {
