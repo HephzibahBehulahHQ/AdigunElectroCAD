@@ -1,4 +1,4 @@
-import { automaticWireBends, findAutomaticWireBends, resolveBranchWireRoute, wireRouteObstacles, wireRouteObstructions } from "../cad/automaticWireRoute";
+import { automaticWireBends, findSavedAutomaticWireBends, resolveBranchWireRoute, wireRouteObstacles, wireRouteObstructions } from "../cad/automaticWireRoute";
 import { frontEnvelopeClearance } from "../catalog/deviceEnvelopes";
 import { componentFootprintsOverlap, instanceFootprint } from "../cad/componentGeometry";
 import { endpointKey, terminalAnchors } from "../cad/terminalAnchors";
@@ -94,7 +94,7 @@ export function wireClearanceWarnings(document: CircuitDocument): TopologyIssue[
       return blockedBy.length ? [{ severity: "warning", code: "blocked-manual-wire-route",
         message: "Wire " + (wire.netName ?? wire.id) + " crosses " + blockedBy.join(", ") + ". Edit its route points to clear the obstruction." }] : [];
     }
-    if (findAutomaticWireBends(from, to, obstacles) !== null) return [];
+    if (findSavedAutomaticWireBends(from, to, obstacles, wire.autoRouteGrid) !== null) return [];
     const blockedBy = wireRouteObstructions(from, to, [], obstacles).map((id) => references.get(id) ?? id);
     return [{ severity: "warning", code: "blocked-automatic-wire-route",
       message: "Wire " + (wire.netName ?? wire.id) + " has no clear automatic route. Its fallback crosses " + blockedBy.join(", ") + "." }];

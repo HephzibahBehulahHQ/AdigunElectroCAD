@@ -139,10 +139,14 @@ export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles
   return points === null ? null : { points, storedPoints: [] };
 }
 
+export function findSavedAutomaticWireBends(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], autoRouteGrid?: number): SchematicGraphicPoint[] | null {
+  if (autoRouteGrid !== undefined) return newWireRoute(from, to, obstacles, false, autoRouteGrid)?.points ?? null;
+  return findAutomaticWireBends(from, to, obstacles);
+}
+
 /** Keep previously saved wires visible if the geometry no longer permits an automatic route. */
 export function automaticWireBends(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], autoRouteGrid?: number): SchematicGraphicPoint[] {
-  if (autoRouteGrid !== undefined) return newWireRoute(from, to, obstacles, false, autoRouteGrid)?.points ?? [];
-  return findAutomaticWireBends(from, to, obstacles) ?? [];
+  return findSavedAutomaticWireBends(from, to, obstacles, autoRouteGrid) ?? [];
 }
 
 /** Preserve the parent prefix and route only the outgoing leg from its junction. */
