@@ -125,6 +125,7 @@ function TerminalHitTarget({ anchor, component, radius, markerRadius, wireMode, 
       onSelect(endpoint, event.shiftKey);
     }}>
     <circle cx={x} cy={y} r={radius} fill="transparent" pointerEvents="all" />
+    <circle cx={x} cy={y} r={9 * radius / Math.max(radius, 14)} className="terminal-magnetic-ring" pointerEvents="none" vectorEffect="non-scaling-stroke" />
     <circle cx={x} cy={y} r={markerRadius} pointerEvents="none" vectorEffect="non-scaling-stroke" className={active ? "terminal-anchor active" : "terminal-anchor"} />
     <title>{label + " · Shift-click target to continue branch"}</title>
   </g>;
@@ -484,6 +485,8 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
   const drawingUnits = settings.units ?? "du";
   const snapSpacing = settings.snapEnabled ? settings.snapSpacing : null;
   const displaySpacing = visibleGridSpacing(settings.displaySpacing, zoom);
+  const minorSpacing = settings.displaySpacing / 2;
+  const minorOpacity = Math.max(0, Math.min(0.045, (minorSpacing * zoom - 5) * 0.009));
   const grid = (value: number) => snapDrawingCoordinate(value, snapSpacing);
   const svgPoint = (event: PointerEvent<SVGSVGElement>) => {
     const matrix = event.currentTarget.getScreenCTM();
@@ -638,8 +641,13 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
       if (matrix) { const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()); const snapped = draftingPoint(point, true, true); onAnnotationPlace(snapped.x, snapped.y); }
     }}>
       <style>{componentDraftingStyles}</style>
-      <defs><pattern id="free-grid" data-export-grid-spacing={settings.displaySpacing} width={displaySpacing} height={displaySpacing} patternUnits="userSpaceOnUse"><path d={`M ${displaySpacing} 0 L 0 0 0 ${displaySpacing}`} fill="none" stroke="currentColor" strokeOpacity=".075" strokeWidth="1" /></pattern></defs>
-      <rect {...drawingBounds} data-viewport-fill="" className="sheet-bg" onPointerDown={(event) => { if (onPlaceComponent) return; if (graphicMode) drawStart(event); else selectionStart(event); }} onPointerMove={(event) => graphicMode ? drawMove(event) : selectionMove(event)} onPointerUp={(event) => graphicMode ? drawEnd(event) : selectionEnd(event)} onPointerCancel={() => { graphicStart.current = null; pathVertices.current = []; setGraphicPreview(null); selectionGesture.current = null; setSelectionBox(null); }} />{showGrid && <rect {...drawingBounds} data-viewport-fill="" fill="url(#free-grid)" pointerEvents="none" />}
+      <defs>
+        <pattern id="free-grid" data-export-grid-spacing={settings.displaySpacing} width={displaySpacing} height={displaySpacing} patternUnits="userSpaceOnUse"><path d={`M ${displaySpacing} 0 L 0 0 0 ${displaySpacing}`} fill="none" stroke="currentColor" strokeOpacity=".075" strokeWidth="1" /></pattern>
+        <pattern id="free-minor-grid" data-export-exclude="" width={minorSpacing * 2} height={minorSpacing * 2} patternUnits="userSpaceOnUse">
+          <path d={`M 0 ${minorSpacing} H ${minorSpacing * 2} M ${minorSpacing} 0 V ${minorSpacing * 2}`} fill="none" stroke="currentColor" strokeOpacity={minorOpacity} strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect {...drawingBounds} data-viewport-fill="" className="sheet-bg" onPointerDown={(event) => { if (onPlaceComponent) return; if (graphicMode) drawStart(event); else selectionStart(event); }} onPointerMove={(event) => graphicMode ? drawMove(event) : selectionMove(event)} onPointerUp={(event) => graphicMode ? drawEnd(event) : selectionEnd(event)} onPointerCancel={() => { graphicStart.current = null; pathVertices.current = []; setGraphicPreview(null); selectionGesture.current = null; setSelectionBox(null); }} />{showGrid && <><rect {...drawingBounds} data-viewport-fill="" fill="url(#free-grid)" pointerEvents="none" />{minorOpacity > 0 && <rect {...drawingBounds} data-export-exclude="" fill="url(#free-minor-grid)" pointerEvents="none" />}</>}
       {isPathMode && <text data-export-exclude="" x="65" y="105" className="sheet-note" pointerEvents="none">Click vertices · double-click or Enter to finish · Escape cancels</text>}
       {graphicMode === "freehand" && <text data-export-exclude="" x="65" y="105" className="sheet-note" pointerEvents="none">Drag to sketch · select the path to edit its vertices, color, width and name</text>}
       <g data-export-exclude="" className="drawing-guide-lines" pointerEvents="none">
