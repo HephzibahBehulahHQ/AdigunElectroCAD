@@ -8,6 +8,8 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridTemperatureProbeReach = 60;
+
 export const gridTransformerReach = 60;
 export const gridTransformerTerminalOffset = 20;
 
@@ -43,6 +45,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "breaker-3p" || /^breaker-\d+$/.test(symbolId)) return "grid-standard-breaker";
   if (/^signal-(?:adc|dac|current-transmitter|resistance-transmitter)$/.test(symbolId)) return "grid-signal-converter";
+  if (/^sensor-(?:pt100|thermocouple)-two-lead$/.test(symbolId)) return "grid-temperature-probe";
   if (/^sensor(?:-omron-e2e-m12|-\d+)?$/.test(symbolId)) return "grid-proximity";
   if (/^sensor-(?:flow|level|vibration|encoder)$/.test(symbolId)) return "grid-powered-sensor";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
@@ -126,6 +129,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-temperature-probe" && (terminal.id === "common" || terminal.id === "signal")) return { x: terminal.id === "common" ? -gridTemperatureProbeReach : gridTemperatureProbeReach, y: 0 };
   if (layout === "grid-transformer" && /^[ps][12]$/.test(terminal.id)) {
     return { x: terminal.id[0] === "p" ? -gridTransformerReach : gridTransformerReach,
       y: terminal.id[1] === "1" ? -gridTransformerTerminalOffset : gridTransformerTerminalOffset };

@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -499,12 +499,21 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId.startsWith("logic-math-")) { const label = symbolId.endsWith("add") ? "+" : symbolId.endsWith("subtract") ? "−" : symbolId.endsWith("multiply") ? "×" : "÷"; return <g className={mark}><rect x={x - 22} y={cy - 15} width="44" height="30" rx="3" /><text x={x} y={cy + 6} textAnchor="middle" className={text}>{label}</text></g>; }
 
   if (symbolId === "sensor-pt100") return <g className={mark}><rect x={x - 22} y={cy - 12} width="44" height="24" rx="3" /><text x={x} y={cy + 5} textAnchor="middle" className={text}>PT</text></g>;
+  const probeOnGrid = schematicLayout === "grid-temperature-probe";
+  const probeReach = probeOnGrid ? gridTemperatureProbeReach : 47;
   if (symbolId === "sensor-pt100-two-lead") return <g className={mark} aria-label="Two-lead Pt100 resistance element">
     <rect x={x - 18} y={y - 8} width="36" height="16" />
-    <path d={`M ${x - 47} ${y} H ${x - 18} M ${x + 18} ${y} H ${x + 47} M ${x - 11} ${y + 13} L ${x + 11} ${y - 13} H ${x + 18}`} />
+    <path d={`M ${x - probeReach} ${y} H ${x - 18} M ${x + 18} ${y} H ${x + probeReach} M ${x - 11} ${y + 13} L ${x + 11} ${y - 13} H ${x + 18}`} />
     <text x={x} y={y - 17} textAnchor="middle" className={text}>Pt100</text>
   </g>;
-  if (symbolId === "sensor-thermocouple-two-lead") return <g className={mark}><path d={["M", x - 47, y - 18, "H", x - 25, "L", x, y + 4, "L", x + 25, y - 18, "H", x + 47].join(" ")} /><circle cx={x} cy={y + 4} r={3} /></g>;
+  if (symbolId === "sensor-thermocouple-two-lead") {
+    const leadY = probeOnGrid ? y : y - 18;
+    const junctionY = leadY + 22;
+    return <g className={mark} aria-label="Two-lead thermocouple">
+      <path d={`M ${x - probeReach} ${leadY} H ${x - 25} L ${x} ${junctionY} L ${x + 25} ${leadY} H ${x + probeReach}`} />
+      <circle cx={x} cy={junctionY} r={3} />
+    </g>;
+  }
   if (symbolId === "sensor-thermocouple") return <g className={mark}><path d={`M ${x - 24} ${cy - 12} V ${cy + 12} M ${x + 24} ${cy - 12} V ${cy + 12} M ${x - 16} ${cy - 12} L ${x + 16} ${cy + 12}`} /><circle cx={x} cy={cy} r="4" /></g>;
   const gridEncoder = symbolId === "sensor-encoder" && schematicLayout === "grid-powered-sensor";
   if (symbolId === "sensor-flow" || symbolId === "sensor-level" || symbolId === "sensor-vibration" || gridEncoder) {
