@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { catalogById } from "../src/catalog/dolCatalog";
 import { encodeCustomComponent, encodeProject, parseCustomComponentJson, parseProjectJson } from "../src/projects/projectSerialization";
 import { addFreeSchematicSheet, createStarterProject } from "../src/projects/starterProject";
-import { terminalGridReference } from "../src/cad/terminalAnchors";
+import { terminalAnchors, terminalGridReference } from "../src/cad/terminalAnchors";
+import { automaticWireBends, wireRouteObstacles } from "../src/cad/automaticWireRoute";
 
 it("round-trips explicitly marked panel cutouts with their geometry", () => {
   const project = addFreeSchematicSheet(createStarterProject());
@@ -131,6 +132,34 @@ describe("project JSON import validation", () => {
 
     expect(imported.name).toBe(original.name);
     expect(imported.sheets[0].document.wires).toHaveLength(22);
+  });
+
+  it("reopens an automatic grid wire with the same terminals and reroutes after moving a device", () => {
+    const input = addFreeSchematicSheet(createStarterProject());
+    const document = input.sheets[1].document;
+    document.components = [
+      { id: "left", definitionId: "motor.three-phase", reference: "M1", x: 360, y: 320, rotation: 0, properties: {} },
+      { id: "right", definitionId: "motor.three-phase", reference: "M2", x: 660, y: 480, rotation: 0, properties: {} },
+    ];
+    const movedTerminal = { componentId: "right", terminalId: "u1" };
+    const wire = { id: "grid-route", from: { componentId: "left", terminalId: "u1" }, to: movedTerminal, points: [], autoRouteGrid: 20 };
+    document.wires = [wire];
+
+    const reopened = parseProjectJson(JSON.stringify(encodeProject(input))).sheets[1].document;
+    const [savedWire] = reopened.wires;
+    expect(savedWire).toMatchObject(wire);
+    const route = () => {
+      const anchors = terminalAnchors(reopened);
+      const anchor = (endpoint: typeof movedTerminal) => anchors.find(({ endpoint: candidate }) => candidate.componentId === endpoint.componentId && candidate.terminalId === endpoint.terminalId)!;
+      return automaticWireBends(anchor(savedWire.from), anchor(savedWire.to), wireRouteObstacles(reopened.components), savedWire.autoRouteGrid);
+    };
+    const original = route();
+    expect(original).toHaveLength(2);
+    reopened.components[1].y += 80;
+    const moved = route();
+    expect(moved).toHaveLength(2);
+    expect(moved.map(({ y }) => y)).toEqual(original.map(({ y }) => y + 40));
+    expect(savedWire.to).toEqual(movedTerminal);
   });
 
   it("round-trips parent-linked branch metadata and rejects incomplete branch data", () => {
