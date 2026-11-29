@@ -268,3 +268,7 @@ In production Studio release `adc136c`, all five drawn leads on the generic dual
 ### Distribution board
 
 In production Studio release `cd19a6e`, the distribution board showed four leads. The browser verified that L1, L2, L3 and protective earth each met its named wiring anchor. [Distribution board in Studio](evidence/engineering/engineering-distribution-board-lead-alignment.png)
+
+### Manual branch during component drag
+
+In production Studio release `24e15e6`, a manually routed branch was attached to an existing wire. Before the drag, during pointer movement and after drop, the branch stayed orthogonal and its endpoint matched the moving terminal. The junction stayed at the same position on the parent wire and the manual bend remained in the route. [Wire after drop in Studio](evidence/engineering/engineering-live-wire-rubber-band.png)
