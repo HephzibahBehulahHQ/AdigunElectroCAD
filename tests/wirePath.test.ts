@@ -12,6 +12,16 @@ it("aligns an automatic trunk to the sheet grid while retaining exact terminal c
   expect(automaticWireBends(from, moved, [obstacle], 20)).toEqual([{ x: 260, y: 102 }, { x: 260, y: 253 }]);
 });
 
+it("searches around endpoint labels when both the preferred and central routes are blocked", () => {
+  const from = { endpoint: { componentId: "source", terminalId: "1" }, x: 100, y: 100, vertical: true };
+  const to = { endpoint: { componentId: "target", terminalId: "1" }, x: 300, y: 130, vertical: true };
+  const labels = [{ left: 96, right: 145, top: 110, bottom: 125 }, { left: 190, right: 240, top: 120, bottom: 135 }];
+  const endpoint = { componentId: "source", left: 80, right: 300, top: 80, bottom: 145, endpointLabels: labels };
+  const route = newWireRoute(from, to, [endpoint]);
+  expect(route?.points.length).toBeGreaterThan(0);
+  expect(wireRouteObstructions(from, to, route!.points, labels.map((bounds, index) => ({ ...bounds, componentId: `label-${index}` })))).toEqual([]);
+});
+
 it("stores the alternate elbow when clear and falls back when obstructed", () => {
   const from = { endpoint: { componentId: "source", terminalId: "1" }, x: 100, y: 100 };
   const to = { endpoint: { componentId: "target", terminalId: "1" }, x: 300, y: 300 };
