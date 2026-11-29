@@ -539,3 +539,12 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 .graphic-geometry.graphic-device-properties { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
 .graphic-device-properties label,
 .graphic-device-properties select { min-inline-size: 0; max-inline-size: 100%; }
+
+@media screen {
+  .focus-canvas-hud { position: fixed; z-index: 15; inset: auto 12px 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; pointer-events: none; }
+  .focus-canvas-palette, .focus-canvas-simulation { display: flex; gap: 6px; max-height: 76px; min-width: 0; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); pointer-events: auto; }
+  .focus-canvas-palette { grid-column: 2; width: min(440px, 52vw); }
+  .focus-canvas-palette :is(input, select) { min-width: 0; flex: 1; }
+  .focus-canvas-simulation { grid-column: 3; justify-self: end; }
+}
+@media print { .focus-canvas-hud { display: none; } }

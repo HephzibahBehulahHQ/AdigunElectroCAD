@@ -2322,6 +2322,26 @@ export function App() {
       </section>
 
       <section className={`workspace${componentPanelOpen ? "" : " component-panel-collapsed"}${rightPanelOpen ? "" : " properties-panel-collapsed"}`}>
+        {!componentPanelOpen && consoleCollapsed && !isReferenceSheet && <div className="focus-canvas-hud" aria-label="Focus Canvas controls">
+          <div className="focus-canvas-palette">
+            <input aria-label="Search component dock" placeholder="Search components" value={search} onChange={event => setSearch(event.target.value)} />
+            <select aria-label="Place catalog component" value="" onChange={event => {
+              const id = event.target.value;
+              if (!id) return;
+              activateSelectTool();
+              setSelectedDefinitionId(id);
+              setPlacementDefinitionId(id);
+              setNotice("Click a clear canvas position to place the component, or press Escape to cancel.");
+            }}>
+              <option value="" disabled>{filteredCatalog.length ? "Choose component" : "No matching components"}</option>
+              {filteredCatalog.slice(0, 30).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </div>
+          <div className="focus-canvas-simulation" aria-label="Canvas simulation">
+            <button type="button" onClick={isRunning ? stopSimulation : startSimulation}>{isRunning ? "■ Stop" : "▶ Run"}</button>
+            <button type="button" onClick={stopSimulation}>Reset</button>
+          </div>
+        </div>}
         <aside className="panel component-panel">
           <div className="panel-title"><strong hidden={!componentPanelOpen}>Component Library</strong><span hidden={!componentPanelOpen}>{componentLibraryCatalog.length} selectable models · source-backed and generic</span><button type="button" className="panel-toggle" aria-expanded={componentPanelOpen} aria-label={componentPanelOpen ? "Close component library" : "Open component library"} title={componentPanelOpen ? "Close component library" : "Open component library"} onClick={() => setComponentPanelOpen((open) => !open)}>{componentPanelOpen ? "‹" : "›"}</button></div>
           <div className="component-panel-content" hidden={!componentPanelOpen}>
