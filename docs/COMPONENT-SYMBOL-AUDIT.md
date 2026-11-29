@@ -272,3 +272,7 @@ In production Studio release `cd19a6e`, the distribution board showed four leads
 ### Manual branch during component drag
 
 In production Studio release `24e15e6`, a manually routed branch was attached to an existing wire. Before the drag, during pointer movement and after drop, the branch stayed orthogonal and its endpoint matched the moving terminal. The junction stayed at the same position on the parent wire and the manual bend remained in the route. [Wire after drop in Studio](evidence/engineering/engineering-live-wire-rubber-band.png)
+
+### Three-phase and neutral busbar
+
+Production Studio release `391ebd5` aligned all eight lead endpoints with their named wiring anchors. The VFD feeder regression verifies that each phase conducts across its own rail and that disconnecting any one phase leaves the drive without complete input power. [Busbar lead alignment in Studio](evidence/engineering/engineering-busbar-lead-alignment.png)

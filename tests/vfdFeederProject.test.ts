@@ -11,6 +11,30 @@ import { templateLibrary } from "../src/projects/templateLibrary";
 import { verifyProjectTemplate } from "../src/projects/templateVerification";
 import { executeCircuitModels } from "../src/simulation/circuitModels";
 
+it("feeds the drive through independent busbar rails in either direction", () => {
+  const { document } = createVfdFeederProject();
+  const busbar = catalogById.get("panel.busbar-3p-n")!;
+  const components = document.components.map(component => component.id === "drive"
+    ? { ...component, properties: { ...component.properties, enabled: true, commandHz: 25 } }
+    : component);
+  components.push({ id: "busbar", definitionId: busbar.id, reference: "BB1", x: 400, y: 400, rotation: 0, properties: busbar.propertiesSchema });
+  const wires = document.wires.flatMap(wire => {
+    const match = /^breaker-(l[123])$/.exec(wire.id);
+    if (!match) return [wire];
+    const phase = match[1];
+    return [
+      { ...wire, to: { componentId: "busbar", terminalId: phase + "-right" } },
+      { ...wire, id: "rail-" + phase, from: { componentId: "busbar", terminalId: phase + "-left" } },
+    ];
+  });
+  const driveState = (connections: typeof wires) =>
+    executeCircuitModels({ ...document, components, wires: connections }, catalogById).find(result => result.componentId === "drive")?.output.value;
+  expect(driveState(wires)).toBe("25.0 Hz");
+  for (const phase of ["l1", "l2", "l3"]) {
+    expect(driveState(wires.filter(wire => wire.id !== "breaker-" + phase))).toBe("INPUT SUPPLY INCOMPLETE");
+  }
+});
+
 it("registers an executable VFD feeder with real terminals and explicitly bounded generic assumptions", () => {
   const template = templateLibrary.find((item) => item.id === "vfd-motor-feeder")!;
   expect(template).toEqual(createVfdFeederProject());
