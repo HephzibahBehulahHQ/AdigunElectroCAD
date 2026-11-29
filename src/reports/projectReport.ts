@@ -3,6 +3,7 @@ import { frontEnvelopeClearance } from "../catalog/deviceEnvelopes";
 import { componentFootprintsOverlap, instanceFootprint } from "../cad/componentGeometry";
 import { endpointKey, terminalAnchors } from "../cad/terminalAnchors";
 import { resolveDraftingStyle } from "../cad/draftingLayers";
+import { hasNoncollinearVertices } from "../cad/graphicPath";
 import { displayTerminalLabel } from "../electrical/terminalLabels";
 import type { ElectricalComponentDefinition, ElectricalProject, CircuitDocument, ProjectContinuation, ProjectContinuationPoint, SchematicGraphic, SchematicGraphicPoint, Wire } from "../types/electrical";
 import { validateCircuit, type TopologyIssue } from "../electrical/topology";
@@ -290,12 +291,7 @@ function panelCutouts(document: CircuitDocument) {
 
 function hasOpeningArea({ bounds, kind, points }: PanelShape): boolean {
   if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) return false;
-  if (kind !== "polygon") return true;
-  if (!points || points.length < 3) return false;
-  const [origin] = points;
-  const next = points.find(point => point.x !== origin.x || point.y !== origin.y);
-  if (!next) return false;
-  return points.some(point => (next.x - origin.x) * (point.y - origin.y) !== (next.y - origin.y) * (point.x - origin.x));
+  return kind !== "polygon" || hasNoncollinearVertices(points ?? []);
 }
 
 function panelCutoutWarnings(document: CircuitDocument, cutouts: ReturnType<typeof panelCutouts>): ProjectReport["validation"] {

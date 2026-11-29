@@ -10,6 +10,7 @@ import { MAX_PROJECT_SHEETS } from "./projectLimits";
 import { MAX_DRAWING_GUIDES } from "../cad/drawingGuides";
 import { validPrintLayout, type PrintLayout } from "../cad/printLayout";
 import { validDrawingGrid, type DrawingGrid } from "../cad/drawingGrid";
+import { graphicPathLength, hasNoncollinearVertices, polygonHasArea } from "../cad/graphicPath";
 import type { DrawingGuide } from "../types/electrical";
 
 const projectSchemaVersion = 1;
@@ -233,9 +234,8 @@ function parseGraphic(value: unknown, sheetIndex: number, graphicIndex: number, 
     if (points.length < minimum || points.some((point, index) => index > 0 && point.x === points![index - 1].x && point.y === points![index - 1].y)) throw new Error(`${kind} needs at least ${minimum} distinct consecutive vertices.`);
     const xs = points.map((point) => point.x); const ys = points.map((point) => point.y);
     x1 = Math.min(...xs); y1 = Math.min(...ys); x2 = Math.max(...xs); y2 = Math.max(...ys);
-    const length = points.slice(1).reduce((sum, point, index) => sum + Math.hypot(point.x - points![index].x, point.y - points![index].y), 0);
-    const area = kind === "polygon" ? Math.abs(points.reduce((sum, point, index) => { const next = points![(index + 1) % points!.length]; return sum + point.x * next.y - next.x * point.y; }, 0)) / 2 : 0;
-    if (length < 4 || (kind === "polygon" && area < 4)) throw new Error("Graphic path must span at least 4 units and polygons must enclose an area.");
+    const repairablePanelOpening = millimetres && graphic.panelCutout === true && kind === "polygon" && !hasNoncollinearVertices(points);
+    if (graphicPathLength(points) < 4 || (kind === "polygon" && !polygonHasArea(points) && !repairablePanelOpening)) throw new Error("Graphic path must span at least 4 units and polygons must enclose an area.");
   } else {
     x1 = finiteNumber(graphic.x1, "graphic x1"); y1 = finiteNumber(graphic.y1, "graphic y1");
     x2 = finiteNumber(graphic.x2, "graphic x2"); y2 = finiteNumber(graphic.y2, "graphic y2");
