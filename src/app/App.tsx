@@ -315,6 +315,7 @@ export function App() {
     viewport.addEventListener("pointerdown", (event) => {
       suppressClick = false;
       if (event.button !== 1 && !(spaceHeld && event.button === 0)) return;
+      if (!(event.target instanceof Element) || !event.target.closest("svg.schematic")) return;
       event.preventDefault();
       event.stopPropagation();
       suppressClick = event.button === 0;
@@ -2530,7 +2531,7 @@ export function App() {
             <div className="focus-canvas-utilities">
               <button type="button" aria-label="Wire terminals" title="Wire terminals" aria-pressed={wireMode} onClick={toggleWireMode}>⌁</button>
               <button type="button" aria-label="Show Studio panels" title="Show Studio panels" onClick={() => { setComponentPanelOpen(true); setRightPanelOpen(true); setConsoleCollapsed(false); }}>▤</button>
-              <details><summary aria-label="Canvas help" title="Canvas help">?</summary><p>F fits the drawing. Drag with the middle mouse button to pan. Scroll to zoom. Press Space during a direct wire route to switch the elbow.</p></details>
+              <details><summary aria-label="Canvas help" title="Canvas help">?</summary><p>F fits the drawing. Middle-drag or hold Space and left-drag to pan. Scroll to zoom. While routing a wire, Space switches the elbow.</p></details>
               <button type="button" aria-label="Fit to Screen" title="Fit to Screen (F)" onClick={() => fitSchematicContent()}>⛶</button>
               <button type="button" aria-label="Grid settings" title="Grid settings" onClick={() => { setShowGridEditor(true); setRightPanelOpen(true); setRightDockView("properties"); }}>⚙</button>
             </div>
