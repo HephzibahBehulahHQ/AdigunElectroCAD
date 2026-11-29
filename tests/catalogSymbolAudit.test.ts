@@ -71,7 +71,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
       if (anchors.length === 2) {
         const [first, second] = anchors;
         const originalSpan = Math.hypot(first.x - second.x, first.y - second.y);
-        const minimumSpan = isSinglePoleSwitchingSymbol(definition.symbolId) ? 120 : 96;
+        const minimumSpan = isSinglePoleSwitchingSymbol(definition.symbolId) || ["pushbutton-no", "pushbutton-nc"].includes(definition.symbolId) ? 120 : 96;
         expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, minimumSpan));
         if (minimumSpan === 120) {
           for (const pin of placed) {
