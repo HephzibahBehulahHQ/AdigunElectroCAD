@@ -223,13 +223,13 @@ export function nextComponentReference(components: ComponentInstance[], referenc
   return `${referencePrefix}${suffix}`;
 }
 
-export function duplicateComponentInstance(components: ComponentInstance[], source: ComponentInstance, id: string, referencePrefix: string, layout: PlacementLayout = "free"): ComponentInstance | null {
+export function duplicateComponentInstance(components: ComponentInstance[], source: ComponentInstance, id: string, referencePrefix: string, layout: PlacementLayout = "free", snapSpacing: number | null = null): ComponentInstance | null {
   if (components.some((component) => component.id === id) || !components.some((component) => component.id === source.id)) return null;
   const reference = nextComponentReference(components, referencePrefix);
   const candidateId = `__duplicate_candidate__${id}`;
   const candidate: ComponentInstance = { ...source, id: candidateId };
   const augmented = [...components, candidate];
-  const positions = duplicatePlacementOffsets();
+  const positions = duplicatePlacementOffsets(source, snapSpacing);
   for (const [dx, dy] of positions) {
     const x = source.x + dx; const y = source.y + dy;
     if (canPlaceComponent(augmented, candidateId, x, y, undefined, undefined, layout)) {
@@ -267,10 +267,7 @@ export function pasteComponentSelection(document: CircuitDocument, clipboard: Co
   const wireIds = new Map(clipboard.wires.map(({ id }, index) => [id, `${prefix}-wire-${index}`]));
   const availableLayers = new Set(document.draftingLayers?.filter(layer => !layer.locked && !layer.hidden).map(layer => layer.id));
   const grid = document.drawingGrid ?? defaultDrawingGrid;
-  const anchor = clipboard.components[0];
-  for (const [offsetX, offsetY] of duplicatePlacementOffsets(grid.snapEnabled ? Math.max(40, grid.snapSpacing) : 40)) {
-    const dx = grid.snapEnabled ? snapDrawingCoordinate(anchor.x + offsetX, grid.snapSpacing) - anchor.x : offsetX;
-    const dy = grid.snapEnabled ? snapDrawingCoordinate(anchor.y + offsetY, grid.snapSpacing) - anchor.y : offsetY;
+  for (const [dx, dy] of duplicatePlacementOffsets(clipboard.components[0], grid.snapEnabled ? grid.snapSpacing : null)) {
     const placed: ComponentInstance[] = [];
     for (const source of clipboard.components) {
       const candidate = { ...source, id: ids.get(source.id)!, x: source.x + dx, y: source.y + dy,
@@ -295,13 +292,17 @@ export function pasteComponentSelection(document: CircuitDocument, clipboard: Co
   return null;
 }
 
-function duplicatePlacementOffsets(step = 40) {
+function duplicatePlacementOffsets(anchor: ComponentInstance, snapSpacing: number | null) {
+  const step = Math.max(40, snapSpacing ?? 0);
   const offsets: Array<[number, number]> = [];
   for (let index = 1; index <= 10; index++) {
     const distance = step * index;
     offsets.push([distance, distance], [0, distance], [-distance, distance], [distance, 0], [-distance, 0], [0, -distance], [distance, -distance], [-distance, -distance]);
   }
-  return offsets;
+  return snapSpacing === null ? offsets : offsets.map(([x, y]) => [
+    snapDrawingCoordinate(anchor.x + x, snapSpacing) - anchor.x,
+    snapDrawingCoordinate(anchor.y + y, snapSpacing) - anchor.y,
+  ] as const);
 }
 
 export function resizeComponent(document: CircuitDocument, componentId: string, size: number): { document: CircuitDocument; ok: boolean; reason?: string } {

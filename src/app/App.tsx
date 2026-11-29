@@ -2124,7 +2124,7 @@ export function App() {
     if (!selectedComponent || isReferenceSheet) return;
     const definition = catalogById.get(selectedComponent.definitionId);
     if (!definition) { setNotice("The selected catalog definition is unavailable."); return; }
-    const copy = duplicateComponentInstance(document.components, selectedComponent, `component-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, definition.referencePrefix, placementLayout(document));
+    const copy = duplicateComponentInstance(document.components, selectedComponent, `component-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, definition.referencePrefix, placementLayout(document), snapSpacing);
     if (!copy) { setNotice("No clear position is available for another copy on this sheet."); return; }
     if (!updateDocument({ ...document, components: [...document.components, copy], revision: document.revision + 1 })) return;
     selectComponent(copy.id);
