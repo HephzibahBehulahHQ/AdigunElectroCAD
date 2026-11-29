@@ -14,6 +14,16 @@ Follow the user's workspace rules and the operating directive in [AGENT.md](AGEN
 - Track only production assets, reproducible fixtures and maintained documentation. Treat browser profiles, credentials and generated output as local data.
 - Run relevant tests, publish small reviewed changes and verify the exact merged revision on Cloudflare before claiming it is live.
 
+## Approved Studio layout
+
+The user approved production release `de23fb24e2c454998c81323a72d5734a04c2e389` on 29 November 2026. Treat it as the visual and interaction baseline for Studio.
+
+- Open Studio with its branded header, top menus, toolbar, component sidebar and properties sidebar visible. Start free schematic sheets at 100% zoom with the bottom console collapsed.
+- Preserve the large canvas, readable symbols, bold controls, and current layout and spacing. Keep **View → Focus Canvas** optional and retain its visibly labeled, high-contrast **Studio panels** return button.
+- Preserve the user's layout choice across refresh. Routine selection and wiring should leave the chosen layout in place.
+- Keep sign-in controls inside their dialog. Preserve keyboard and pointer access as the interface adapts to smaller viewports.
+- Change this baseline only on explicit user request. Verify both modes, their visible controls, and refresh behavior after changes touching Studio layout or startup.
+
 ## Studio canvas acceptance rules
 
 - Lock the Studio viewport to the full screen with no page scrolling. Keep at least 90% of the canvas open in Focus Canvas. Use compact telemetry at top left, icon utilities at top right, a component dock no taller than 76 px at bottom center, and Run/Stop and Reset at bottom right. HUD backgrounds must pass pointer input through. Double-click a part to edit its designator and engineering value in a compact popover beside the cursor.
