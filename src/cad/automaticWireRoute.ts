@@ -104,7 +104,16 @@ export function findAutomaticWireBends(from: TerminalAnchor, to: TerminalAnchor,
 }
 
 /** Prefer the terminal lead axes for new wires, without changing stored automatic routes. */
-export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[]): { points: SchematicGraphicPoint[]; storedPoints: SchematicGraphicPoint[] } | null {
+export function alternateWireBends(from: SchematicGraphicPoint, to: SchematicGraphicPoint, fromVertical = false): SchematicGraphicPoint[] {
+  if (from.x === to.x || from.y === to.y) return [];
+  return [fromVertical ? { x: to.x, y: from.y } : { x: from.x, y: to.y }];
+}
+
+export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], alternate = false): { points: SchematicGraphicPoint[]; storedPoints: SchematicGraphicPoint[] } | null {
+  if (alternate) {
+    const bends = alternateWireBends(from, to, from.vertical);
+    if (bends.length && !wireRouteObstructions(from, to, bends, obstacles).length) return { points: bends, storedPoints: bends };
+  }
   if ((from.vertical || to.vertical) && from.x !== to.x && from.y !== to.y) {
     const middle = (from.y + to.y) / 2;
     const bends = from.vertical && to.vertical

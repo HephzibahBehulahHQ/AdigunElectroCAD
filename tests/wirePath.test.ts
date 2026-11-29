@@ -1,4 +1,11 @@
 import { automaticWireBends, findAutomaticWireBends, newWireRoute, resolveBranchWireRoute, wireRouteObstacles, wireRouteObstructions } from "../src/cad/automaticWireRoute";
+
+it("stores the alternate elbow when clear and falls back when obstructed", () => {
+  const from = { endpoint: { componentId: "source", terminalId: "1" }, x: 100, y: 100 };
+  const to = { endpoint: { componentId: "target", terminalId: "1" }, x: 300, y: 300 };
+  expect(newWireRoute(from, to, [], true)?.storedPoints).toEqual([{ x: 100, y: 300 }]);
+  expect(newWireRoute(from, to, [{ componentId: "obstacle", left: 90, right: 110, top: 170, bottom: 230 }], true)?.storedPoints).toEqual([]);
+});
 import { createWiredReversingCircuit } from "../src/projects/wiredReversingCircuit";
 import { expect, it } from "vitest";
 import { appendWireRoutePoint, insertWireRoutePointAt, orthogonalWirePath, orthogonalWireVertices, wireBranchAtPoint, wireBranchRoute } from "../src/cad/wirePath";
