@@ -1814,16 +1814,19 @@ export function App() {
   };
 
   const updateReference = (reference: string) => {
-    if (!selectedComponent || !reference.trim()) return;
-    if (reference.trim().length > 12) {
+    if (!selectedComponent) return false;
+    const normalized = reference.trim();
+    if (!normalized) { setNotice("Enter a component designator."); return false; }
+    if (normalized === selectedComponent.reference) return true;
+    if (normalized.length > 12) {
       setNotice("Component reference labels are limited to 12 characters to keep the schematic legible.");
-      return;
+      return false;
     }
-    if (document.components.some((component) => component.id !== selectedComponent.id && component.reference === reference.trim())) {
-      setNotice(`Reference ${reference.trim()} is already in use.`);
-      return;
+    if (document.components.some((component) => component.id !== selectedComponent.id && component.reference === normalized)) {
+      setNotice(`Reference ${normalized} is already in use.`);
+      return false;
     }
-    updateDocument({ ...document, components: document.components.map((component) => component.id === selectedComponent.id ? { ...component, reference: reference.trim() } : component), revision: document.revision + 1 });
+    return updateDocument({ ...document, components: document.components.map((component) => component.id === selectedComponent.id ? { ...component, reference: normalized } : component), revision: document.revision + 1 });
   };
 
   const updateDisplayName = (displayName: string) => {
@@ -2404,7 +2407,11 @@ export function App() {
             <button type="button" aria-label="Close quick properties" onClick={() => setQuickInspector(null)}>×</button>
             <label>Designator<input autoFocus key={selectedComponent.id + selectedComponent.reference}
               defaultValue={selectedComponent.reference} maxLength={12}
-              onBlur={event => { if (event.currentTarget.value !== selectedComponent.reference) updateReference(event.currentTarget.value); }}
+              onBlur={event => {
+                const input = event.currentTarget;
+                const normalized = input.value.trim();
+                input.value = updateReference(normalized) ? normalized : selectedComponent.reference;
+              }}
               onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>
             {Object.entries(catalogById.get(selectedComponent.definitionId)?.propertiesSchema ?? {})
               .filter(([property, value]) => typeof value === "number" && !property.startsWith("runtime"))
