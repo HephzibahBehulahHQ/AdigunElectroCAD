@@ -117,9 +117,10 @@ export function findAutomaticWireBends(from: TerminalAnchor, to: TerminalAnchor,
 }
 
 /** Prefer the terminal lead axes for new wires, without changing stored automatic routes. */
-export function alternateWireBends(from: SchematicGraphicPoint, to: SchematicGraphicPoint, fromVertical = false): SchematicGraphicPoint[] {
+export function alternateWireBends(from: SchematicGraphicPoint, to: SchematicGraphicPoint, fromVertical = false, snapSpacing: number | null = null): SchematicGraphicPoint[] {
   if (from.x === to.x || from.y === to.y) return [];
-  return [fromVertical ? { x: to.x, y: from.y } : { x: from.x, y: to.y }];
+  const corner = fromVertical ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
+  return [snapSpacing === null ? corner : { x: snapDrawingCoordinate(corner.x, snapSpacing), y: snapDrawingCoordinate(corner.y, snapSpacing) }];
 }
 
 export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], alternate = false, snapSpacing: number | null = null): { points: SchematicGraphicPoint[]; storedPoints: SchematicGraphicPoint[] } | null {
@@ -127,7 +128,7 @@ export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles
   const clear = (bends: SchematicGraphicPoint[]) => !wireRouteObstructions(from, to, bends, obstacles).length &&
     routeIsClear(orthogonalWireVertices(from, to, bends, from.vertical, to.vertical), endpointLabels);
   if (alternate) {
-    const bends = alternateWireBends(from, to, from.vertical);
+    const bends = alternateWireBends(from, to, from.vertical, snapSpacing);
     if (bends.length && clear(bends)) return { points: bends, storedPoints: bends };
   }
   if (snapSpacing && Boolean(from.vertical) === Boolean(to.vertical) && from.x !== to.x && from.y !== to.y) {

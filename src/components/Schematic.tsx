@@ -477,7 +477,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
   const draftBends = routeStart && previewTarget && wireBends.length === 0
     ? newWireRoute(routeStart, previewTarget, routeObstacles, alternateWireElbow, snapSpacing)?.points ?? null
     : alternateWireElbow && routeStart && wirePointer && wireBends.length === 0
-      ? alternateWireBends(routeStart, wirePointer, routeStart.vertical)
+      ? alternateWireBends(routeStart, wirePointer, routeStart.vertical, snapSpacing)
       : wireBends;
   const currentRoutePoints = (wire: Wire) => {
     if (routePreview?.wireId === wire.id) return routePreview.points;
