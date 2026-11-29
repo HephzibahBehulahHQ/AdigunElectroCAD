@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridBusbarPin, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -768,29 +768,36 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (symbolId === "solar-battery") return <g className={mark}><path d={`M ${x - 24} ${cy} H ${x - 5} M ${x + 5} ${cy} H ${x + 24} M ${x - 5} ${cy - 12} V ${cy + 12} M ${x + 5} ${cy - 7} V ${cy + 7}`} /></g>;
-  if (symbolId === "solar-inverter-single-phase") return <g className={mark} aria-label="Single-phase DC to AC inverter">
-    <rect x={x - 24} y={cy - 20} width="48" height="40" rx="2" />
-    {inverterTerminals.map(({ id, position }) => {
-      const offset = position!;
-      const end = id === "pe" ? `V ${cy + 20}` : `H ${x + Math.sign(offset.x) * 24}`;
-      return <path key={id} data-inverter-lead={id} d={`M ${x + offset.x} ${y + offset.y} ${end}`} />;
-    })}
-    <path d={`M ${x} ${cy - 20} V ${cy + 20}`} />
-    <text x={x - 12} y={cy + 4} textAnchor="middle" className={text}>DC</text>
-    <text x={x + 12} y={cy + 4} textAnchor="middle" className={text}>~</text>
-  </g>;
+  if (symbolId === "solar-inverter-single-phase") {
+    const onGrid = schematicLayout === "grid-renewable-ac";
+    const center = onGrid ? y : cy;
+    const halfHeight = onGrid ? 26 : 20;
+    return <g className={mark} aria-label="Single-phase DC to AC inverter">
+      <rect x={x - 24} y={center - halfHeight} width="48" height={2 * halfHeight} rx="2" />
+      {inverterTerminals.map(({ id, position }) => {
+        const offset = onGrid ? gridRenewableAcPins[id] : position!;
+        const end = id === "pe" ? `V ${center + halfHeight}` : `H ${x + Math.sign(offset.x) * 24}`;
+        return <path key={id} data-inverter-lead={id} d={`M ${x + offset.x} ${y + offset.y} ${end}`} />;
+      })}
+      <path d={`M ${x} ${center - 20} V ${center + halfHeight}`} />
+      <text x={x - 12} y={center + 4} textAnchor="middle" className={text}>DC</text>
+      <text x={x + 12} y={center + 4} textAnchor="middle" className={text}>~</text>
+    </g>;
+  }
   if (symbolId === "solar-inverter") return <g className={mark}><rect x={x - 23} y={cy - 14} width="46" height="28" rx="3" /><text x={x} y={cy + 5} textAnchor="middle" className={text}>DC~</text></g>;
   if (symbolId === "solar-grid-tie-two-pole") {
+    const onGrid = schematicLayout === "grid-renewable-ac";
+    const center = onGrid ? y : cy;
     const closed = gridTieClosed(properties.gridPresent === true, Number(properties.frequencyDifferenceHz ?? 0));
     return <g className={mark} aria-label={`Two-pole grid tie switch, ${closed ? "closed" : "open"}`}>
       {gridTieTerminals.map(({ id, position }) => {
-        const offset = position!;
+        const offset = onGrid ? gridRenewableAcPins[id] : position!;
         return <path key={id} data-grid-tie-lead={id}
           d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 12}`} />;
       })}
-      {[-12, 12].map((offset) => <path key={offset} data-grid-tie-contact={closed ? "closed" : "open"}
-        d={`M ${x - 12} ${cy + offset} L ${x + 12} ${cy + offset - (closed ? 0 : 8)}`} />)}
-      <path d={`M ${x - 6} ${cy - 10} V ${cy + 6}`} strokeDasharray="2 2" />
+      {(onGrid ? [-20, 20] : [-12, 12]).map((offset) => <path key={offset} data-grid-tie-contact={closed ? "closed" : "open"}
+        d={`M ${x - 12} ${center + offset} L ${x + 12} ${center + offset - (closed ? 0 : 8)}`} />)}
+      <path d={`M ${x - 6} ${center - 10} V ${center + 6}`} strokeDasharray="2 2" />
     </g>;
   }
   if (symbolId === "solar-grid-tie") return <g className={mark}><path d={`M ${x - 25} ${cy} H ${x - 7} M ${x + 7} ${cy} H ${x + 25} M ${x - 7} ${cy + 10} L ${x + 7} ${cy - 10}`} /><path d={`M ${x + 20} ${cy - 14} V ${cy + 14}`} /></g>;
