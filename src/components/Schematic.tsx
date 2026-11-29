@@ -480,7 +480,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
     if (wire.points.length || wire.branchOfWireId) return wire.points;
     const from = anchorIndex.get(endpointKey(wire.from));
     const to = anchorIndex.get(endpointKey(wire.to));
-    return from && to ? automaticWireBends(from, to, routeObstacles) : wire.points;
+    return from && to ? automaticWireBends(from, to, routeObstacles, wire.autoRouteGrid) : wire.points;
   };
   const branchRouteForWire = (wire: Wire) => resolveBranchWireRoute(wire, document.wires, anchorIndex, routeObstacles, currentRoutePoints);
   const graphicStart = useRef<{ x: number; y: number } | null>(null);

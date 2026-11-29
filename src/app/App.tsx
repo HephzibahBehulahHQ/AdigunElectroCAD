@@ -1656,7 +1656,10 @@ export function App() {
         const replacement = next.wires.find(wire => wire.id === reconnectingWire.id);
         if (replacement && !replacement.branchOfWireId) {
           const route = routeBetweenTerminals(replacement.from, replacement.to);
-          if (route) replacement.points = route.storedPoints;
+          if (route) {
+            replacement.autoRouteGrid = snapSpacing ?? undefined;
+            replacement.points = replacement.autoRouteGrid === undefined ? route.storedPoints : [];
+          }
         }
       }
       if (next !== document && !updateDocument(next)) return;
@@ -1673,7 +1676,8 @@ export function App() {
           setNotice("No clear automatic route. Click the drawing to add bends, then choose the destination terminal again.");
           return;
         }
-        wire.points = route.storedPoints;
+        if (!alternateWireElbow && snapSpacing !== null) wire.autoRouteGrid = snapSpacing;
+        wire.points = wire.autoRouteGrid === undefined ? route.storedPoints : [];
       }
       if (!updateDocument({ ...document, wires: [...document.wires, wire], revision: document.revision + 1 })) return;
       setSelectedWireId(wire.id);
@@ -1757,7 +1761,7 @@ export function App() {
     const to = anchors.find((anchor) => anchor.endpoint.componentId === selectedWire.to.componentId && anchor.endpoint.terminalId === selectedWire.to.terminalId);
     if (!from || !to) { setNotice("Could not find the selected wire's catalog terminal positions."); return; }
     const hidden = new Set(document.draftingLayers?.filter((layer) => layer.hidden).map((layer) => layer.id));
-    const currentPoints = selectedWire.points.length ? selectedWire.points : automaticWireBends(from, to, wireRouteObstacles(document.components.filter(({ layerId }) => !hidden.has(layerId ?? "")), drawingGrid.units === "mm"));
+    const currentPoints = selectedWire.points.length ? selectedWire.points : automaticWireBends(from, to, wireRouteObstacles(document.components.filter(({ layerId }) => !hidden.has(layerId ?? "")), drawingGrid.units === "mm"), selectedWire.autoRouteGrid);
     const points = appendWireRoutePoint(from, to, currentPoints, from.vertical ?? false, to.vertical ?? false);
     if (points.length === currentPoints.length) { setNotice("This route already has a point at the available position."); return; }
     updateWireRoute(selectedWire.id, points);

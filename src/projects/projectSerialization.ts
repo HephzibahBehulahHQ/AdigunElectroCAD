@@ -351,11 +351,13 @@ function parseWire(value: unknown, sheetIndex: number, wireIndex: number): Wire 
   const branchOfWireId = wire.branchOfWireId === undefined ? undefined : textValue(wire.branchOfWireId, "branch parent wire id", 120);
   const branchSource = wire.branchSource === undefined ? undefined : wire.branchSource;
   const branchPosition = wire.branchPosition === undefined ? undefined : finiteNumber(wire.branchPosition, "branch position");
+  const autoRouteGrid = wire.autoRouteGrid === undefined ? undefined : finiteNumber(wire.autoRouteGrid, "automatic route grid");
+  if (autoRouteGrid !== undefined && (autoRouteGrid < .1 || autoRouteGrid > 10000)) throw new Error("Automatic route grid must be between 0.1 and 10000.");
   const branchFields = [branchOfWireId, branchSource, branchPosition].filter((field) => field !== undefined).length;
   if (branchFields !== 0 && branchFields !== 3) throw new Error("Wire branch reference is incomplete.");
   if (branchSource !== undefined && branchSource !== "from" && branchSource !== "to") throw new Error("Wire branch source must be from or to.");
   if (branchPosition !== undefined && (branchPosition <= 0 || branchPosition >= 1)) throw new Error("Wire branch position must be between 0 and 1.");
-  return { id: textValue(wire.id, "wire id", 120), from: endpoint(wire.from, "wire source"), to: endpoint(wire.to, "wire target"), points, netName: optionalText(wire.netName, "wire net name", 80), ...parseDraftingStyle(wire, "Wire"), ...(wire.layerId !== undefined && { layerId: textValue(wire.layerId, "wire drafting layer id", 64) }), ...(branchOfWireId ? { branchOfWireId, branchSource: branchSource as "from" | "to", branchPosition } : {}) };
+  return { id: textValue(wire.id, "wire id", 120), from: endpoint(wire.from, "wire source"), to: endpoint(wire.to, "wire target"), points, ...(autoRouteGrid !== undefined && { autoRouteGrid }), netName: optionalText(wire.netName, "wire net name", 80), ...parseDraftingStyle(wire, "Wire"), ...(wire.layerId !== undefined && { layerId: textValue(wire.layerId, "wire drafting layer id", 64) }), ...(branchOfWireId ? { branchOfWireId, branchSource: branchSource as "from" | "to", branchPosition } : {}) };
 }
 
 function endpoint(value: unknown, label: string): TerminalEndpoint {
