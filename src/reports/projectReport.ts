@@ -335,11 +335,17 @@ function hasOpeningArea({ bounds, kind, points }: PanelShape): boolean {
   return kind !== "polygon" || hasNoncollinearVertices(points ?? []);
 }
 
-function panelCutoutWarnings(document: CircuitDocument, cutouts: ReturnType<typeof panelCutouts>): ProjectReport["validation"] {
+function panelCutoutWarnings(document: CircuitDocument, cutouts: ReturnType<typeof panelCutouts>, definitions: Map<string, ElectricalComponentDefinition>): ProjectReport["validation"] {
   if (document.drawingGrid?.units !== "mm") return [];
   const boundaries = panelBoundaries(document);
+  const trunking = panelTrunking(document, definitions);
   const warnings: ProjectReport["validation"] = [];
   for (const [index, cutout] of cutouts.entries()) {
+    for (const duct of trunking) {
+      if (panelOverlap(cutout, duct) !== "exact") continue;
+      warnings.push({ severity: "warning", code: "panel-cutout-trunking-overlap", drawingTarget: { graphicId: cutout.id },
+        message: `${cutout.name} overlaps the physical trunking outline for ${duct.name}.` });
+    }
     if (outsidePanelBounds(cutout.bounds, boundaries)) {
       warnings.push({
         severity: "warning", code: "panel-cutout-outside-boundary", drawingTarget: { graphicId: cutout.id },
@@ -406,7 +412,7 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
     })),
     terminals: [...terminals.values()].sort((left, right) => left.reference.localeCompare(right.reference) || left.terminal.localeCompare(right.terminal)),
     cutouts,
-    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document, definitions), ...emptyOpeningWarnings, ...panelCutoutWarnings(document, cutouts)],
+    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document, definitions), ...emptyOpeningWarnings, ...panelCutoutWarnings(document, cutouts, definitions)],
   };
 }
 
