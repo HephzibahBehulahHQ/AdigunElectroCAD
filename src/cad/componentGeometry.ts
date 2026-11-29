@@ -11,6 +11,9 @@ export const panelMeterBodyRadius = 22;
 export const gridMotorWindingXs = [-40, 0, 40] as const;
 export const gridMotorWindingReach = 40;
 export const gridMotorEarthX = -60;
+export const gridSupplyPhasePitch = 40;
+export const gridSupplyPhaseReach = 40;
+export const gridSupplyEarthX = 60;
 
 export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId">): ComponentInstance["schematicLayout"] {
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -21,6 +24,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId.startsWith("pneumatic-vovg-")) return "grid-vovg";
   if (symbolId === "contactor-3p") return "grid-contactor";
   if (symbolId === "overload-3p") return "grid-overload";
+  if (simulationModelId === "three-phase-source-v1" || simulationModelId === "catalog-ac-supply") return "grid-three-phase-supply";
 }
 
 export function gridContactorTerminalPosition(id: string) {
@@ -37,6 +41,12 @@ export function gridContactorTerminalPosition(id: string) {
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition, poles = 3) {
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
+  if (layout === "grid-three-phase-supply") {
+    if (terminal.id === "pe") return { x: gridSupplyEarthX, y: 0 };
+    const phase = /^l([123])(?:-out)?$/.exec(terminal.id);
+    if (phase) return { x: (Number(phase[1]) - 2) * gridSupplyPhasePitch, y: symbolId === "supply-3p" ? -gridSupplyPhaseReach : gridSupplyPhaseReach };
+    return undefined;
+  }
   if (layout === "grid-standard-breaker") {
     const phase = /^(l[123]|n)-(in|out)$/.exec(terminal.id);
     if (phase) {

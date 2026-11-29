@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -75,14 +75,15 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   }
   if (symbolId === "supply-ac" || symbolId === "supply-3p" || symbolId.startsWith("supply-ac-")) {
     const referenceSupply = symbolId === "supply-3p";
-    const phaseOffset = referenceSupply ? 24 : 32;
-    const terminalY = y + (referenceSupply ? -35 : 27);
     const lead = referenceSupply ? -1 : 1;
+    const grid = schematicLayout === "grid-three-phase-supply";
+    const phaseOffset = grid ? gridSupplyPhasePitch : referenceSupply ? 24 : 32;
+    const terminalY = y + (grid ? lead * gridSupplyPhaseReach : referenceSupply ? -35 : 27);
     return <g className={mark} aria-label="Three-phase AC supply">
       {[-phaseOffset, 0, phaseOffset].map(offset => <path key={offset} d={`M ${x + offset} ${terminalY} V ${y + lead * 12}`} />)}
       <rect x={x - phaseOffset - 6} y={y - 12} width={phaseOffset * 2 + 12} height="24" />
       <text x={x} y={y + 4} textAnchor="middle" className={text}>3~</text>
-      <path d={`M ${x + 47} ${y} H ${x + phaseOffset + 6}`} />
+      <path d={`M ${x + (grid ? gridSupplyEarthX : 47)} ${y} H ${x + phaseOffset + 6}`} />
     </g>;
   }
   if (symbolId === "motor-bodine-psc") return <g className={mark} aria-label="Bodine single-phase PSC gearmotor" transform={`translate(${x} ${y})`}>
