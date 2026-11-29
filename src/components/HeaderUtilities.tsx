@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 type Utility = "language" | "settings" | "search" | "help";
 function UtilityIcon({ name }: { name: Utility | "user" }) {
@@ -11,21 +11,39 @@ export function HeaderUtilities({ saved, signedIn, accountOpen, locale, theme, s
   saved: boolean; signedIn: boolean; accountOpen: boolean; locale: string; theme: string; search: string; grid: boolean;
   onAccount: () => void; onDismissAccount: () => void; onLocale: (value: string) => void; onTheme: (value: string) => void; onSearch: (value: string) => void; onGrid: (value: boolean) => void; onHelp: () => void;
 }) {
-  const [panel, setPanel] = useState<Utility | null>(null);
-  const searchInput = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (panel === "search") searchInput.current?.focus(); }, [panel]);
-  const toggle = (utility: Utility) => { onDismissAccount(); setPanel((current) => current === utility ? null : utility); };
-  return <>
+  const [panel, setPanel] = useState<Exclude<Utility, "help"> | null>(null);
+  return (
     <div className="header-utilities" role="group" aria-label="Account and application menu">
       <span className={`header-saved ${saved ? "saved" : "dirty"}`}>{saved ? "Saved locally" : "Unsaved local changes"}</span>
       <button type="button" className="utility-icon account-button" title={signedIn ? "Account" : "Sign In"} aria-label={signedIn ? "Account, signed in" : "Sign in, guest"} aria-expanded={accountOpen} data-login-status={signedIn ? "signed-in" : "guest"} onClick={() => { setPanel(null); onAccount(); }}><span className="profile-status-icon"><UtilityIcon name="user" /><span className={`login-status-dot ${signedIn ? "signed-in" : "guest"}`} aria-hidden="true" /></span></button>
-      {(["language", "settings", "search", "help"] as const).map((utility) => <button key={utility} type="button" className="utility-icon" title={utility === "language" ? `Language: ${locale.toUpperCase()}` : utility[0].toUpperCase() + utility.slice(1)} aria-label={utility === "language" ? `Language: ${locale.toUpperCase()}` : utility[0].toUpperCase() + utility.slice(1)} aria-expanded={panel === utility} aria-controls={panel === utility ? "header-utility-panel" : undefined} onClick={() => { if (utility === "help") { setPanel(null); onHelp(); } else toggle(utility); }}><UtilityIcon name={utility} /></button>)}
+      {(["language", "settings", "search"] as const).map((utility) => {
+        const expanded = panel === utility;
+        const label = utility === "language" ? `Language: ${locale.toUpperCase()}` : utility[0].toUpperCase() + utility.slice(1);
+        const open = () => { onDismissAccount(); setPanel(utility); };
+        const close = () => setPanel((current) => current === utility ? null : current);
+        return <div key={utility} className="header-utility-dropdown"
+          onPointerEnter={(event) => { if (event.pointerType === "mouse" && event.buttons === 0) open(); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") close(); }}
+          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !expanded) return;
+            event.stopPropagation();
+            event.currentTarget.querySelector("button")?.focus();
+            close();
+          }}>
+          <button type="button" className="utility-icon" title={label} aria-label={label} aria-expanded={expanded}
+            aria-controls={expanded ? `header-utility-${utility}` : undefined}
+            onClick={(event) => { if (expanded && (event.detail === 0 || (event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType !== "mouse"))) close(); else open(); }}>
+            <UtilityIcon name={utility} />
+          </button>
+          {expanded && <section id={`header-utility-${utility}`} className="header-utility-panel" aria-label={`${utility} controls`}>
+            {utility === "language" && <label>Interface language<select value={locale} onChange={(event) => onLocale(event.target.value)}><option value="en">English · EN</option><option value="de">Deutsch · DE</option></select></label>}
+            {utility === "settings" && <><label>Theme<select value={theme} onChange={(event) => onTheme(event.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label><label className="header-grid-setting"><input type="checkbox" checked={grid} onChange={(event) => onGrid(event.target.checked)} />Show schematic grid</label></>}
+            {utility === "search" && <><label>Search components<input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search the component library" /></label><button type="button" onClick={() => onSearch("")}>Clear search</button></>}
+          </section>}
+        </div>;
+      })}
+      <button type="button" className="utility-icon" title="Help" aria-label="Help" onClick={() => { setPanel(null); onHelp(); }}><UtilityIcon name="help" /></button>
     </div>
-    {panel && <section id="header-utility-panel" className="header-utility-panel" aria-label={`${panel} controls`}>
-      {panel === "language" && <label>Interface language<select value={locale} onChange={(event) => onLocale(event.target.value)}><option value="en">English · EN</option><option value="de">Deutsch · DE</option></select></label>}
-      {panel === "settings" && <><label>Theme<select value={theme} onChange={(event) => onTheme(event.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label><label className="header-grid-setting"><input type="checkbox" checked={grid} onChange={(event) => onGrid(event.target.checked)} />Show schematic grid</label></>}
-      {panel === "search" && <><label>Search components from header<input ref={searchInput} type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search the component library" /></label><button type="button" onClick={() => onSearch("")}>Clear search</button></>}
-      <button type="button" onClick={() => setPanel(null)}>Close header panel</button>
-    </section>}
-  </>;
+  );
 }
