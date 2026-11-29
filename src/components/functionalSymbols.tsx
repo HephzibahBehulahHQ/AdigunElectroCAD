@@ -817,12 +817,14 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       </g>;
     })}
   </g>;
+  const monitoringOnGrid = schematicLayout === "grid-monitoring";
   const monitoringLeads = ["safety-light-curtain", "safety-pull-cord", "safety-zero-speed", "safety-earth-leakage"].includes(symbolId) && <>
     <rect x={x - 31} y={cy - 20} width="62" height="44" rx="2" />
-    {["in", "out", "common"].map((id) => {
-      const offset = controlTerminalOffset(symbolId, id)!;
+    {(["in", "out", "common"] as const).map((id) => {
+      const offset = monitoringOnGrid ? gridThreeTerminalControlPins[id] : controlTerminalOffset(symbolId, id)!;
+      const lead = monitoringOnGrid && id === "common" ? `V ${cy + 24}` : `H ${x + Math.sign(offset.x) * 31}`;
       return <path key={id} data-monitoring-lead={id}
-        d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 31}`} />;
+        d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
     })}
   </>;
   if (symbolId === "safety-light-curtain") return <g className={mark}>{monitoringLeads}<path d={`M ${x - 18} ${cy - 16} V ${cy + 16} M ${x + 18} ${cy - 16} V ${cy + 16}`} />{[-8, 0, 8].map((offset) => <path key={offset} d={`M ${x - 13} ${cy + offset} H ${x + 13}`} />)}</g>;
