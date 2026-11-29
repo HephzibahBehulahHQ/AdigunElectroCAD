@@ -14,7 +14,7 @@ import { deviceEnvelope, roundDeviceFace, valvePlanEnvelope } from "../catalog/d
 import { indexComponentCatalog } from "../catalog/catalogSearch";
 import { catalogById, componentLibraryById, componentLibraryCatalog, dolCatalog } from "../catalog/dolCatalog";
 import { canPlaceComponent, createManualWire, duplicateComponentInstance, findOpenPlacement, moveComponentsByGrid, moveComponentsByOffset, nextComponentReference, placementLayout, positionCustomTerminal, reconnectWire, removeComponent, removeWire, renameWire, transformComponent, type ComponentTransform, updateComponentProperty } from "../cad/documentOps";
-import { controlTerminalOffset, initialSchematicSymbolSize, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
+import { controlTerminalOffset, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
 import { schematicGraphicsToSymbolGraphics } from "../cad/userSymbol";
 import { componentPropertyInputType } from "../cad/componentPropertyInput";
 import { cameraBounds, fitDrawingCamera, MAX_FREE_ZOOM, MIN_FREE_ZOOM, unobstructedDrawingBounds, zoomDrawingAt, type DrawingCamera } from "../cad/drawingCamera";
@@ -79,7 +79,7 @@ import { ProjectLibraryPanel } from "../components/ProjectLibraryPanel";
 import { resolveTopLevelMenu, shouldCloseMenuOnPointerLeave, shouldCloseSiblingMenu, shouldPinProjectsMenuOnInteraction } from "./topLevelMenu";
 import type { CircuitDocument, CircuitSheet, ComponentInstance, ElectricalProject, ProjectContinuation, SchematicAnnotation, SchematicGraphic, SchematicGraphicKind, SchematicGraphicPoint, TerminalDefinition, TerminalEndpoint, Wire } from "../types/electrical";
 import { Schematic } from "../components/Schematic";
-import { terminalAnchors, endpointKey, terminalAnchorGridReference, terminalAnchorIndex, terminalGridReference } from "../cad/terminalAnchors";
+import { initialSchematicSymbolSize, terminalAnchors, endpointKey, terminalAnchorGridReference, terminalAnchorIndex, terminalGridReference } from "../cad/terminalAnchors";
 import { ReversingLab } from "../components/ReversingLab";
 import { StarDeltaLab } from "../components/StarDeltaLab";
 

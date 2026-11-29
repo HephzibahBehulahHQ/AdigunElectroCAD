@@ -20,6 +20,26 @@ export function terminalHitRadius(anchor: TerminalAnchor, siblings: readonly Ter
   const nearest = siblings.reduce((distance, other) => other === anchor ? distance : Math.min(distance, Math.hypot(other.x - anchor.x, other.y - anchor.y)), Infinity);
   return Math.max(1, Math.min(14 / zoom, nearest / 2 - .25));
 }
+
+const initialSymbolSizes = new Map<string, number>();
+
+export function initialSchematicSymbolSize(definitionId: string): number {
+  const cached = initialSymbolSizes.get(definitionId);
+  if (cached !== undefined) return cached;
+  const definition = catalogById.get(definitionId);
+  if (!definition || definition.terminals.length < 3) return 1;
+  const pins = terminalAnchors({
+    id: "placement-size", name: "", description: "", revision: 1, wires: [],
+    components: [{ id: "sample", definitionId, reference: "", x: 0, y: 0, rotation: 0, properties: definition.propertiesSchema }],
+  });
+  let pitch = Infinity;
+  for (const [index, pin] of pins.entries()) {
+    for (const other of pins.slice(index + 1)) pitch = Math.min(pitch, Math.hypot(pin.x - other.x, pin.y - other.y));
+  }
+  const size = Math.max(1, Math.min(2, 20 / pitch));
+  initialSymbolSizes.set(definitionId, size);
+  return size;
+}
 export function terminalAnchors(document: CircuitDocument): TerminalAnchor[] {
   const anchors: TerminalAnchor[] = document.id === "reference-dol-motor-starter" ? [
     anchor("supply", "l1", 165, 100), anchor("supply", "l2", 255, 100), anchor("supply", "l3", 345, 100), anchor("supply", "pe", 445, 100),

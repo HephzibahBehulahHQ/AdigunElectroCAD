@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { catalogById, componentCatalog, componentLibraryById, componentLibraryCatalog } from "../src/catalog/dolCatalog";
 import { canConnectTerminals } from "../src/electrical/topology";
-import { terminalAnchors } from "../src/cad/terminalAnchors";
+import { initialSchematicSymbolSize, terminalAnchors } from "../src/cad/terminalAnchors";
 import { FunctionalSymbol } from "../src/components/functionalSymbols";
 import type { CircuitDocument } from "../src/types/electrical";
 
@@ -38,6 +38,12 @@ it("audits rendering and terminal identity across selectable and stored definiti
       new Set(anchors.map(({ x, y }) => `${x},${y}`)).size === anchors.length) row.anchorMatch++;
     else badAnchors.push(definition.id);
     const [component] = document.components;
+    if (selectable.has(definition.id) && anchors.length >= 3) {
+      const placed = terminalAnchors({ ...document, components: [{ ...component, size: initialSchematicSymbolSize(definition.id) }] });
+      const pitch = Math.min(...placed.flatMap((pin, index) =>
+        placed.slice(index + 1).map(other => Math.hypot(pin.x - other.x, pin.y - other.y))));
+      expect(pitch, definition.id).toBeGreaterThanOrEqual(20 - 1e-8);
+    }
     const rotated = terminalAnchors({ ...document, components: [
       { ...component, x: 360, y: 420, size: 1.5, rotation: 90, mirrored: true },
     ] });
