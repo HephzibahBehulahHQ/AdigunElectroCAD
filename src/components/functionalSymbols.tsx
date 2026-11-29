@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -31,7 +31,7 @@ export function hasDedicatedFunctionalSymbol(symbolId: string) {
   return ["pushbutton-no", "pushbutton-nc", "control-supply", "contactor-3p", "breaker", "breaker-3p", "overload", "overload-3p", "supply-ac", "supply-3p", "motor-3p", "motor-3phase", "power-supply", "power-supply-01", "starter", "relay", "fuse", "transformer", "plc-io", "vfd", "timer", "switch", "terminal", "actuator", "meter", "sensor"].includes(symbolId) || symbolId === "motor" || symbolId.startsWith("supply-ac-") || (symbolId.startsWith("motor-") && !symbolId.startsWith("motor-ac-")) || symbolId.startsWith("breaker-") || symbolId.startsWith("starter-") || symbolId.startsWith("relay-") || symbolId.startsWith("fuse-") || symbolId.startsWith("transformer-") || symbolId.startsWith("plc-io-") || symbolId.startsWith("vfd-") || symbolId.startsWith("timer-") || symbolId.startsWith("switch-") || symbolId.startsWith("terminal-") || symbolId.startsWith("actuator-") || symbolId.startsWith("meter-") || /^(logic|sensor|signal|pneumatic|hydraulic|hvac|solar|safety|panel|cable|user)-/.test(symbolId);
 }
 
-export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName, showIndicatorTerminalLabels = true, schematicLayout }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string; showIndicatorTerminalLabels?: boolean; schematicLayout?: ComponentInstance["schematicLayout"] }) {
+export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName, showIndicatorTerminalLabels = true, schematicLayout, hasNcAuxiliary = false }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string; showIndicatorTerminalLabels?: boolean; schematicLayout?: ComponentInstance["schematicLayout"]; hasNcAuxiliary?: boolean }) {
   const disconnector = /^switch-disconnector-([1-4])p$/.exec(symbolId);
   if (disconnector) {
     const poles = Number(disconnector[1]);
@@ -378,13 +378,30 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   }
   if (symbolId === "contactor-3p") {
     const energized = properties.energized === true;
+    const grid = schematicLayout === "grid-contactor";
+    const poles = grid ? [1, 2, 3].map(index => gridContactorTerminalPosition(`l${index}-in`)) : undefined;
+    const coil = grid ? gridContactorTerminalPosition("a1") : undefined;
     return <g className={mark} aria-label="Three-pole contactor" data-state={energized ? "energized" : "de-energized"}>
+      {poles && coil ? <>
+        <path d={`M ${x + poles[0].x} ${y - 1} H ${x + poles[2].x}`} strokeDasharray="3 4" data-mechanical-link="" />
+        {poles.map(pole => <path key={pole.x} data-contactor-main="" d={poleContactPath(x + pole.x, y, energized, -pole.y)} />)}
+        <path data-contactor-coil="" d={`M ${x + coil.x} ${y + coil.y} V ${y - 9} M ${x + coil.x} ${y + 9} V ${y - coil.y}`} />
+        <rect x={x + coil.x - 4} y={y - 9} width="8" height="18" />
+        {(["13", ...(hasNcAuxiliary ? ["21"] : [])]).map(id => {
+          const terminal = gridContactorTerminalPosition("aux-" + id);
+          const pinX = x + terminal.x;
+          const closed = id === "13" ? energized : !energized;
+          return <path key={id} data-contactor-aux={id} data-state={closed ? "closed" : "open"}
+            d={`M ${pinX} ${y + terminal.y} V ${y - 5} L ${pinX + (closed ? 0 : -7)} ${y + 5} M ${pinX} ${y + 5} V ${y - terminal.y}`} />;
+        })}
+      </> : <>
       <path d={`M ${x - 32} ${y - 1} H ${x + 32}`} strokeDasharray="3 4" />
       {[-32, 0, 32].map(offset => <path key={offset} d={poleContactPath(x + offset, y, energized)} />)}
       <path d={`M ${x - 47} ${y - 12} V ${y - 9} M ${x - 47} ${y + 9} V ${y + 12}
         M ${x + 47} ${y - 12} V ${y - 5} L ${x + (energized ? 47 : 42)} ${y + 5}
         M ${x + 47} ${y + 5} V ${y + 12}`} />
       <rect x={x - 51} y={y - 9} width="8" height="18" />
+      </>}
     </g>;
   }
   if (["pushbutton-no", "pushbutton-nc", "logic-no", "logic-nc"].includes(symbolId)) {

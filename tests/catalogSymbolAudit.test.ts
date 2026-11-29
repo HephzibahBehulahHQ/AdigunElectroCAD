@@ -102,6 +102,17 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(gridMarkup).toMatch(new RegExp(`data-vovg-grid-lead="${pin.endpoint.terminalId}" d="[^"]*(?:V ${pin.y}|H ${pin.x})"`));
         }
       }
+      if (layout === "grid-contactor") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.every(pin => pin.x % 20 === 0 && pin.y % 20 === 0), definition.id).toBe(true);
+        const gridMarkup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, properties: definition.propertiesSchema, x: 0, y: 0, schematicLayout: layout, hasNcAuxiliary: anchors.some(pin => pin.endpoint.terminalId === "aux-21"),
+        }));
+        expect(gridMarkup.match(/data-contactor-main/g)).toHaveLength(3);
+        expect(gridMarkup).toContain('data-contactor-coil=""');
+        expect(gridMarkup).toContain('data-contactor-aux="13" data-state="open"');
+        expect(gridMarkup.includes('data-contactor-aux="21" data-state="closed"')).toBe(anchors.some(pin => pin.endpoint.terminalId === "aux-21"));
+      }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
         expect(gridPlaced.map(pin => pin.endpoint)).toEqual(placed.map(pin => pin.endpoint));
