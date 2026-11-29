@@ -264,3 +264,7 @@ In production Studio release `2ed88b8`, the browser checked the four rendered le
 ### Safety relay lead alignment
 
 In production Studio release `adc136c`, all five drawn leads on the generic dual-channel relay and all sixteen on the Pilz PNOZ X2.7P met their named wiring anchors. [Safety relay lead alignment in Studio](evidence/engineering/engineering-safety-relay-lead-alignment.png)
+
+### Distribution board
+
+In production Studio release `cd19a6e`, the distribution board showed four leads. The browser verified that L1, L2, L3 and protective earth each met its named wiring anchor. [Distribution board in Studio](evidence/engineering/engineering-distribution-board-lead-alignment.png)
