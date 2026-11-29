@@ -162,6 +162,7 @@ export function App() {
   const [selectedContinuationId, setSelectedContinuationId] = useState("");
   const [draggedSheetId, setDraggedSheetId] = useState("");
   const [componentContextMenu, setComponentContextMenu] = useState<{ componentId: string; x: number; y: number } | null>(null);
+  const [quickInspector, setQuickInspector] = useState<{ sheetId: string; componentId: string; x: number; y: number } | null>(null);
   const [wireRouteEditId, setWireRouteEditId] = useState("");
   const [selectedAnnotationId, setSelectedAnnotationId] = useState("");
   const [annotationMode, setAnnotationMode] = useState(false);
@@ -2323,7 +2324,32 @@ export function App() {
           </div>
         </aside>
 
-        <section ref={drawingAreaRef} className="drawing-area" aria-label={`${activeSheet.name} schematic canvas`} onKeyDown={event => {
+        {quickInspector && quickInspector.sheetId === activeSheet.id && selectedComponent?.id === quickInspector.componentId &&
+          <div className="quick-component-inspector" role="dialog" aria-label="Quick component properties"
+            style={{ left: quickInspector.x, top: quickInspector.y }}
+            onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setQuickInspector(null); } }}>
+            <button type="button" aria-label="Close quick properties" onClick={() => setQuickInspector(null)}>×</button>
+            <label>Designator<input autoFocus key={selectedComponent.id + selectedComponent.reference}
+              defaultValue={selectedComponent.reference} maxLength={12}
+              onBlur={event => { if (event.currentTarget.value !== selectedComponent.reference) updateReference(event.currentTarget.value); }}
+              onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>
+            {Object.entries(catalogById.get(selectedComponent.definitionId)?.propertiesSchema ?? {})
+              .filter(([property, value]) => typeof value === "number" && !property.startsWith("runtime"))
+              .slice(0, 1).map(([property, initial]) => {
+                const value = String(selectedComponent.properties[property] ?? initial);
+                return <label key={property}>{formatPropertyLabel(property)}<input key={value} defaultValue={value} inputMode="decimal"
+                  onBlur={event => { if (event.currentTarget.value !== value && !updateSelectedProperty(property, event.currentTarget.value)) event.currentTarget.value = value; }}
+                  onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>;
+              })}
+          </div>}
+        <section ref={drawingAreaRef} className="drawing-area" aria-label={`${activeSheet.name} schematic canvas`} onDoubleClick={event => {
+          if (!selectedComponent || isReferenceSheet || wireMode || graphicMode || annotationMode || placementDefinitionId ||
+            !(event.target instanceof SVGElement && event.target.closest(".schematic-component.selected"))) return;
+          setQuickInspector({ sheetId: activeSheet.id, componentId: selectedComponent.id,
+            x: Math.max(8, Math.min(event.clientX + 12, window.innerWidth - 256)),
+            y: Math.max(8, Math.min(event.clientY + 12, window.innerHeight - 220)) });
+          setRightPanelOpen(false);
+        }} onKeyDown={event => {
           if (!event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
             event.key.toLowerCase() === "f" && event.target instanceof SVGElement && event.target.closest("svg.schematic")) {
             event.preventDefault();
