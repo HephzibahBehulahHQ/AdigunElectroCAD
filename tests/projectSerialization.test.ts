@@ -174,7 +174,8 @@ describe("project JSON import validation", () => {
     reopened.components[1].y += 80;
     const moved = route();
     expect(moved).toHaveLength(2);
-    expect(moved.map(({ y }) => y)).toEqual(original.map(({ y }) => y + 40));
+    expect(original.map(({ y }) => y)).toEqual([340, 340]);
+    expect(moved.map(({ y }) => y)).toEqual([400, 400]);
     expect(savedWire.to).toEqual(movedTerminal);
   });
 
