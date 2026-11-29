@@ -286,3 +286,7 @@ The live Studio comparison uses a single test conductor from U/T1 on one drive t
 **File → Save locally**, a page reload and **File → Load local save** restored the route and the connected terminal coordinates. Moving the drive again shifted the trunk to X 600. The anchor regression checks that a 90° rotation swaps the side and PE routing axes while retaining terminal IDs.
 
 [Before](evidence/engineering/engineering-vfd-pin-approach-before.png) · [After](evidence/engineering/engineering-vfd-pin-approach-after.png) · [Reopened and moved](evidence/engineering/engineering-vfd-pin-approach-reopened.png)
+
+### Rotated Festo valve coil
+
+In production Studio release `ef23926`, a test conductor left the unrotated Festo VOVG coil horizontally and reached the coil on the valve rotated 90° vertically. The browser compared both SVG path endpoints to their X1.1 terminal markers in screen coordinates. Undo removed the wire and Redo restored the same path. [Rotated valve coil in Studio](evidence/engineering/engineering-festo-rotated-coil.png)
