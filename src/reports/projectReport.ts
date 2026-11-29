@@ -124,7 +124,7 @@ type PanelShape = {
   bounds: { left: number; top: number; right: number; bottom: number };
 };
 
-type PanelCutoutLine = Pick<PanelShape, "kind" | "bounds"> & { name: string; sheet?: string };
+type PanelCutoutLine = Pick<PanelShape, "kind" | "bounds"> & { name: string; sheet?: string; datum?: { name: string; x: number; y: number } };
 
 function panelShape(graphic: SchematicGraphic): (PanelShape & { id: string; name: string }) | undefined {
   if (graphic.kind !== "rectangle" && graphic.kind !== "ellipse" && graphic.kind !== "polygon") return undefined;
@@ -318,11 +318,22 @@ function panelCutouts(document: CircuitDocument) {
   });
 }
 
-function panelBoundaries(document: CircuitDocument): PanelShape["bounds"][] {
+function panelBoundaryShapes(document: CircuitDocument) {
   return (document.graphics ?? []).flatMap(graphic => {
     const shape = panelShape(graphic);
-    return graphic.panelBoundary && shape?.kind === "rectangle" ? [shape.bounds] : [];
+    return graphic.panelBoundary && shape?.kind === "rectangle" ? [shape] : [];
   });
+}
+
+function panelBoundaries(document: CircuitDocument): PanelShape["bounds"][] {
+  return panelBoundaryShapes(document).map(panel => panel.bounds);
+}
+
+function panelCutoutDatum(cutout: PanelShape, panels: ReturnType<typeof panelBoundaryShapes>): PanelCutoutLine["datum"] {
+  const containing = panels.filter(panel => !outsidePanelBounds(cutout.bounds, [panel.bounds]));
+  if (containing.length !== 1) return undefined;
+  const [panel] = containing;
+  return { name: panel.name, x: panel.bounds.left, y: panel.bounds.top };
 }
 
 function outsidePanelBounds(bounds: PanelShape["bounds"], panels: readonly PanelShape["bounds"][]): boolean {
@@ -397,6 +408,7 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
 
   const openings = panelCutouts(document);
   const cutouts = openings.filter(hasOpeningArea);
+  const cutoutPanels = panelBoundaryShapes(document);
   const emptyOpeningWarnings: TopologyIssue[] = openings.filter(opening => !hasOpeningArea(opening)).map(opening => ({
     severity: "warning", code: "panel-cutout-zero-area", drawingTarget: { graphicId: opening.id },
     message: `${opening.name} has no opening area. Edit its geometry to include it in the cutout schedule.`,
@@ -411,7 +423,7 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
       draftingColor: resolveDraftingStyle(wire, document.draftingLayers).draftingColor,
     })),
     terminals: [...terminals.values()].sort((left, right) => left.reference.localeCompare(right.reference) || left.terminal.localeCompare(right.terminal)),
-    cutouts,
+    cutouts: cutouts.map(cutout => ({ ...cutout, datum: panelCutoutDatum(cutout, cutoutPanels) })),
     validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document, definitions), ...emptyOpeningWarnings, ...panelCutoutWarnings(document, cutouts, definitions)],
   };
 }
@@ -440,11 +452,17 @@ export function reportCsv(report: ProjectReport, section: ReportSection): string
 
 export function panelCutoutTable(report: ProjectReport): { headers: string[]; rows: string[][] } {
   const columns = ["Opening", "Shape", "Bounds centre X (mm)", "Bounds centre Y (mm)", "Width (mm)", "Height (mm)"];
+  const hasDatum = report.cutouts.some(cutout => cutout.datum);
+  if (hasDatum) columns.push("Panel datum", "Centre from left (mm)", "Centre from top (mm)");
+  const format = (value: number) => String(Number(value.toFixed(4)));
   return {
     headers: report.projectWide ? ["Sheet", ...columns] : columns,
-    rows: report.cutouts.map(({ name, kind, sheet, bounds: { left, right, top, bottom } }) => {
-      const dimensions = [(left + right) / 2, (top + bottom) / 2, right - left, bottom - top].map(value => String(Number(value.toFixed(4))));
+    rows: report.cutouts.map(({ name, kind, sheet, datum, bounds: { left, right, top, bottom } }) => {
+      const x = (left + right) / 2;
+      const y = (top + bottom) / 2;
+      const dimensions = [x, y, right - left, bottom - top].map(format);
       const row = [name, kind, ...dimensions];
+      if (hasDatum) row.push(...(datum ? [datum.name, format(x - datum.x), format(y - datum.y)] : ["", "", ""]));
       return report.projectWide ? [sheet ?? "", ...row] : row;
     }),
   };
