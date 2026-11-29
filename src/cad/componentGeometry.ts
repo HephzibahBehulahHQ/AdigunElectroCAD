@@ -13,6 +13,14 @@ export const gridFinderRelayPins = {
   "11": { x: 20, y: -40 }, "12": { x: 0, y: 40 }, "14": { x: 40, y: 40 },
 };
 
+export function gridInterfaceRelayPin(id: string) {
+  if (id === "a1" || id === "a2") return gridFinderRelayPins[id];
+  const contact = /^([1-3])([124])$/.exec(id);
+  if (!contact) return undefined;
+  const pin = gridFinderRelayPins[`1${contact[2]}` as "11" | "12" | "14"];
+  return { x: pin.x + (Number(contact[1]) - 1) * 60, y: pin.y };
+}
+
 export const gridFourWireBridgePins = {
   "exc-plus": { x: -60, y: -40 }, "exc-minus": { x: -60, y: 40 },
   signal: { x: 60, y: 0 }, "signal-minus": { x: -60, y: 0 },
@@ -58,6 +66,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === "terminal-m12-male-5" || symbolId === "terminal-double-level") return "grid-terminal-block";
   if (symbolId === "sensor-ct-window") return "grid-window-ct";
   if (symbolId === "relay-finder-3851") return "grid-finder-relay";
+  if (simulationModelId === "catalog-interface-relay") return "grid-interface-relay";
   if (symbolId === sm1223SymbolId) return "grid-sm1223";
   if (simulationModelId === "catalog-fuse-switch") return "grid-fuse";
   if (symbolId === "motor-3p") return "grid-induction-motor";
@@ -229,6 +238,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
+  if (layout === "grid-interface-relay") return gridInterfaceRelayPin(terminal.id);
   if (layout === "grid-finder-relay") return gridFinderRelayPins[terminal.id as keyof typeof gridFinderRelayPins];
   if (layout === "grid-four-wire-bridge") return gridFourWireBridgePins[terminal.id as keyof typeof gridFourWireBridgePins];
   if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
