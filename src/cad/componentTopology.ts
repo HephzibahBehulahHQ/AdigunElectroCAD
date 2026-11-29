@@ -50,18 +50,21 @@ function sameTerminals(left: TerminalDefinition[], right: TerminalDefinition[]):
   });
 }
 
-/** Apply a generic profile's new terminal set and discard wires on removed pins. */
+/** Apply a generic profile only when the existing connections can keep their terminal IDs. */
 export function applyGenericTopologyTerminals(
   document: CircuitDocument,
   componentId: string,
   baseTerminals: TerminalDefinition[],
   nextTerminals: TerminalDefinition[],
-): { document: CircuitDocument; removedWireCount: number } {
-  const validIds = new Set(nextTerminals.map((terminal) => terminal.id));
-  const wires = document.wires.filter((wire) =>
-    !((wire.from.componentId === componentId && !validIds.has(wire.from.terminalId))
-      || (wire.to.componentId === componentId && !validIds.has(wire.to.terminalId))),
-  );
+  connectedTerminals: ReadonlySet<string>,
+): { document: CircuitDocument; reason?: string } {
+  const component = document.components.find(item => item.id === componentId);
+  const current = component?.customTerminals ?? baseTerminals;
+  const affected = current.filter(pin => connectedTerminals.has(pin.id) &&
+    !nextTerminals.some(next => next.id === pin.id && next.kind === pin.kind && next.direction === pin.direction));
+  if (affected.length) {
+    return { document, reason: `Reconnect or disconnect ${affected.map(pin => pin.label).join(", ")} before changing this terminal configuration.` };
+  }
   const components = document.components.map((component) => {
     if (component.id !== componentId) return component;
     const next = { ...component };
@@ -69,8 +72,5 @@ export function applyGenericTopologyTerminals(
     else next.customTerminals = nextTerminals;
     return next;
   });
-  return {
-    document: { ...document, components, wires },
-    removedWireCount: document.wires.length - wires.length,
-  };
+  return { document: { ...document, components } };
 }
