@@ -29,6 +29,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
   if (/^(?:hvac-(?:heater|fan|chiller)|panel-(?:heater|fan))$/.test(symbolId)) return "grid-climate-power";
+  if (/^safety-(?:light-curtain|pull-cord|zero-speed|earth-leakage)$/.test(symbolId)) return "grid-monitoring";
   if (/^hvac-(?:thermostat|humidistat|damper)$/.test(symbolId)) return "grid-hvac-control";
   if (symbolId === "pneumatic-compressor") return "grid-compressor";
   if (symbolId === "pneumatic-frl") return "grid-pneumatic-control";
@@ -82,7 +83,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
     return pins[terminal.id as keyof typeof pins];
   }
   if (layout === "grid-powered-sensor") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
-  if (layout === "grid-logic-control" || layout === "grid-signal-converter" || layout === "grid-hvac-control") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
+  if (layout === "grid-logic-control" || layout === "grid-signal-converter" || layout === "grid-hvac-control" || layout === "grid-monitoring") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
   if (layout === "grid-three-phase-supply") {
     if (terminal.id === "pe") return { x: gridSupplyEarthX, y: 0 };
