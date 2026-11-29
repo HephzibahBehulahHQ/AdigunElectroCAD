@@ -8,6 +8,10 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridM12PinOffset = 20;
+export const gridDoubleLevelReach = 60;
+export const gridDoubleLevelOffset = 20;
+
 export const gridTemperatureProbeReach = 60;
 
 export const gridTransformerReach = 60;
@@ -39,6 +43,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === "motor-sureservo2-absolute") return "grid-servo";
   if (/^motor-(?:bodine-psc|bodine-pmdc|stepper-bipolar)$/.test(symbolId)) return "grid-wired-motor";
   if (simulationModelId === "catalog-control-transformer") return "grid-transformer";
+  if (symbolId === "terminal-m12-male-5" || symbolId === "terminal-double-level") return "grid-terminal-block";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -129,6 +134,13 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-terminal-block" && terminal.position) {
+    const connector = symbolId === "terminal-m12-male-5";
+    return {
+      x: Math.sign(terminal.position.x) * (connector ? gridM12PinOffset : gridDoubleLevelReach),
+      y: Math.sign(terminal.position.y) * (connector ? gridM12PinOffset : gridDoubleLevelOffset),
+    };
+  }
   if (layout === "grid-temperature-probe" && (terminal.id === "common" || terminal.id === "signal")) return { x: terminal.id === "common" ? -gridTemperatureProbeReach : gridTemperatureProbeReach, y: 0 };
   if (layout === "grid-transformer" && /^[ps][12]$/.test(terminal.id)) {
     return { x: terminal.id[0] === "p" ? -gridTransformerReach : gridTransformerReach,

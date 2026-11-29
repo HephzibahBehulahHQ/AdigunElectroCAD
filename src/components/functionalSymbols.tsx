@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -199,17 +199,23 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <path d={`M ${x - 20} ${y - 10} q 16 5 0 10 q -16 5 0 10 M ${x} ${y} H ${plunger} M ${plunger} ${y - 8} V ${y + 8}${spring ? ` M ${x + 27} ${y - 10} l 4 5 l -8 5 l 8 5 l -4 5` : ""}`} />
     </g>;
   }
+  const terminalBlockOnGrid = schematicLayout === "grid-terminal-block";
+  const matingPinOffset = terminalBlockOnGrid ? gridM12PinOffset : 22;
   if (symbolId === "terminal-m12-male-5") return <g className={mark} aria-label="Five-pin M12 male mating face">
     <path data-connector-key="" d={`M ${x - 6} ${y + 38} A 39 39 0 1 1 ${x + 6} ${y + 38} v -6 h -12 z`} />
-    {[[-22, 22], [22, 22], [22, -22], [-22, -22], [0, 0]].map(([dx, dy], index) =>
-      <circle key={index} data-connector-pin={index + 1} cx={x + dx} cy={y + dy} r={3} />)}
+    {[[-1, 1], [1, 1], [1, -1], [-1, -1], [0, 0]].map(([dx, dy], index) =>
+      <circle key={index} data-connector-pin={index + 1} cx={x + dx * matingPinOffset} cy={y + dy * matingPinOffset} r={3} />)}
   </g>;
-  if (symbolId === "terminal-double-level") return <g className={mark} aria-label="Double-level terminal with isolated upper and lower conductors">
-    {[-14, 14].map(offset => <g key={offset} data-terminal-level={offset < 0 ? "upper" : "lower"}>
-      <path d={`M ${x - 42} ${y + offset} h 84`} />
-      <circle cx={x} cy={y + offset} r={3} fill="currentColor" />
-    </g>)}
-  </g>;
+  if (symbolId === "terminal-double-level") {
+    const reach = terminalBlockOnGrid ? gridDoubleLevelReach : 42;
+    const pitch = terminalBlockOnGrid ? gridDoubleLevelOffset : 14;
+    return <g className={mark} aria-label="Double-level terminal with isolated upper and lower conductors">
+      {[-pitch, pitch].map(offset => <g key={offset} data-terminal-level={offset < 0 ? "upper" : "lower"}>
+        <path d={`M ${x - reach} ${y + offset} h ${2 * reach}`} />
+        <circle cx={x} cy={y + offset} r={3} fill="currentColor" />
+      </g>)}
+    </g>;
+  }
   if (symbolId === "terminal-power-junction") return <g className={mark} aria-label="Common power conductor junction">
     <circle data-power-junction="" cx={x} cy={y} r={4} fill="currentColor" />
   </g>;
