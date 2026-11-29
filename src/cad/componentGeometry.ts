@@ -13,10 +13,23 @@ export function defaultSchematicLayout(symbolId: string): ComponentInstance["sch
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
   if (symbolId.startsWith("pneumatic-vovg-")) return "grid-vovg";
+  if (symbolId === "contactor-3p") return "grid-contactor";
+}
+
+export function gridContactorTerminalPosition(id: string) {
+  const main = /^l([123])-(in|out)$/.exec(id);
+  if (main) return { x: (Number(main[1]) - 2) * 40, y: main[2] === "in" ? -40 : 40 };
+  const auxiliaries: Record<string, { x: number; y: number }> = {
+    a1: { x: -60, y: -20 }, a2: { x: -60, y: 20 },
+    "aux-13": { x: 60, y: -20 }, "aux-14": { x: 60, y: 20 },
+    "aux-21": { x: 80, y: -20 }, "aux-22": { x: 80, y: 20 },
+  };
+  return auxiliaries[id];
 }
 
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], symbolId: string, terminal: TerminalDefinition) {
   if (!layout || layout !== defaultSchematicLayout(symbolId)) return undefined;
+  if (layout === "grid-contactor") return gridContactorTerminalPosition(terminal.id);
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
