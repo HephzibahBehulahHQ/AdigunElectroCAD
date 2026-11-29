@@ -706,7 +706,15 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "safety-earth-leakage") return <g className={mark}>{monitoringLeads}<circle cx={x} cy={cy - 3} r="11" /><path d={`M ${x} ${cy + 8} V ${cy + 16} M ${x - 9} ${cy + 16} H ${x + 9} M ${x - 5} ${cy + 20} H ${x + 5}`} /></g>;
 
   if (symbolId === "panel-busbar") return <g className={mark}>{[-8, 0, 8].map((offset) => <path key={offset} d={`M ${x - 27} ${cy + offset} H ${x + 27}`} />)}<path d={`M ${x - 20} ${cy + 16} H ${x + 20}`} /></g>;
-  if (symbolId === "panel-distribution") return <g className={mark}><rect x={x - 24} y={cy - 15} width="48" height="30" rx="3" />{[-9, 0, 9].map((offset) => <path key={offset} d={`M ${x - 17} ${cy + offset} H ${x + 17}`} />)}</g>;
+  if (symbolId === "panel-distribution") return <g className={mark} aria-label="Distribution board">
+    <rect x={x - 24} y={cy - 15} width="48" height="30" rx="3" />
+    {["l1", "l2", "l3", "pe"].map((id) => {
+      const offset = controlTerminalOffset("panel-distribution-board", id)!;
+      return <path key={id} data-distribution-board-lead={id}
+        d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 24}`} />;
+    })}
+    {[-9, 0, 9].map((offset) => <path key={offset} d={`M ${x - 17} ${cy + offset} H ${x + 17}`} />)}
+  </g>;
   if (symbolId === "panel-enclosure") return <g className={mark} aria-label="Panel enclosure">
     <rect x={x - 30} y={cy - 22} width={60} height={44} />
     <rect x={x - 25} y={cy - 17} width={50} height={34} />
