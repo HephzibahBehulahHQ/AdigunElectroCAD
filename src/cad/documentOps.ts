@@ -1,5 +1,6 @@
 import type { CircuitDocument, ComponentInstance, TerminalEndpoint, Wire } from "../types/electrical";
 import { componentFootprint, componentFootprintsOverlap, instanceFootprint, maxSchematicSymbolSize, panelHardwareDimensions } from "./componentGeometry";
+import { defaultDrawingGrid, snapDrawingCoordinate } from "./drawingGrid";
 
 export type PlacementLayout = "reference" | "free" | "millimetres";
 type PlacementView = { x: number; y: number; width: number; height: number };
@@ -265,7 +266,11 @@ export function pasteComponentSelection(document: CircuitDocument, clipboard: Co
   const ids = new Map(clipboard.components.map(({ id }, index) => [id, `${prefix}-component-${index}`]));
   const wireIds = new Map(clipboard.wires.map(({ id }, index) => [id, `${prefix}-wire-${index}`]));
   const availableLayers = new Set(document.draftingLayers?.filter(layer => !layer.locked && !layer.hidden).map(layer => layer.id));
-  for (const [dx, dy] of duplicatePlacementOffsets()) {
+  const grid = document.drawingGrid ?? defaultDrawingGrid;
+  const anchor = clipboard.components[0];
+  for (const [offsetX, offsetY] of duplicatePlacementOffsets(grid.snapEnabled ? Math.max(40, grid.snapSpacing) : 40)) {
+    const dx = grid.snapEnabled ? snapDrawingCoordinate(anchor.x + offsetX, grid.snapSpacing) - anchor.x : offsetX;
+    const dy = grid.snapEnabled ? snapDrawingCoordinate(anchor.y + offsetY, grid.snapSpacing) - anchor.y : offsetY;
     const placed: ComponentInstance[] = [];
     for (const source of clipboard.components) {
       const candidate = { ...source, id: ids.get(source.id)!, x: source.x + dx, y: source.y + dy,
@@ -290,9 +295,10 @@ export function pasteComponentSelection(document: CircuitDocument, clipboard: Co
   return null;
 }
 
-function duplicatePlacementOffsets() {
+function duplicatePlacementOffsets(step = 40) {
   const offsets: Array<[number, number]> = [];
-  for (let distance = 40; distance <= 400; distance += 40) {
+  for (let index = 1; index <= 10; index++) {
+    const distance = step * index;
     offsets.push([distance, distance], [0, distance], [-distance, distance], [distance, 0], [-distance, 0], [0, -distance], [distance, -distance], [-distance, -distance]);
   }
   return offsets;
