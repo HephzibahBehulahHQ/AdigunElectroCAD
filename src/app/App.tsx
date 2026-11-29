@@ -14,7 +14,7 @@ import { deviceEnvelope, roundDeviceFace, valvePlanEnvelope } from "../catalog/d
 import { indexComponentCatalog } from "../catalog/catalogSearch";
 import { catalogById, componentLibraryById, componentLibraryCatalog, dolCatalog } from "../catalog/dolCatalog";
 import { canPlaceComponent, createManualWire, duplicateComponentInstance, findOpenPlacement, moveComponentsByGrid, moveComponentsByOffset, nextComponentReference, placementLayout, positionCustomTerminal, reconnectWire, removeComponent, removeWire, renameWire, transformComponent, type ComponentTransform, updateComponentProperty } from "../cad/documentOps";
-import { controlTerminalOffset, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
+import { controlTerminalOffset, initialSchematicSymbolSize, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
 import { schematicGraphicsToSymbolGraphics } from "../cad/userSymbol";
 import { componentPropertyInputType } from "../cad/componentPropertyInput";
 import { cameraBounds, fitDrawingCamera, MAX_FREE_ZOOM, MIN_FREE_ZOOM, unobstructedDrawingBounds, zoomDrawingAt, type DrawingCamera } from "../cad/drawingCamera";
@@ -1340,7 +1340,8 @@ export function App() {
     const saved = customComponentsById.get(definitionId);
     if (saved && isReferenceSheet) { setNotice("Place custom components on a free sheet."); return; }
     const candidate = saved ? [...movableComponents, saved] : movableComponents;
-    if (!canPlaceComponent(candidate, saved?.id ?? "", x, y, saved?.definitionId ?? definition.id, undefined, placementLayout(document))) {
+    const size = saved ? saved.size : !isReferenceSheet && drawingGrid.units !== "mm" ? initialSchematicSymbolSize(definition.id) : undefined;
+    if (!canPlaceComponent(candidate, saved?.id ?? "", x, y, saved?.definitionId ?? definition.id, size, placementLayout(document))) {
       setNotice(`There is not enough clear space at that position for ${definition.name}. Drop it in another open area.`);
       return;
     }
@@ -1356,6 +1357,7 @@ export function App() {
       x,
       y,
       rotation: saved?.rotation ?? 0,
+      ...(size !== undefined && size !== 1 ? { size } : {}),
       properties: { ...definition.propertiesSchema },
     };
     updateDocument({ ...document, components: [...document.components, instance], revision: document.revision + 1 });
@@ -1370,7 +1372,8 @@ export function App() {
     const placementView = freeView && unobstructedDrawingBounds(freeView, currentZoom);
     const saved = customComponentsById.get(selectedDefinition.id);
     if (saved && isReferenceSheet) { setNotice("Place custom components on a free sheet."); return; }
-    const placement = findOpenPlacement(movableComponents, placementLayout(document), saved?.definitionId ?? selectedDefinition.id, placementView, saved);
+    const size = saved ? saved.size : !isReferenceSheet && drawingGrid.units !== "mm" ? initialSchematicSymbolSize(selectedDefinition.id) : undefined;
+    const placement = findOpenPlacement(movableComponents, placementLayout(document), saved?.definitionId ?? selectedDefinition.id, placementView, saved, size);
     if (!placement) {
       if (!isReferenceSheet) {
         activateSelectTool();

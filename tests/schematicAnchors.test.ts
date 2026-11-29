@@ -4,12 +4,25 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { catalogById, componentLibraryCatalog } from "../src/catalog/dolCatalog";
 import { PlacedSymbol, Schematic, SixTerminalWindings } from "../src/components/Schematic";
 import { terminalAnchors, terminalGridReference, terminalHitRadius } from "../src/cad/terminalAnchors";
-import { componentFootprint, instanceFootprint } from "../src/cad/componentGeometry";
+import { componentFootprint, initialSchematicSymbolSize, instanceFootprint } from "../src/cad/componentGeometry";
 import { componentsInStackOrder, reorderComponents } from "../src/cad/componentStack";
 import { moveComponent, transformComponent } from "../src/cad/documentOps";
 import { orthogonalWirePath } from "../src/cad/wirePath";
 import { transformFromHandle } from "../src/components/ComponentTransformHandles";
 import { parseProjectJson } from "../src/projects/projectSerialization";
+
+it("gives new generic PLC placements 20-unit pin spacing while preserving legacy anchor coordinates", () => {
+  const definitionId = "generic.iec.plc-digital-io";
+  const component = { id: "plc", definitionId, reference: "PLC1", x: 0, y: 0, rotation: 0 as const, properties: {} };
+  const document = { id: "plc-pitch", name: "PLC pitch", description: "", revision: 1, components: [component], wires: [] };
+  const pitch = (sheet: typeof document) => {
+    const anchors = terminalAnchors(sheet);
+    return anchors.find(item => item.endpoint.terminalId === "in-1")!.y - anchors.find(item => item.endpoint.terminalId === "in-0")!.y;
+  };
+  const placed = { ...component, size: initialSchematicSymbolSize(definitionId) };
+  expect(pitch(document)).toBe(15);
+  expect(pitch({ ...document, components: [placed] })).toBeCloseTo(20);
+});
 import { createAnalogLevelProject } from "../src/projects/analogLevelProject";
 import { createMotorFeederWorkbook } from "../src/projects/motorFeederWorkbook";
 import type { ProjectContinuation } from "../src/types/electrical";
