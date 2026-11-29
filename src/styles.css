@@ -611,3 +611,20 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
     padding: 3px;
   }
 }
+
+@media screen {
+  .studio-viewport .auth-panel:not(.electro-auth-lock) {
+    position: fixed; z-index: 1000; top: 12px; right: 12px;
+    width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+    grid-template-columns: minmax(0, 1fr); align-items: stretch;
+    border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 12px 36px #0007;
+  }
+  .studio-viewport:has(.full-focus-canvas) :is(.app-header, .menu-row, .tool-row) { visibility: hidden; }
+  .studio-help {
+    width: min(500px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+    color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 20px; line-height: 1.5;
+  }
+  .studio-help::backdrop { background: #020a15a0; }
+  .studio-help li + li { margin-top: 8px; }
+}
