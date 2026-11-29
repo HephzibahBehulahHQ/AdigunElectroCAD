@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { catalogById } from "../src/catalog/dolCatalog";
 import { terminalAnchors } from "../src/cad/terminalAnchors";
 import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
-import { createProjectWideReport } from "../src/reports/projectReport";
+import { createProjectWideReport, panelCutoutTable } from "../src/reports/projectReport";
 
 it("reopens the millimetre panel hardware example without electrical terminals", () => {
   const file = new URL("../public/examples/rittal-ax-panel-hardware.json", import.meta.url);
@@ -34,5 +34,10 @@ it("reopens the millimetre panel hardware example without electrical terminals",
   expect(report.cutouts).toHaveLength(3);
   expect(report.cutouts.map(({ bounds }) => [bounds.right - bounds.left, bounds.bottom - bounds.top]))
     .toEqual([[32, 32], [24, 24], [18, 18]]);
+  expect(panelCutoutTable(report).rows.map(row => row.slice(-3))).toEqual([
+    ["Entry plate blank", "70", "70"],
+    ["Entry plate blank", "160", "70"],
+    ["Entry plate blank", "250", "70"],
+  ]);
   expect(report.validation.filter(({ code }) => code.startsWith("panel-cutout-") || code === "unresolved-panel-device")).toEqual([]);
 });
