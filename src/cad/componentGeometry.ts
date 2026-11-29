@@ -8,6 +8,12 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridPlcDigitalIoPins = {
+  "in-0": { x: -60, y: -20 }, "in-1": { x: -60, y: 0 },
+  "out-0": { x: 60, y: -20 }, "out-1": { x: 60, y: 0 },
+  common: { x: 0, y: 40 },
+};
+
 export const gridFinderRelayPins = {
   a1: { x: -60, y: -20 }, a2: { x: -60, y: 20 },
   "11": { x: 20, y: -40 }, "12": { x: 0, y: 40 }, "14": { x: 40, y: 40 },
@@ -60,7 +66,7 @@ export const gridSupplyPhasePitch = 40;
 export const gridSupplyPhaseReach = 40;
 export const gridSupplyEarthX = 60;
 
-export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId">): ComponentInstance["schematicLayout"] {
+export function defaultSchematicLayout({ symbolId, simulationModelId, terminals }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId" | "terminals">): ComponentInstance["schematicLayout"] {
   if (/^hydraulic-(?:pump|cylinder|relief)-ported$/.test(symbolId)) return "grid-hydraulic";
   if (symbolId === "motor-sureservo2-absolute") return "grid-servo";
   if (/^motor-(?:bodine-psc|bodine-pmdc|stepper-bipolar)$/.test(symbolId)) return "grid-wired-motor";
@@ -72,6 +78,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === sm1223SymbolId) return "grid-sm1223";
   if (simulationModelId === "catalog-fuse-switch") return "grid-fuse";
   if (simulationModelId === "catalog-selector-switch") return "grid-selector-switch";
+  if (simulationModelId === "catalog-plc-digital-io" && terminals.length === 5) return "grid-plc-digital-io";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -241,6 +248,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
+  if (layout === "grid-plc-digital-io") return gridPlcDigitalIoPins[terminal.id as keyof typeof gridPlcDigitalIoPins];
   if (layout === "grid-interface-relay") return gridInterfaceRelayPin(terminal.id);
   if (layout === "grid-selector-switch") {
     if (terminal.id === "13" || terminal.id === "21") return { x: -gridSelectorSwitchReach, y: 0 };
