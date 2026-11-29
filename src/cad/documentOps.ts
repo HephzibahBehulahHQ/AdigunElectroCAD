@@ -78,7 +78,7 @@ export function rotateComponent(document: CircuitDocument, componentId: string, 
 export type ComponentTransform =
   | { kind: "resize"; size: number }
   | { kind: "rotate"; rotation: ComponentInstance["rotation"] }
-  | { kind: "mirror" };
+  | { kind: "mirror"; axis?: "horizontal" | "vertical" };
 
 export function transformComponent(document: CircuitDocument, componentId: string, transform: ComponentTransform, clearanceComponents = document.components): { document: CircuitDocument; ok: boolean; reason?: string } {
   if (transform.kind === "resize") return resizeComponent(document, componentId, transform.size);
@@ -87,7 +87,10 @@ export function transformComponent(document: CircuitDocument, componentId: strin
     if (placementLayout(document) === "millimetres" && !component.customSymbolGraphics?.length && panelHardwareDimensions(component.definitionId, component.properties)) {
       return { document, ok: false, reason: "This symmetric panel envelope has no distinct mirrored view." };
     }
-    const candidate = { ...component, mirrored: !component.mirrored };
+    const rotation = transform.axis
+      ? ((360 + (transform.axis === "vertical" ? 180 : 0) - component.rotation) % 360) as ComponentInstance["rotation"]
+      : component.rotation;
+    const candidate = { ...component, rotation, mirrored: !component.mirrored };
     const clearance = clearanceComponents.map(item => item.id === componentId ? candidate : item);
     if (!canPlaceComponent(clearance, componentId, candidate.x, candidate.y, undefined, undefined, placementLayout(document))) {
       return { document, ok: false, reason: "Mirror blocked by symbol or terminal clearance." };
