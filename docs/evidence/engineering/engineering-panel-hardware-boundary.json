@@ -1,0 +1,80 @@
+{
+  "id": "untitled-electrical-project",
+  "name": "Rotated DIN rail boundary check",
+  "description": "New blank electrical project.",
+  "revision": 10,
+  "sheets": [
+    {
+      "id": "sheet-1",
+      "name": "Panel plan",
+      "kind": "free-schematic",
+      "document": {
+        "id": "sheet-1",
+        "name": "Sheet 1",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 9,
+        "components": [
+          {
+            "id": "rail",
+            "reference": "RAIL1",
+            "definitionId": "phoenix-contact.din-rail.0801733",
+            "x": 430,
+            "y": 335,
+            "rotation": 90,
+            "properties": {
+              "cutLengthMm": 100
+            }
+          }
+        ],
+        "wires": [],
+        "graphics": [
+          {
+            "id": "boundary",
+            "name": "Panel boundary",
+            "kind": "rectangle",
+            "panelBoundary": true,
+            "x1": 400,
+            "x2": 460,
+            "y1": 290,
+            "y2": 380,
+            "color": "#19324f",
+            "strokeWidth": 1
+          }
+        ],
+        "drawingGrid": {
+          "displaySpacing": 20,
+          "snapSpacing": 1,
+          "snapEnabled": true,
+          "units": "mm"
+        }
+      }
+    },
+    {
+      "id": "control",
+      "name": "Contactor schematic",
+      "kind": "free-schematic",
+      "document": {
+        "id": "control",
+        "name": "Contactor schematic",
+        "description": "Free-form electrical schematic sheet.",
+        "revision": 8,
+        "components": [
+          {
+            "id": "contactor",
+            "definitionId": "iec.motor-starter.01",
+            "reference": "KM2",
+            "x": 520,
+            "y": 340,
+            "rotation": 0,
+            "properties": {
+              "coilVoltageV": 24,
+              "energized": false
+            }
+          }
+        ],
+        "wires": []
+      }
+    }
+  ],
+  "schemaVersion": 1
+}
