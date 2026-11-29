@@ -16,7 +16,7 @@ import { DrawingRulers } from "./DrawingRulers";
 import { PrintFrame } from "./PrintFrame";
 import { snapToDrawingGuides } from "../cad/drawingGuides";
 import { defaultDrawingGrid, snapDrawingCoordinate, visibleGridSpacing } from "../cad/drawingGrid";
-import { usesExternalSwitchTerminalLabels, componentFootprint, componentLabelOffsets, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
+import { usesExternalSwitchTerminalLabels, componentFootprint, componentLabelOffsets, initialSchematicSymbolSize, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
 import { endpointKey, staticComponentIds, terminalAnchors, terminalHitRadius, type TerminalAnchor } from "../cad/terminalAnchors";
 export { terminalAnchors } from "../cad/terminalAnchors";
 import { insertWireRoutePointAt, orthogonalWirePath, orthogonalWireVertices, wireBranchAtPoint, type WireBranchSource } from "../cad/wirePath";
@@ -376,11 +376,12 @@ function ComponentPlacementPreview({ document, definitionId, instance, resolvePo
   }, [dragging, resolvePoint]);
 
   const definition = catalogById.get(instance?.definitionId ?? definitionId);
+  const millimetres = document.drawingGrid?.units === "mm";
   const component: ComponentInstance | null = point && definition ? {
     ...instance, ...point, id: "placement-preview", definitionId: definition.id, rotation: instance?.rotation ?? 0,
+    size: instance ? instance.size : millimetres ? undefined : initialSchematicSymbolSize(definition.id),
     reference: nextComponentReference(document.components, definition.referencePrefix), properties: instance?.properties ?? definition.propertiesSchema,
   } : null;
-  const millimetres = document.drawingGrid?.units === "mm";
   const bounds = component ? instanceFootprint(component, millimetres) : null;
   const clear = component && canPlaceComponent([...document.components, component], component.id, component.x, component.y, undefined, undefined, placementLayout(document));
   return <g ref={marker} className={clear ? "component-placement-preview" : "component-placement-preview blocked"} data-export-exclude="" pointerEvents="none" aria-hidden="true">

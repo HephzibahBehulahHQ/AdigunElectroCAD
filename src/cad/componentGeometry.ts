@@ -4,6 +4,10 @@ import type { ComponentInstance } from "../types/electrical";
 
 export const panelMeterBodyRadius = 22;
 
+export function initialSchematicSymbolSize(definitionId: string): number {
+  return definitionId === "generic.iec.plc-digital-io" ? 4 / 3 : 1;
+}
+
 /** Three-phase terminals run top to bottom; Boolean coil/position feedback stays at the sides. */
 export function powerTerminalOffset(modelId: string, terminalId: string, poles = 3): { x: number; y: number } | undefined {
   if (!["catalog-ac-supply", "catalog-circuit-breaker", "catalog-fuse-switch", "catalog-variable-frequency-drive", "breaker-3p-v1", "catalog-motor-starter", "catalog-induction-motor", "three-phase-source-v1", "induction-motor-educational-v1", "thermal-overload-dol-v1", "contactor-dol-v1", "safety-phase-failure"].includes(modelId)) return undefined;

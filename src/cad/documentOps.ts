@@ -169,11 +169,11 @@ export function removeWire(document: CircuitDocument, wireId: string): CircuitDo
   return { ...document, revision: document.revision + 1, wires: document.wires.filter((wire) => !removed.has(wire.id)) };
 }
 
-export function findOpenPlacement(components: ComponentInstance[], layout: PlacementLayout, definitionId?: string, view?: PlacementView, instance?: ComponentInstance): { x: number; y: number } | null {
+export function findOpenPlacement(components: ComponentInstance[], layout: PlacementLayout, definitionId?: string, view?: PlacementView, instance?: ComponentInstance, size = instance?.size ?? 1): { x: number; y: number } | null {
   const candidates = instance ? [...components, instance] : components;
-  const fits = (x: number, y: number) => canPlaceComponent(candidates, instance?.id ?? "", x, y, definitionId, undefined, layout);
+  const fits = (x: number, y: number) => canPlaceComponent(candidates, instance?.id ?? "", x, y, definitionId, size, layout);
   if (layout !== "reference" && view) {
-    const footprint = placementFootprint(instance, 0, 0, definitionId, instance?.size ?? 1, layout);
+    const footprint = placementFootprint(instance, 0, 0, definitionId, size, layout);
     const firstX = Math.ceil((view.x - footprint.left + 12) / 20) * 20;
     const firstY = Math.ceil((view.y - footprint.top + 12) / 20) * 20;
     const lastX = view.x + view.width - footprint.right - 12;
