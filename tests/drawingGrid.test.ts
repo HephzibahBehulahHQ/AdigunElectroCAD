@@ -10,7 +10,9 @@ it("keeps display density independent of signed snapping and actual wire endpoin
   expect(snapDrawingCoordinate(-13.75, 2.5)).toBe(-12.5);
   expect(snapDrawingCoordinate(-13.75, null)).toBe(-13.75);
   const from = { x: -23.25, y: -3.5 }, to = { x: 21.25, y: -3.5 };
-  expect(insertWireRoutePointAt(from, to, [], false, false, { x: -13, y: -3.5 }, 8, 2.5)?.point).toEqual({ x: -12.5, y: -3.5 });
+  const pointer = { x: -13, y: -3.5 };
+  expect(insertWireRoutePointAt(from, to, [], false, false, pointer, 8, 2.5)?.point).toEqual({ x: -12.5, y: -2.5 });
+  expect(insertWireRoutePointAt(from, to, [], false, false, pointer, 8, null)?.point).toEqual(pointer);
 });
 
 it("preserves distinct sheet grid settings through reload and accepts old drawings", () => {
