@@ -56,7 +56,7 @@ import { encodeCustomComponent, encodeProject, parseCustomComponentJson, parsePr
 import { editCustomTerminalContract } from "../projects/customTerminalEdit";
 import { connectedComponentTerminals, replaceCatalogComponent } from "../projects/componentReplacement";
 import { assignProjectCableCore, createProjectContinuation, extendProjectContinuation, findTerminalContinuation, introducedDriverConflict, removeProjectContinuation, updateProjectContinuation, type ProjectTerminalReference } from "../projects/projectContinuations";
-import { exportMetricProfileDxf } from "../projects/metricProfileDxf";
+import { exportMetricProfileDxf, metricSheetProfiles } from "../projects/metricProfileDxf";
 import { prepareStandaloneSchematicSvg, snapshotSchematicSvg } from "../projects/schematicExport";
 import { schematicPrintHtml, workbookPrintHtml } from "../projects/schematicPrint";
 import { componentClearanceWarnings, cableScheduleTable, createProjectReport, createProjectWideReport, electricalValidationTable, panelCutoutTable, reportCsv, simulationResultsTable, wireReportTable, type ProjectReport, type ReportSection } from "../reports/projectReport";
@@ -265,6 +265,7 @@ export function App() {
   const isReferenceSheet = activeSheet.kind === "reference-dol";
   canToggleWireElbow.current = wireMode && !!wireStart && !wireBranchStart && !reconnectingWireId && !crossSheetContinuationMode && wireBends.length === 0 && !isReferenceSheet;
   const drawingGrid = document.drawingGrid ?? defaultDrawingGrid;
+  const metricProfiles = useMemo(() => drawingGrid.units === "mm" ? metricSheetProfiles(document) : [], [document, drawingGrid.units]);
   const snapSpacing = drawingGrid.snapEnabled ? drawingGrid.snapSpacing : null;
   const currentZoom = isReferenceSheet ? schematicZoom : freeCamera.zoom;
   const freeView = !isReferenceSheet && drawingViewport.width > 0 && drawingViewport.height > 0
@@ -1088,8 +1089,8 @@ export function App() {
   };
 
   const exportMetricProfiles = () => {
-    if (drawingGrid.units !== "mm" || !document.graphics?.length) return;
-    const dxf = exportMetricProfileDxf(document.graphics);
+    if (!metricProfiles.length) return;
+    const dxf = exportMetricProfileDxf(metricProfiles);
     downloadBlob(new Blob([dxf], { type: "application/dxf" }), "adigun-electro-cad-profiles.dxf");
   };
 
@@ -2307,7 +2308,7 @@ export function App() {
           }, 0);
         }
       }}>
-        <details><summary>File</summary><div className="menu-popover"><button onClick={restoreDol}>{t.restore}</button><button onClick={saveLocally}>{t.save}</button><button onClick={() => void saveToCloud()}>Save to cloud</button><button onClick={loadLocalSave}>Load local save</button><button onClick={() => void loadFromCloud()}>Load cloud project</button><button onClick={exportProject}>{t.export}</button><button onClick={() => exportSchematicSvg()}>Export SVG</button><button onClick={() => exportSchematicSvg("frame")}>Export frame SVG</button><button onClick={exportSchematicPng}>Export PNG</button>{drawingGrid.units === "mm" && Boolean(document.graphics?.length) && <button onClick={exportMetricProfiles}>Export metric profiles DXF</button>}<button onClick={printSchematic}>Print schematic</button><button onClick={printWorkbook}>Print project PDF</button><label className="menu-file-control">Import JSON<input type="file" accept="application/json,.json" onChange={importProject} /></label>{!isReferenceSheet && <label className="menu-file-control">Import custom component<input aria-label="Import custom component" type="file" accept="application/json,.json" onChange={importCustomComponent} /></label>}{selectedComponent && isUserSymbolDefinition(selectedComponent.definitionId) && <><button onClick={exportCustomComponent}>Export custom component</button><button onClick={() => { try { setNotice(saveCustomComponentToBank(selectedComponent) ? "Component saved in My Components." : "The browser could not save the component bank."); } catch (error) { setNotice(error instanceof Error ? error.message : "The component could not be saved."); } }}>Save to My Components</button></>}</div></details>
+        <details><summary>File</summary><div className="menu-popover"><button onClick={restoreDol}>{t.restore}</button><button onClick={saveLocally}>{t.save}</button><button onClick={() => void saveToCloud()}>Save to cloud</button><button onClick={loadLocalSave}>Load local save</button><button onClick={() => void loadFromCloud()}>Load cloud project</button><button onClick={exportProject}>{t.export}</button><button onClick={() => exportSchematicSvg()}>Export SVG</button><button onClick={() => exportSchematicSvg("frame")}>Export frame SVG</button><button onClick={exportSchematicPng}>Export PNG</button>{metricProfiles.length > 0 && <button onClick={exportMetricProfiles}>Export metric profiles DXF</button>}<button onClick={printSchematic}>Print schematic</button><button onClick={printWorkbook}>Print project PDF</button><label className="menu-file-control">Import JSON<input type="file" accept="application/json,.json" onChange={importProject} /></label>{!isReferenceSheet && <label className="menu-file-control">Import custom component<input aria-label="Import custom component" type="file" accept="application/json,.json" onChange={importCustomComponent} /></label>}{selectedComponent && isUserSymbolDefinition(selectedComponent.definitionId) && <><button onClick={exportCustomComponent}>Export custom component</button><button onClick={() => { try { setNotice(saveCustomComponentToBank(selectedComponent) ? "Component saved in My Components." : "The browser could not save the component bank."); } catch (error) { setNotice(error instanceof Error ? error.message : "The component could not be saved."); } }}>Save to My Components</button></>}</div></details>
         <details><summary>Edit</summary><div className="menu-popover"><button onClick={undo} disabled={!history.undo.length}>Undo</button><button onClick={redo} disabled={!history.redo.length}>Redo</button></div></details>
 
         <details><summary>View</summary><div className="menu-popover view-menu-popover"><button aria-pressed={!componentPanelOpen && !rightPanelOpen && consoleCollapsed} onClick={() => {
