@@ -164,8 +164,8 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const angle = (-140 + ratio * 100) * Math.PI / 180;
     const needleX = x + Math.cos(angle) * 11, needleY = y + Math.sin(angle) * 11;
     return <g className={mark} aria-label={`Digital panel meter, ${kind}, ${!faulted && Number.isFinite(reading) ? reading.toFixed(Math.abs(reading) < 1 ? 3 : 1) : "invalid"} ${unit}`}>
-      {["supply", "common", "signal"].map((terminalId) => {
-        const offset = controlTerminalOffset("catalog-panel-meter", terminalId)!;
+      {(["supply", "common", "signal"] as const).map((terminalId) => {
+        const offset = schematicLayout === "grid-panel-meter" ? gridPoweredSensorPins[terminalId] : controlTerminalOffset("catalog-panel-meter", terminalId)!;
         const rimX = Math.sqrt(panelMeterBodyRadius ** 2 - offset.y ** 2) * Math.sign(offset.x);
         return <path key={terminalId} d={`M ${x + offset.x} ${y + offset.y} H ${x + rimX}`} />;
       })}
