@@ -13,7 +13,7 @@ export function wireRouteObstacles(components: readonly ComponentInstance[], mil
     const obstacle: Obstacle = { ...instanceFootprint(component, millimetres), componentId: component.id };
     if (!millimetres) {
       const size = component.size ?? 1;
-      const offsets = componentLabelOffsets(component.rotation, component.definitionId, size);
+      const offsets = componentLabelOffsets(component.rotation, component.definitionId, size, component.schematicLayout);
       const kind = String(component.properties.indication || catalogById.get(component.definitionId)?.referencePrefix || "?");
       const caption = component.displayName?.trim() ? `${component.displayName.trim()} · ${kind}` : kind;
       obstacle.endpointLabels = [

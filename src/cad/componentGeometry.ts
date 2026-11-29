@@ -3,6 +3,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, isSinglePoleSwitchingSymbol, supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
 import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
+import { festoValveGridLeads } from "../catalog/festoValveCatalog";
 import type { ComponentInstance, TerminalDefinition } from "../types/electrical";
 
 export const panelMeterBodyRadius = 22;
@@ -11,11 +12,13 @@ export function defaultSchematicLayout(symbolId: string): ComponentInstance["sch
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
+  if (symbolId.startsWith("pneumatic-vovg-")) return "grid-vovg";
 }
 
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], symbolId: string, terminal: TerminalDefinition) {
   if (!layout || layout !== defaultSchematicLayout(symbolId)) return undefined;
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
+  if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
   if (terminal.position) return { x: terminal.position.x * gridBreakerPolePitch / 24, y: Math.sign(terminal.position.y) * gridBreakerLeadReach };
 }
@@ -216,7 +219,7 @@ export function usesExternalSwitchTerminalLabels(symbolId: string | undefined): 
   return Boolean(symbolId && /^(?:breaker(?:-|$)|switch-disconnector-)/.test(symbolId));
 }
 
-export function componentLabelOffsets(rotation: ComponentInstance["rotation"], definitionId?: string, size = 1) {
+export function componentLabelOffsets(rotation: ComponentInstance["rotation"], definitionId?: string, size = 1, layout?: ComponentInstance["schematicLayout"]) {
   const reference = rotation === 90 || rotation === 270 ? 75 : 50;
   if (definitionId === sm1223DefinitionId) {
     const labelY = reference === 75 ? 175 : 81;
@@ -226,7 +229,7 @@ export function componentLabelOffsets(rotation: ComponentInstance["rotation"], d
   if (definitionId === "iec.safety-relay.01") return { reference: reference + 14, kind: reference + 31 };
   if (rotation !== 90 && catalogById.get(definitionId ?? "")?.symbolId.startsWith("pneumatic-vovg-")) {
     // Terminal text sits 17 drawing units below the lower vertical lead, independently of symbol scale.
-    const lowerTerminal = rotation === 270 ? 52 : 38;
+    const lowerTerminal = layout === "grid-vovg" ? 60 : rotation === 270 ? 52 : 38;
     const baseline = lowerTerminal + 22 + (17 + 5) / size;
     return { reference: baseline, kind: baseline + 17 };
   }
@@ -308,6 +311,9 @@ export function instanceFootprint(component: ComponentInstance, millimetres = fa
   }
   const { x, y, rotation, definitionId, size = 1 } = component;
   const bounds = componentFootprint(x, y, rotation, definitionId, size);
+  if (component.schematicLayout === "grid-vovg") {
+    bounds.bottom = Math.max(bounds.bottom, y + componentLabelOffsets(rotation, definitionId, size, component.schematicLayout).kind * size + 8);
+  }
   const include = (point: { x: number; y: number }, margin: number) => {
     const offset = rotateOffset(point.x * size * (component.mirrored ? -1 : 1), point.y * size, rotation);
     bounds.left = Math.min(bounds.left, x + offset.x - margin);

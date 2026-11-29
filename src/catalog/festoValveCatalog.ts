@@ -39,6 +39,22 @@ const fiveWayTerminals: TerminalDefinition[] = [
   { id: "port-5", label: "5", kind: "pneumatic", direction: "output", position: { x: 6, y: 38, vertical: true } },
 ];
 
+function gridLeads(pins: TerminalDefinition[]) {
+  return pins.map(({ id, position }) => {
+    const from = position!;
+    const to = from.vertical
+      ? { x: Math.round(from.x / 20) * 20, y: Math.sign(from.y) * 60 }
+      : { x: -60, y: Math.sign(from.y) * 20 };
+    return { id, from, to };
+  });
+}
+const threeWayGridLeads = gridLeads(terminals);
+const fiveWayGridLeads = gridLeads(fiveWayTerminals);
+
+export function festoValveGridLeads(fiveWay: boolean) {
+  return fiveWay ? fiveWayGridLeads : threeWayGridLeads;
+}
+
 export const festoValveCatalog: ElectricalComponentDefinition[] = variants.map(([orderCode, model, position, plugDirection]) => {
   const fiveWay = position === "five-way";
   const normallyOpen = position === true;

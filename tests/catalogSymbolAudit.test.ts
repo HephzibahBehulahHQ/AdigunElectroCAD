@@ -91,6 +91,17 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(placed.every(pin => Math.abs(pin.x) === 60 && pin.y % 20 === 0), definition.id).toBe(true);
         expect(new Set(placed.map(pin => `${pin.x},${pin.y}`)).size, definition.id).toBe(anchors.length);
       }
+      if (layout === "grid-vovg") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.every(pin => pin.x % 20 === 0 && pin.y % 20 === 0), definition.id).toBe(true);
+        expect(new Set(placed.map(pin => `${pin.x},${pin.y}`)).size, definition.id).toBe(anchors.length);
+        const gridMarkup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        for (const pin of placed) {
+          expect(gridMarkup).toMatch(new RegExp(`data-vovg-grid-lead="${pin.endpoint.terminalId}" d="[^"]*(?:V ${pin.y}|H ${pin.x})"`));
+        }
+      }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
         expect(gridPlaced.map(pin => pin.endpoint)).toEqual(placed.map(pin => pin.endpoint));
