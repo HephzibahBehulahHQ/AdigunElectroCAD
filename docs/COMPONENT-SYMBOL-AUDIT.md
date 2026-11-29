@@ -340,3 +340,9 @@ In production Studio release `36d854a`, dragging the middle vertex of a folded r
 ### Automatic routing around device captions
 
 In production release `87434b4`, the automatic grid route cleared both motor captions before and after moving M2 by 80 drawing units. In release `648fabb`, the browser confirmed that the preferred vertical approach crossed the conveyor motor caption. The selected fallback cleared both rendered captions. These are routing fixtures. [Grid route after movement](evidence/engineering/engineering-motor-caption-route.png) · [Editable movement fixture](evidence/engineering/engineering-motor-caption-route.json) · [Fallback route](evidence/engineering/engineering-motor-caption-fallback.png) · [Editable fallback fixture](evidence/engineering/engineering-motor-caption-fallback.json)
+
+### Metric DXF interchange
+
+**File → Export metric profiles DXF** exports the active millimetre sheet's drafting geometry. Use the native project JSON to preserve device links, wiring, and project state. DXF uses a Y-up coordinate system, with no change to scale, and places cutouts and panel boundaries on separate layers.
+
+An independent readback with dxf-parser 1.1.2 checked all 17 published metric sheets containing drafting graphics. Across 54 entities, it verified millimetre units, layer assignment, vertices, open and closed polylines, and curve centres and radii or axis ratios. [Faceplate DXF](evidence/engineering/engineering-faceplate-profiles.dxf) · [Editable native faceplate](../public/examples/control-panel-faceplate-cut-plan.json)
