@@ -1450,6 +1450,24 @@ it("draws both Siemens auxiliary contacts outside the main poles in either state
   expect(render(true)).toContain('data-starter-auxiliary="21/22" data-state="open" d="M 147 88 H 143 L 152 98');
 });
 
+it("labels a metric polyline with its segment length after a vertex edit", () => {
+  const panel = addFreeSchematicSheet(createStarterProject()).sheets[1];
+  panel.document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
+  const points = [{ x: 100, y: 100 }, { x: 130, y: 100 }, { x: 130, y: 140 }];
+  panel.document.graphics = [{ id: "path", name: "Routing path", kind: "polyline", x1: 100, y1: 100, x2: 130, y2: 140,
+    points, strokeWidth: 1, color: "#19324f" }];
+  const render = () => renderToStaticMarkup(createElement(Schematic, {
+    document: panel.document, selectedComponentId: "", selectedWireId: "", simulation: initialDolState(), wireMode: false, wireStart: null,
+    onSelect: () => undefined, onWireSelect: () => undefined, onTerminalSelect: () => undefined,
+  }));
+  expect(render()).toContain("Routing path · 70 mm");
+  points[1].y = 140;
+  points[1].x = 100;
+  expect(render()).toContain("Routing path · 70 mm");
+  points[1].y = 120;
+  expect(render()).toContain("Routing path · 56.0555 mm");
+});
+
 it("draws the Siemens side-by-side limits on the linked front envelope only", () => {
   const project = addFreeSchematicSheet(createStarterProject());
   const [source, panel] = project.sheets;
