@@ -100,7 +100,9 @@ export function executeCircuitModels(document: CircuitDocument, catalog: Map<str
   }
   const fixedDrawing = document.id === "reference-dol-motor-starter";
   const hasIndicator = [...definitionsByComponent.values()].some((definition) => definition.simulationModelId === "indicator-lamp-v1");
-  const wiredCoils = !fixedDrawing || hasIndicator ? evaluateWiredControl(document, catalog) : new Map();
+  const digitalInputs = new Map<string, string>();
+  const wiredCoils = !fixedDrawing || hasIndicator ? evaluateWiredControl(document, catalog, digitalInputs) : new Map();
+  for (const [id, inputState] of digitalInputs) properties.get(id)!.runtimeDigitalInputs = inputState;
   for (const [id, coil] of wiredCoils) {
     const active = properties.get(id)!;
     if (definitionsByComponent.get(id)?.simulationModelId === "indicator-lamp-v1") {

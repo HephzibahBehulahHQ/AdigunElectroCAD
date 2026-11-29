@@ -4,7 +4,7 @@ import { isBusbarNeutral, isControlTransformerPrimary } from "../electrical/topo
 export interface WiredCoilState { energized: boolean; voltageV: number; error?: string; }
 
 /** Ideal isolated AC/DC control supplies and dry contacts; no impedance or pickup curve. */
-export function evaluateWiredControl(document: CircuitDocument, catalog: Map<string, ElectricalComponentDefinition>): Map<string, WiredCoilState> {
+export function evaluateWiredControl(document: CircuitDocument, catalog: Map<string, ElectricalComponentDefinition>, digitalInputs = new Map<string, string>()): Map<string, WiredCoilState> {
   const model = (id: string) => catalog.get(document.components.find(c => c.id === id)?.definitionId ?? "")?.simulationModelId;
   const props = (id: string) => {
     const c = document.components.find(c => c.id === id)!;
@@ -26,7 +26,8 @@ export function evaluateWiredControl(document: CircuitDocument, catalog: Map<str
   const coils = [...contactors, ...timers, ...relays];
   const valves = document.components.filter(c => model(c.id)?.startsWith("festo-vovg-"));
   const loads = [...coils, ...indicators, ...valves];
-  if (!loads.length) return new Map();
+  const modules = document.components.filter(c => model(c.id) === "siemens-sm1223-terminal-map");
+  if (!loads.length && !modules.length) return new Map();
   let state = new Map(coils.map(c => [c.id, props(c.id).runtimeCoilEnergized === true || (model(c.id) === "catalog-on-delay-timer" && props(c.id).energized === true)]));
   const relayFallback = (id: string) => relayIds.has(id) && props(id).energized === true;
   const seen = new Set<string>();
@@ -168,7 +169,33 @@ export function evaluateWiredControl(document: CircuitDocument, catalog: Map<str
       if (attached.length || !relayIds.has(load.id)) result.set(load.id, value);
     }
     const nextState = new Map(coils.map(({ id }) => [id, result.get(id)?.energized ?? relayFallback(id)]));
-    if (coils.every(({ id }) => nextState.get(id) === state.get(id))) return result;
+    if (coils.every(({ id }) => nextState.get(id) === state.get(id))) {
+      for (const module of modules) {
+        const energized = (positive: string, common: string) => {
+          const a = reachable(key(module.id, positive));
+          const b = reachable(key(module.id, common));
+          const attached = sources.filter(({ id }) => {
+            const ports = supplyPorts(id);
+            return [a, b].some(net => net.has(key(id, ports.live)) || net.has(key(id, ports.return)));
+          });
+          if (attached.length !== 1) return false;
+          const [{ id }] = attached;
+          const ports = supplyPorts(id);
+          const live = key(id, ports.live), neutral = key(id, ports.return);
+          return ports.dc && ports.voltage === 24 && !supplyError(id) && a.has(live) && b.has(neutral) && !a.has(neutral);
+        };
+        if (!energized("x10-1", "x10-2")) {
+          digitalInputs.set(module.id, "UNPOWERED");
+          continue;
+        }
+        const high = Array.from({ length: 8 }, (_, channel) => channel).filter(channel => {
+          const connector = channel < 4 ? "x10" : "x11";
+          return energized(`${connector}-${channel % 4 + 4}`, `${connector}-3`);
+        });
+        digitalInputs.set(module.id, high.length ? high.map(channel => `I${channel}`).join(", ") : "None");
+      }
+      return result;
+    }
     state = nextState;
   }
   return new Map(loads.map(c => [c.id, { energized: false, voltageV: 0, error: "Control contacts did not settle; all evaluated loads are inhibited." }]));
