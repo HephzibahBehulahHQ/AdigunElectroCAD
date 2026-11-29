@@ -153,6 +153,16 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(gridMarkup).toContain(`M -40 ${placed[0].y} V`);
         expect(gridMarkup).toContain("M 60 0 H 46");
       }
+      if (layout === "grid-powered-sensor") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, -20], [60, 0], [-60, 20]]);
+        const gridMarkup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        expect(gridMarkup).toContain('data-sensor-lead="supply" d="M -60 -20 H -30"');
+        expect(gridMarkup).toContain('data-sensor-lead="signal" d="M 60 0 H 30"');
+        expect(gridMarkup).toContain('data-sensor-lead="common" d="M -60 20 H -30"');
+      }
       if (layout === "grid-logic-control") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, 0], [60, 0], [0, 40]]);

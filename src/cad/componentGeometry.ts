@@ -19,6 +19,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "breaker-3p" || /^breaker-\d+$/.test(symbolId)) return "grid-standard-breaker";
+  if (/^sensor-(?:flow|level|vibration)$/.test(symbolId)) return "grid-powered-sensor";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
   if (symbolId.startsWith("pneumatic-vovg-")) return "grid-vovg";
@@ -28,6 +29,8 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (/^logic-(?:no|nc|coil|set|reset|edge-positive|edge-negative)$/.test(symbolId)) return "grid-logic-control";
   if (/^logic-(?:and|or|not|nand|nor|xor|comparator-.*|math-.*)$/.test(symbolId)) return "grid-logic-block";
 }
+
+export const gridPoweredSensorPins = { supply: { x: -60, y: -20 }, signal: { x: 60, y: 0 }, common: { x: -60, y: 20 } };
 
 export const gridLogicControlPins = { in: { x: -60, y: 0 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 } };
 
@@ -49,6 +52,7 @@ export function gridContactorTerminalPosition(id: string) {
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition, poles = 3) {
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
+  if (layout === "grid-powered-sensor") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
   if (layout === "grid-logic-control") return gridLogicControlPins[terminal.id as keyof typeof gridLogicControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
   if (layout === "grid-three-phase-supply") {
