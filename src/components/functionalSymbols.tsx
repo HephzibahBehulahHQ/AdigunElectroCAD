@@ -234,7 +234,12 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       const edge = first.y < 0 ? -35 : 35;
       return <g key={name} data-io-connector={name}>
         <text x={x + (first.x + last.x) / 2} y={y + (edge < 0 ? -19 : 25)} className={text} textAnchor="middle">{name} · {title}</text>
-        {terminals.map(({ id, position }) => <path key={id} d={`M ${x + position!.x} ${y + edge} V ${y + position!.y}`} />)}
+        {terminals.map(({ id, label, position }) => {
+          const active = /^I[0-7]$/.test(label) && String(properties.runtimeDigitalInputs ?? "").split(", ").includes(label);
+          return <path key={id} d={`M ${x + position!.x} ${y + edge} V ${y + position!.y}`}
+            data-active-input={active ? label : undefined} aria-label={active ? `${label} active at nominal 24 V DC` : undefined}
+            style={active ? { stroke: "#15803d", strokeWidth: 4 } : undefined} />;
+        })}
       </g>;
     })}
   </g>;

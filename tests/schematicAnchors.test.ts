@@ -1510,6 +1510,12 @@ it("aligns all SM 1223 leads to their terminal anchors and clears the output mar
   for (const { x } of anchors.filter(({ y }) => y > component.y)) {
     expect(markup).toContain(`<text x="${x}" y="372" text-anchor="middle" class="free-terminal-label"`);
   }
+  const active = renderToStaticMarkup(createElement(PlacedSymbol, {
+    component, evaluatedProperties: { runtimeDigitalInputs: "I0, I7" }, draftingStyle: component,
+    selectedComponentId: "", onSelect: () => undefined, terminalAnchorsForComponent: anchors,
+  }));
+  expect(markup).not.toContain("data-active-input");
+  expect(active.match(/data-active-input="I[0-7]"/g)).toEqual(['data-active-input="I0"', 'data-active-input="I7"']);
 });
 
 it("centres the junction dot on its one shared wire anchor", () => {
