@@ -18,6 +18,18 @@ it("round-trips explicitly marked panel cutouts with their geometry", () => {
   expect(() => parseProjectJson(JSON.stringify(encodeProject(project)))).toThrow("Graphic must span at least 0.1 units");
 });
 
+it("preserves the vertices of an explicitly marked collapsed metric polygon for repair", () => {
+  const project = addFreeSchematicSheet(createStarterProject());
+  const { document } = project.sheets[1];
+  document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
+  const points = [{ x: 10, y: 10 }, { x: 20, y: 20 }, { x: 30, y: 30 }];
+  const cutout = { id: "slot", name: "Slot", kind: "polygon" as const, points, x1: 10, y1: 10, x2: 30, y2: 30, color: "#19324f", strokeWidth: 1, panelCutout: true };
+  document.graphics = [cutout];
+  expect(parseProjectJson(JSON.stringify(encodeProject(project))).sheets[1].document.graphics).toEqual([cutout]);
+  cutout.panelCutout = false;
+  expect(() => parseProjectJson(JSON.stringify(encodeProject(project)))).toThrow("polygons must enclose an area");
+});
+
 function freeSheetWithComponent() {
   const project = addFreeSchematicSheet(createStarterProject());
   const seed = createStarterProject().sheets[0].document.components[0];

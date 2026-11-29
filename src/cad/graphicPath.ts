@@ -16,6 +16,14 @@ export function graphicPathLength(points: readonly SchematicGraphicPoint[], clos
 
 export const polygonHasArea = (points: SchematicGraphicPoint[]) => Math.abs(points.reduce((sum, point, index) => { const next = points[(index + 1) % points.length]; return sum + point.x * next.y - next.x * point.y; }, 0)) >= 8;
 
+export function hasNoncollinearVertices(points: readonly SchematicGraphicPoint[]): boolean {
+  if (points.length < 3) return false;
+  const [origin] = points;
+  const next = points.find(point => point.x !== origin.x || point.y !== origin.y);
+  if (!next) return false;
+  return points.some(point => (next.x - origin.x) * (point.y - origin.y) !== (next.y - origin.y) * (point.x - origin.x));
+}
+
 export function graphicPathBounds(points: SchematicGraphicPoint[]) {
   const xs = points.map((point) => point.x); const ys = points.map((point) => point.y);
   return { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) };
