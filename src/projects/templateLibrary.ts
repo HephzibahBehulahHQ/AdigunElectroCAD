@@ -53,7 +53,7 @@ import { createWiredStarDeltaTemplate } from "./wiredStarDeltaCircuit";
 import { createSourcedDolTemplate } from "./sourcedDolTemplate";
 import { createPlcSensorActuatorProject } from "./plcSensorActuator";
 import { createTimedRelayTransferProject } from "./timedRelayTransfer";
-import { createTransformerPilotProject } from "./transformerPilotProject";
+import { createBusbarNeutralPilotProject, createTransformerPilotProject } from "./transformerPilotProject";
 import { createVfdFeederProject } from "./vfdFeederProject";
 
 export type TemplateLevel = "Beginner" | "Intermediate" | "Advanced" | "Industrial" | "Expert";
@@ -185,6 +185,7 @@ export const templateLibrary: ProjectTemplate[] = [
   createSortingDecisionLatchProject(),
   createTimedRelayTransferProject(),
   createTransformerPilotProject(),
+  createBusbarNeutralPilotProject(),
   createPneumaticTemplate(false),
   createPneumaticTemplate(true),
   createClampPositionPermitProject(),
