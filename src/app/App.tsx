@@ -2293,7 +2293,7 @@ export function App() {
           <button onClick={() => zoomSchematicAroundCenter(isReferenceSheet ? Math.max(.25, Math.round((currentZoom - .1) * 100) / 100) : Math.max(MIN_FREE_ZOOM, currentZoom / 1.15))} disabled={currentZoom <= (isReferenceSheet ? .25 : MIN_FREE_ZOOM)} aria-label="Zoom out">−</button>
           <output className="zoom-readout" aria-label="Schematic zoom">{currentZoom < .1 ? Number((currentZoom * 100).toPrecision(2)) : Math.round(currentZoom * 100)}%</output>
           <button onClick={() => zoomSchematicAroundCenter(isReferenceSheet ? Math.min(2, Math.round((currentZoom + .1) * 100) / 100) : Math.min(MAX_FREE_ZOOM, currentZoom * 1.15))} disabled={currentZoom >= MAX_FREE_ZOOM} aria-label="Zoom in">＋</button>
-          <button onClick={() => fitSchematicContent()} aria-label="Fit drawing content in canvas">Fit</button>
+          <button onClick={() => fitSchematicContent()} aria-label="Fit drawing content in canvas" aria-keyshortcuts="F" title="Fit drawing (F)">Fit</button>
           <button onClick={() => setShowGrid((value) => !value)} aria-pressed={showGrid}>▦ Grid</button>
         </div></div>
         <div className="tool-group tool-group-assistant" aria-label="Design assistant"><span className="tool-group-label">Assistant</span><div className="tool-group-actions">
@@ -2324,6 +2324,12 @@ export function App() {
         </aside>
 
         <section ref={drawingAreaRef} className="drawing-area" aria-label={`${activeSheet.name} schematic canvas`} onKeyDown={event => {
+          if (!event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+            event.key.toLowerCase() === "f" && event.target instanceof SVGElement && event.target.closest("svg.schematic")) {
+            event.preventDefault();
+            fitSchematicContent();
+            return;
+          }
           if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
             (!selectedGraphic && !selectedComponent) || isReferenceSheet || wireMode || graphicMode || annotationMode ||
             !(event.target instanceof SVGSVGElement && event.target.classList.contains("schematic"))) return;
