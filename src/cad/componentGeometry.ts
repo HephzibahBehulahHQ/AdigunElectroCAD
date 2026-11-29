@@ -4,11 +4,16 @@ import { gridBreakerLeadReach, gridBreakerPolePitch, isSinglePoleSwitchingSymbol
 import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
 import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
 import { festoValveGridLeads } from "../catalog/festoValveCatalog";
-import type { ComponentInstance, TerminalDefinition } from "../types/electrical";
+import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefinition } from "../types/electrical";
 
 export const panelMeterBodyRadius = 22;
 
-export function defaultSchematicLayout(symbolId: string): ComponentInstance["schematicLayout"] {
+export const gridMotorWindingXs = [-40, 0, 40] as const;
+export const gridMotorWindingReach = 40;
+export const gridMotorEarthX = -60;
+
+export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId">): ComponentInstance["schematicLayout"] {
+  if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
@@ -28,8 +33,15 @@ export function gridContactorTerminalPosition(id: string) {
   return auxiliaries[id];
 }
 
-export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], symbolId: string, terminal: TerminalDefinition) {
-  if (!layout || layout !== defaultSchematicLayout(symbolId)) return undefined;
+export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition) {
+  if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
+  const { symbolId } = definition;
+  if (layout === "grid-six-lead-motor") {
+    if (terminal.id === "pe") return { x: gridMotorEarthX, y: 0 };
+    const winding = /^([uvw])([12])$/.exec(terminal.id);
+    if (winding) return { x: gridMotorWindingXs["uvw".indexOf(winding[1])], y: winding[2] === "1" ? -gridMotorWindingReach : gridMotorWindingReach };
+    return undefined;
+  }
   if (layout === "grid-contactor") return gridContactorTerminalPosition(terminal.id);
   if (layout === "grid-overload") {
     const main = /^(?:l([123])-in|t([123]))$/.exec(terminal.id);
@@ -351,7 +363,7 @@ export function instanceFootprint(component: ComponentInstance, millimetres = fa
   }
   const definition = catalogById.get(definitionId);
   for (const terminal of component.customTerminals ?? definition?.terminals ?? []) {
-    const position = schematicLayoutTerminalPosition(component.schematicLayout, definition?.symbolId ?? "", terminal) ?? terminal.position;
+    const position = schematicLayoutTerminalPosition(component.schematicLayout, definition, terminal) ?? terminal.position;
     if (position) include(position, 8);
   }
   for (const point of Object.values(component.customTerminalOffsets ?? {})) include(point, 8);

@@ -1362,7 +1362,7 @@ export function App() {
       x,
       y,
       rotation: saved?.rotation ?? 0,
-      ...(!saved && !isReferenceSheet && drawingGrid.units !== "mm" && { schematicLayout: defaultSchematicLayout(definition.symbolId) }),
+      ...(!saved && !isReferenceSheet && drawingGrid.units !== "mm" && { schematicLayout: defaultSchematicLayout(definition) }),
       ...(size !== undefined && size !== 1 ? { size } : {}),
       properties: { ...definition.propertiesSchema },
     };
@@ -1383,7 +1383,7 @@ export function App() {
     const saved = customComponentsById.get(selectedDefinition.id);
     if (saved && isReferenceSheet) { setNotice("Place custom components on a free sheet."); return; }
     const size = saved ? saved.size : !isReferenceSheet && drawingGrid.units !== "mm" ? initialSchematicSymbolSize(selectedDefinition.id) : undefined;
-    const schematicLayout = !isReferenceSheet && drawingGrid.units !== "mm" ? defaultSchematicLayout(selectedDefinition.symbolId) : undefined;
+    const schematicLayout = !isReferenceSheet && drawingGrid.units !== "mm" ? defaultSchematicLayout(selectedDefinition) : undefined;
     const candidate = saved ?? (schematicLayout ? {
       id: "", reference: "", definitionId: selectedDefinition.id, x: 0, y: 0, rotation: 0 as const,
       properties: selectedDefinition.propertiesSchema, schematicLayout,

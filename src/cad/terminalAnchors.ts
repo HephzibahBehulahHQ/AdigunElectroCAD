@@ -54,7 +54,7 @@ export function initialSchematicSymbolSize(definitionId: string): number {
   const pins = terminalAnchors({
     id: "placement-size", name: "", description: "", revision: 1, wires: [],
     components: [{ id: "sample", definitionId, reference: "", x: 0, y: 0, rotation: 0,
-      schematicLayout: defaultSchematicLayout(definition.symbolId), properties: definition.propertiesSchema }],
+      schematicLayout: defaultSchematicLayout(definition), properties: definition.propertiesSchema }],
   });
   let pitch = Infinity;
   for (const [index, pin] of pins.entries()) {
@@ -84,7 +84,7 @@ export function terminalAnchors(document: CircuitDocument): TerminalAnchor[] {
       const power = powerTerminalOffset(definition.simulationModelId, terminal.id, Number(component.properties.poles) || 3);
       const control = power ?? controlTerminalOffset(definition.simulationModelId, terminal.id);
       const size = component.size ?? 1;
-      const layoutPosition = schematicLayoutTerminalPosition(component.schematicLayout, definition.symbolId, terminal);
+      const layoutPosition = schematicLayoutTerminalPosition(component.schematicLayout, definition, terminal);
       const terminalOffset = component.customTerminalOffsets?.[terminal.id] ?? layoutPosition ?? terminal.position ?? control ?? { x, y };
       const offset = rotateOffset(terminalOffset.x * size * (component.mirrored ? -1 : 1), terminalOffset.y * size, component.rotation);
       const quarterTurn = component.rotation % 180 !== 0;
