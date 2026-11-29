@@ -71,7 +71,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
       if (anchors.length === 2) {
         const [first, second] = anchors;
         const originalSpan = Math.hypot(first.x - second.x, first.y - second.y);
-        const minimumSpan = layout === "grid-feed-through" || layout === "grid-selector-switch" || layout === "grid-window-ct" || layout === "grid-temperature-probe" || layout === "grid-hydraulic" || layout === "grid-control-supply" || isSinglePoleSwitchingSymbol(definition.symbolId) || ["pushbutton-no", "pushbutton-nc"].includes(definition.symbolId) ? 120 : 96;
+        const minimumSpan = layout === "grid-solenoid" || layout === "grid-feed-through" || layout === "grid-selector-switch" || layout === "grid-window-ct" || layout === "grid-temperature-probe" || layout === "grid-hydraulic" || layout === "grid-control-supply" || isSinglePoleSwitchingSymbol(definition.symbolId) || ["pushbutton-no", "pushbutton-nc"].includes(definition.symbolId) ? 120 : 96;
         expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, minimumSpan));
         if (minimumSpan === 120) {
           for (const pin of placed) {
@@ -293,6 +293,15 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(pin.x % 20 === 0 && Math.abs(pin.y) === 40).toBe(true);
           expect(markup).toContain(pin.y < 0 ? "M " + pin.x + " -40 V -10" : "M " + pin.x + " 10 V 40");
         }
+      }
+      if (layout === "grid-solenoid") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, -60], [-60, 60]]);
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        expect(markup).toContain("M -60 -60 H -40 V -12 H -24");
+        expect(markup).toContain("M -60 60 H -40 V 12 H -24");
       }
       if (layout === "grid-vfd") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
