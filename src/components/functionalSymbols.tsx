@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridSolenoidPins, gridVfdPin, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridDcSupplyPins, gridSolenoidPins, gridVfdPin, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -51,7 +51,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     return <g className={mark} aria-label="Siemens SITOP PSU100C 24 V DC power supply">
       <rect x={x - 29} y={y - 25} width="58" height="62" rx="4" />
       {definition.terminals.map(({ id, position }) => {
-        const offset = position ?? controlTerminalOffset(definition.simulationModelId, id)!;
+        const offset = schematicLayout === "grid-dc-supply" ? gridDcSupplyPins[id] : position ?? controlTerminalOffset(definition.simulationModelId, id)!;
         return <path key={id} data-supply-lead={id} d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 29}`} />;
       })}
       <path d={`M ${x - 16} ${y + 3} H ${x + 16} M ${x - 8} ${y - 5} H ${x + 8} M ${x} ${y - 11} V ${y + 1}`} />

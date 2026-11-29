@@ -14,6 +14,11 @@ export function gridVfdPin(id: string) {
   return id === "pe" ? { x: 0, y: 40 } : { x: Math.sign(legacy.x) * 60, y: legacy.y };
 }
 
+export const gridDcSupplyPins: Readonly<Record<string, { x: number; y: number }>> = {
+  "line-in": { x: -60, y: -20 }, "neutral-in": { x: -60, y: 0 }, pe: { x: -60, y: 20 },
+  "plus-out": { x: 60, y: -20 }, "zero-out": { x: 60, y: 0 }, "zero-out-2": { x: 60, y: 20 },
+};
+
 export const gridSolenoidPins = { a1: { x: -60, y: -60 }, a2: { x: -60, y: 60 } };
 
 export const gridTimerPins = {
@@ -99,6 +104,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-panel-meter") return "grid-panel-meter";
   if (simulationModelId === "catalog-variable-frequency-drive") return "grid-vfd";
   if (simulationModelId === "catalog-solenoid-actuator") return "grid-solenoid";
+  if (simulationModelId === "catalog-dc-control-supply") return "grid-dc-supply";
   if (symbolId === "motor-3p" || simulationModelId === "catalog-induction-motor") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -271,6 +277,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
+  if (layout === "grid-dc-supply") return gridDcSupplyPins[terminal.id];
   if (layout === "grid-solenoid") return gridSolenoidPins[terminal.id as keyof typeof gridSolenoidPins];
   if (layout === "grid-vfd") return gridVfdPin(terminal.id);
   if (layout === "grid-timer") return gridTimerPins[terminal.id as keyof typeof gridTimerPins];

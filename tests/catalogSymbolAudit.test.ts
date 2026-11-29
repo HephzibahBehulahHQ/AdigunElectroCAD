@@ -294,6 +294,17 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(markup).toContain(pin.y < 0 ? "M " + pin.x + " -40 V -10" : "M " + pin.x + " 10 V 40");
         }
       }
+      if (layout === "grid-dc-supply") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed).toHaveLength(6);
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        for (const pin of placed) {
+          expect(pin.x % 20 === 0 && pin.y % 20 === 0).toBe(true);
+          expect(markup).toContain('data-supply-lead="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
+        }
+      }
       if (layout === "grid-solenoid") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, -60], [-60, 60]]);
