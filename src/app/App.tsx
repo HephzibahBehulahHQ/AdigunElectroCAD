@@ -2883,7 +2883,7 @@ function GraphicDeviceProperties({ graphic, millimetres, sheets, onChange, onNav
     </select></label>
     {linked && <button type="button" onClick={() => onNavigate(linked.link)}>Go to schematic device</button>}
     {linked && graphic.footprintReviewRequired && <>
-      <p role="status">The linked device changed. Verify the outline dimensions and mounting features for the new part.</p>
+      <p role="status">Footprint review required. Check the outline dimensions and mounting features against the linked device.</p>
       <button type="button" onClick={onMarkReviewed}>Mark footprint reviewed</button>
     </>}
     {valvePlan && <>
