@@ -66,6 +66,7 @@ it.each([
   "hvac.thermostat", "hvac.humidistat", "hvac.damper",
   "hvac.heater", "hvac.cooling-fan", "hvac.chiller",
   "panel.heater", "panel.cooling-fan",
+  "panel.distribution-board",
   "safety.light-curtain", "safety.pull-cord", "safety.zero-speed", "safety.earth-leakage",
   "safety.phase-failure",
   "safety.dual-relay", "iec.safety-relay.01",
