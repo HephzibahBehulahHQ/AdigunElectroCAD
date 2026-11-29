@@ -32,6 +32,8 @@ export const gridM12PinOffset = 20;
 export const gridDoubleLevelReach = 60;
 export const gridDoubleLevelOffset = 20;
 
+export const gridSelectorSwitchReach = 60;
+
 export const gridTemperatureProbeReach = 60;
 
 export const gridTransformerReach = 60;
@@ -69,6 +71,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-interface-relay") return "grid-interface-relay";
   if (symbolId === sm1223SymbolId) return "grid-sm1223";
   if (simulationModelId === "catalog-fuse-switch") return "grid-fuse";
+  if (simulationModelId === "catalog-selector-switch") return "grid-selector-switch";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -239,6 +242,10 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
   if (layout === "grid-interface-relay") return gridInterfaceRelayPin(terminal.id);
+  if (layout === "grid-selector-switch") {
+    if (terminal.id === "13" || terminal.id === "21") return { x: -gridSelectorSwitchReach, y: 0 };
+    if (terminal.id === "14" || terminal.id === "22") return { x: gridSelectorSwitchReach, y: 0 };
+  }
   if (layout === "grid-finder-relay") return gridFinderRelayPins[terminal.id as keyof typeof gridFinderRelayPins];
   if (layout === "grid-four-wire-bridge") return gridFourWireBridgePins[terminal.id as keyof typeof gridFourWireBridgePins];
   if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
