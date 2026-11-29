@@ -21,6 +21,7 @@ import { endpointKey, initialSchematicSymbolSize, staticComponentIds, terminalAn
 export { terminalAnchors } from "../cad/terminalAnchors";
 import { insertWireRoutePointAt, orthogonalWirePath, orthogonalWireVertices, wireBranchAtPoint, type WireBranchSource } from "../cad/wirePath";
 import { appendFreehandPoint, freehandPathBounds } from "../cad/freehandPath";
+import { graphicPathLength } from "../cad/graphicPath";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
 
 type SchematicGraphicMode = SchematicGraphicKind | "freehand";
@@ -177,8 +178,9 @@ function PlacedGraphic({ graphic, selected, onSelect, onMove, onResize, onVertex
   const cutout = millimetres && graphic.panelCutout && (graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon");
   const clearance = millimetres && !cutout && graphic.kind === "rectangle" && deviceDefinitionId
     ? frontEnvelopeClearance(deviceDefinitionId, width, height) : undefined;
-  const dimensioned = millimetres && (graphic.kind === "line" || graphic.kind === "rectangle" || graphic.kind === "ellipse" || graphic.kind === "polygon");
+  const dimensioned = millimetres;
   const dimensions = graphic.kind === "line" ? Number(Math.hypot(width, height).toFixed(4)) + " mm"
+    : graphic.kind === "polyline" ? Number(graphicPathLength(points).toFixed(4)) + " mm"
     : graphic.kind === "ellipse" && Math.abs(width - height) < 1e-8
     ? "Ø" + Number(width.toFixed(4)) + " mm"
     : Number(width.toFixed(4)) + " × " + Number(height.toFixed(4)) + " mm";
