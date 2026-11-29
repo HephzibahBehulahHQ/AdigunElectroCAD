@@ -8,6 +8,10 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export function wiredMotorGridPin(position: { x: number; y: number }) {
+  return { x: Math.sign(position.x) * 60, y: Math.round(position.y / 20) * 20 };
+}
+
 export const gridMotorWindingXs = [-40, 0, 40] as const;
 export const gridMotorWindingReach = 40;
 export const gridMotorEarthX = -60;
@@ -19,6 +23,7 @@ export const gridSupplyPhaseReach = 40;
 export const gridSupplyEarthX = 60;
 
 export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId">): ComponentInstance["schematicLayout"] {
+  if (/^motor-(?:bodine-psc|bodine-pmdc|stepper-bipolar)$/.test(symbolId)) return "grid-wired-motor";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -108,6 +113,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-wired-motor" && terminal.position) return wiredMotorGridPin(terminal.position);
   if (layout === "grid-renewable-ac") return gridRenewableAcPins[terminal.id];
   if (layout === "grid-busbar") return gridBusbarPin(terminal.id);
   if (layout === "grid-renewable-dc") return gridRenewableDcPins[terminal.id as keyof typeof gridRenewableDcPins];
