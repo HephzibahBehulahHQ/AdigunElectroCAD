@@ -79,3 +79,7 @@
 }
 @keyframes studio-enter { from { opacity: .4; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes studio-grid-drift { to { background-position: 24px 24px, 24px 24px; } }
+.studio-nav-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.studio-nav-actions select { max-width: 100%; padding: 6px; border: 1px solid #48657e; border-radius: 6px; background: #0b1a2b; color: #f0f7ff; font: inherit; }
+.studio-nav { flex-wrap: wrap; gap: 8px; }
+.studio-copy, .studio-guide article { min-width: 0; overflow-wrap: anywhere; }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { copy, languages, type Locale } from "../app/localization";
 
 type Utility = "language" | "settings" | "search" | "help";
 function UtilityIcon({ name }: { name: Utility | "user" }) {
@@ -8,17 +9,18 @@ function UtilityIcon({ name }: { name: Utility | "user" }) {
 }
 
 export function HeaderUtilities({ saved, signedIn, accountOpen, locale, theme, search, grid, onAccount, onDismissAccount, onLocale, onTheme, onSearch, onGrid, onHelp }: {
-  saved: boolean; signedIn: boolean; accountOpen: boolean; locale: string; theme: string; search: string; grid: boolean;
-  onAccount: () => void; onDismissAccount: () => void; onLocale: (value: string) => void; onTheme: (value: string) => void; onSearch: (value: string) => void; onGrid: (value: boolean) => void; onHelp: () => void;
+  saved: boolean; signedIn: boolean; accountOpen: boolean; locale: Locale; theme: string; search: string; grid: boolean;
+  onAccount: () => void; onDismissAccount: () => void; onLocale: (value: Locale) => void; onTheme: (value: string) => void; onSearch: (value: string) => void; onGrid: (value: boolean) => void; onHelp: () => void;
 }) {
+  const t = copy[locale];
   const [panel, setPanel] = useState<Exclude<Utility, "help"> | null>(null);
   return (
     <div className="header-utilities" role="group" aria-label="Account and application menu">
-      <span className={`header-saved ${saved ? "saved" : "dirty"}`}>{saved ? "Saved locally" : "Unsaved local changes"}</span>
-      <button type="button" className="utility-icon account-button" title={signedIn ? "Account" : "Sign In"} aria-label={signedIn ? "Account, signed in" : "Sign in, guest"} aria-expanded={accountOpen} data-login-status={signedIn ? "signed-in" : "guest"} onClick={() => { setPanel(null); onAccount(); }}><span className="profile-status-icon"><UtilityIcon name="user" /><span className={`login-status-dot ${signedIn ? "signed-in" : "guest"}`} aria-hidden="true" /></span></button>
+      <span className={`header-saved ${saved ? "saved" : "dirty"}`}>{saved ? t.saved : t.dirty}</span>
+      <button type="button" className="utility-icon account-button" title={signedIn ? t.account : t.signin} aria-label={signedIn ? t.account : t.signin} aria-expanded={accountOpen} data-login-status={signedIn ? "signed-in" : "guest"} onClick={() => { setPanel(null); onAccount(); }}><span className="profile-status-icon"><UtilityIcon name="user" /><span className={`login-status-dot ${signedIn ? "signed-in" : "guest"}`} aria-hidden="true" /></span></button>
       {(["language", "settings", "search"] as const).map((utility) => {
         const expanded = panel === utility;
-        const label = utility === "language" ? `Language: ${locale.toUpperCase()}` : utility[0].toUpperCase() + utility.slice(1);
+        const label = utility === "language" ? `${t.language}: ${languages[locale]}` : t[utility];
         const open = () => { onDismissAccount(); setPanel(utility); };
         const close = () => setPanel((current) => current === utility ? null : current);
         return <div key={utility} className="header-utility-dropdown"
@@ -36,14 +38,14 @@ export function HeaderUtilities({ saved, signedIn, accountOpen, locale, theme, s
             onClick={(event) => { if (expanded && (event.detail === 0 || (event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType !== "mouse"))) close(); else open(); }}>
             <UtilityIcon name={utility} />
           </button>
-          {expanded && <section id={`header-utility-${utility}`} className="header-utility-panel" aria-label={`${utility} controls`}>
-            {utility === "language" && <label>Interface language<select value={locale} onChange={(event) => onLocale(event.target.value)}><option value="en">English · EN</option><option value="de">Deutsch · DE</option></select></label>}
-            {utility === "settings" && <><label>Theme<select value={theme} onChange={(event) => onTheme(event.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label><label className="header-grid-setting"><input type="checkbox" checked={grid} onChange={(event) => onGrid(event.target.checked)} />Show schematic grid</label></>}
-            {utility === "search" && <><label>Search components<input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search the component library" /></label><button type="button" onClick={() => onSearch("")}>Clear search</button></>}
+          {expanded && <section id={`header-utility-${utility}`} className="header-utility-panel" aria-label={label}>
+            {utility === "language" && <label>{t.language}<select value={locale} onChange={(event) => onLocale(event.target.value as Locale)}>{Object.entries(languages).map(([id, name]) => <option key={id} value={id} lang={id}>{name}</option>)}</select></label>}
+            {utility === "settings" && <><label>{t.theme}<select value={theme} onChange={(event) => onTheme(event.target.value)}><option value="dark">{t.dark}</option><option value="light">{t.light}</option></select></label><label className="header-grid-setting"><input type="checkbox" checked={grid} onChange={(event) => onGrid(event.target.checked)} />{t.grid}</label></>}
+            {utility === "search" && <><label>{t.searchParts}<input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder={t.searchParts} /></label><button type="button" onClick={() => onSearch("")}>{t.clearSearch}</button></>}
           </section>}
         </div>;
       })}
-      <button type="button" className="utility-icon" title="Help" aria-label="Help" onClick={() => { setPanel(null); onHelp(); }}><UtilityIcon name="help" /></button>
+      <button type="button" className="utility-icon" title={t.help} aria-label={t.help} onClick={() => { setPanel(null); onHelp(); }}><UtilityIcon name="help" /></button>
     </div>
   );
 }
