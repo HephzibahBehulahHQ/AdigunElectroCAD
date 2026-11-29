@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -301,10 +301,12 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
         { side: "secondary", sign: 1, volts: properties.secondaryVoltageV }] as const).map(({ side, sign, volts }) => {
         const windingX = x + sign * 8;
         const bendX = x + sign * 25;
-        const terminalX = x + sign * 47;
+        const onGrid = schematicLayout === "grid-transformer";
+        const terminalX = x + sign * (onGrid ? gridTransformerReach : 47);
+        const pitch = onGrid ? gridTransformerTerminalOffset : 12;
         const turns = Array.from({ length: 6 }, () => `q ${sign * 20} 4 0 8`).join(" ");
         return <g key={side} data-transformer-winding={side}>
-          <path d={`M ${terminalX} ${y - 12} H ${bendX} V ${y - 24} H ${windingX} ${turns} H ${bendX} V ${y + 12} H ${terminalX}`}
+          <path d={`M ${terminalX} ${y - pitch} H ${bendX} V ${y - 24} H ${windingX} ${turns} H ${bendX} V ${y + pitch} H ${terminalX}`}
             data-winding-start={sign < 0 ? "p1" : "s1"} data-winding-end={sign < 0 ? "p2" : "s2"} />
           {typeof volts === "number" && volts > 0 && <text x={x + sign * 27} y={y - 30} textAnchor="middle" className={text}>{volts} V</text>}
         </g>;
