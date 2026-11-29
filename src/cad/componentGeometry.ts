@@ -1,6 +1,6 @@
 import { sm1223DefinitionId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
-import { gridBreakerLeadReach, gridBreakerPolePitch, isSinglePoleSwitchingSymbol, supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
+import { gridBreakerLeadReach, gridBreakerPolePitch, isSinglePoleSwitchingSymbol, numberedBreakerPoleOffset, supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
 import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
 import { festoValveGridLeads } from "../catalog/festoValveCatalog";
@@ -15,6 +15,7 @@ export const gridMotorEarthX = -60;
 export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<ElectricalComponentDefinition, "symbolId" | "simulationModelId">): ComponentInstance["schematicLayout"] {
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
+  if (symbolId === "breaker-3p" || /^breaker-\d+$/.test(symbolId)) return "grid-standard-breaker";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
   if (symbolId.startsWith("pneumatic-vovg-")) return "grid-vovg";
@@ -33,9 +34,18 @@ export function gridContactorTerminalPosition(id: string) {
   return auxiliaries[id];
 }
 
-export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition) {
+export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition, poles = 3) {
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
+  if (layout === "grid-standard-breaker") {
+    const phase = /^(l[123]|n)-(in|out)$/.exec(terminal.id);
+    if (phase) {
+      const index = phase[1] === "n" ? 3 : Number(phase[1][1]) - 1;
+      return { x: numberedBreakerPoleOffset(poles === 4 ? 4 : 3, index, gridBreakerPolePitch), y: phase[2] === "in" ? -gridBreakerLeadReach : gridBreakerLeadReach };
+    }
+    if (terminal.id === "aux-closed") return { x: 80, y: 0 };
+    return undefined;
+  }
   if (layout === "grid-six-lead-motor") {
     if (terminal.id === "pe") return { x: gridMotorEarthX, y: 0 };
     const winding = /^([uvw])([12])$/.exec(terminal.id);
@@ -363,7 +373,7 @@ export function instanceFootprint(component: ComponentInstance, millimetres = fa
   }
   const definition = catalogById.get(definitionId);
   for (const terminal of component.customTerminals ?? definition?.terminals ?? []) {
-    const position = schematicLayoutTerminalPosition(component.schematicLayout, definition, terminal) ?? terminal.position;
+    const position = schematicLayoutTerminalPosition(component.schematicLayout, definition, terminal, Number(component.properties.poles)) ?? terminal.position;
     if (position) include(position, 8);
   }
   for (const point of Object.values(component.customTerminalOffsets ?? {})) include(point, 8);
