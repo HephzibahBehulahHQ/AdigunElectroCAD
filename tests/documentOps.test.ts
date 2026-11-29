@@ -4,10 +4,24 @@ import { createDolMotorStarter } from "../src/projects/dolMotorStarter";
 import { createAnalogLevelProject } from "../src/projects/analogLevelProject";
 import { createStarDeltaCircuit } from "../src/projects/starDeltaCircuit";
 import { moveComponentToGrid } from "../src/cad/documentOps";
-import { moveComponentsByOffset, transformComponent } from "../src/cad/documentOps";
+import { copyComponentSelection, moveComponentsByOffset, pasteComponentSelection, transformComponent } from "../src/cad/documentOps";
 import { terminalAnchors } from "../src/cad/terminalAnchors";
 import { parseProjectJson } from "../src/projects/projectSerialization";
 import { createBlankProject, createStarterProject } from "../src/projects/starterProject";
+
+it("pastes connected components with new IDs while retaining their terminal identities", () => {
+  const document = createAnalogLevelProject().document;
+  const wire = document.wires.find(item => !item.branchOfWireId)!;
+  const clipboard = copyComponentSelection(document, [wire.from.componentId, wire.to.componentId]);
+  const pasted = pasteComponentSelection({ ...document, components: [], wires: [] }, clipboard, "fixture", () => "X")!;
+  expect(pasted.components).toHaveLength(2);
+  const copiedWire = pasted.wires[clipboard.wires.findIndex(item => item.id === wire.id)];
+  expect(copiedWire.from.terminalId).toBe(wire.from.terminalId);
+  expect(copiedWire.to.terminalId).toBe(wire.to.terminalId);
+  expect(pasted.components.map(component => component.id)).toContain(copiedWire.from.componentId);
+  expect(pasted.components.map(component => component.id)).toContain(copiedWire.to.componentId);
+  expect(copiedWire.from.componentId).not.toBe(wire.from.componentId);
+});
 
 it("saves and reopens a rotated wired device at negative drawing coordinates", () => {
   const document = createAnalogLevelProject().document;
