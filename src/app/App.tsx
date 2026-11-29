@@ -108,7 +108,7 @@ const fixedReferenceComponentIds = new Set(["supply", "breaker", "contactor", "o
 const isUserSymbolDefinition = (definitionId: string) => definitionId === "user.indicator-lamp" || definitionId === "user.drawn-symbol";
 
 
-const studioPanelsKey = "electrocad.studio.panels";
+const studioPanelsKey = "electrocad.studio.panels.v2";
 function readStudioPanels(): [boolean, boolean, boolean] {
   try {
     const value = JSON.parse(sessionStorage.getItem(studioPanelsKey) ?? "null");
@@ -564,9 +564,13 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     return true;
   };
 
-  const selectContinuation = (continuationId: string) => {
+  const showSelectionProperties = () => {
     setRightDockView("properties");
-    setRightPanelOpen(true);
+    if (isReferenceSheet || componentPanelOpen || !consoleCollapsed) setRightPanelOpen(true);
+  };
+
+  const selectContinuation = (continuationId: string) => {
+    showSelectionProperties();
     setSelectedContinuationId(continuationId);
     setComponentSelection("");
     setSelectedWireId("");
@@ -598,8 +602,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
   const selectComponent = (componentId: string, additive = false) => {
     setPlacementDefinitionId("");
-    setRightDockView("properties");
-    if (componentPanelOpen || !consoleCollapsed) setRightPanelOpen(true);
+    showSelectionProperties();
     if (additive && !isReferenceSheet) {
       const next = toggleComponentSelection(selectedComponentIds, componentId);
       setSelectedComponentIds(next);
@@ -640,9 +643,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   }, [componentContextMenu]);
 
   const selectComponents = (componentIds: string[], additive: boolean, wireIds: string[] = []) => {
-    setRightDockView("properties");
+    showSelectionProperties();
     setSelectedContinuationId("");
-    setRightPanelOpen(true);
     const next = additive ? [...new Set([...selectedComponentIds, ...componentIds])] : componentIds;
     setSelectedComponentIds(next);
     setSelectedComponentId(next.at(-1) ?? "");
@@ -655,9 +657,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const selectWire = (wireId: string) => {
-    setRightDockView("properties");
+    showSelectionProperties();
     setSelectedContinuationId("");
-    setRightPanelOpen(true);
     setSelectedWireId(wireId);
     setWireRouteEditId("");
     setComponentSelection("");
@@ -673,9 +674,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const selectAnnotation = (id: string) => {
-    setRightDockView("properties");
+    showSelectionProperties();
     setSelectedContinuationId("");
-    setRightPanelOpen(true);
     setSelectedAnnotationId(id);
     setComponentSelection("");
     setSelectedWireId("");
@@ -685,9 +685,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const selectGraphic = (id: string, additive = false) => {
-    setRightDockView("properties");
+    showSelectionProperties();
     setSelectedContinuationId("");
-    setRightPanelOpen(true);
     const nextIds = additive
       ? selectedGraphicIds.includes(id) ? selectedGraphicIds.filter((item) => item !== id) : [...selectedGraphicIds, id]
       : [id];
@@ -1604,8 +1603,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
         if (!result.ok) { setNotice(result.reason); return; }
         recordEdit(result.project);
         setSelectedContinuationId(result.continuation.id);
-        setRightDockView("properties");
-        setRightPanelOpen(true);
+        showSelectionProperties();
         setComponentSelection("");
         setCrossSheetContinuationStart(null);
         setCrossSheetContinuationExtendId("");
@@ -1635,8 +1633,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       if (!result.ok) { setNotice(result.reason); return; }
       recordEdit(result.project);
       setSelectedContinuationId(result.continuation.id);
-      setRightDockView("properties");
-      setRightPanelOpen(true);
+      showSelectionProperties();
       setComponentSelection("");
       setCrossSheetContinuationStart(null);
       setCrossSheetContinuationMode(false);
