@@ -211,7 +211,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const pitch = terminalBlockOnGrid ? gridDoubleLevelOffset : 14;
     return <g className={mark} aria-label="Double-level terminal with isolated upper and lower conductors">
       {[-pitch, pitch].map(offset => <g key={offset} data-terminal-level={offset < 0 ? "upper" : "lower"}>
-        <path d={`M ${x - reach} ${y + offset} H ${x + reach}`} />
+        <path d={`M ${x - reach} ${y + offset} h ${2 * reach}`} />
         <circle cx={x} cy={y + offset} r={3} fill="currentColor" />
       </g>)}
     </g>;

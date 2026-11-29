@@ -267,8 +267,8 @@ it("audits rendering and terminal identity across selectable and stored definiti
             expect(markup).toContain('data-connector-pin="' + pin.endpoint.terminalId + '" cx="' + pin.x + '" cy="' + pin.y + '"');
           }
         } else {
-          expect(markup).toContain("M -60 -20 H 60");
-          expect(markup).toContain("M -60 20 H 60");
+          expect(markup).toContain("M -60 -20 h 120");
+          expect(markup).toContain("M -60 20 h 120");
         }
       }
       if (layout === "grid-temperature-probe") {
