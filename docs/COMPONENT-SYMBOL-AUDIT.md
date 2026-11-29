@@ -244,3 +244,7 @@ In Studio release `b01c2aa`, all five drawn inverter leads met their named DC in
 ### Two-pole grid tie switch
 
 In Studio release `1a06373`, all four drawn leads met their named source and grid wiring anchors. Both contacts started closed with the default properties and opened when Grid Present was cleared. [Grid tie switch in Studio](evidence/engineering/engineering-grid-tie-lead-alignment.png)
+
+### HVAC power equipment
+
+In production Studio release `4347a44`, the heating element, cooling fan and chiller each showed L1, L2, L3 and protective-earth leads. All twelve drawn endpoints met their named wiring anchors. [HVAC power lead alignment in Studio](evidence/engineering/engineering-hvac-power-lead-alignment.png)
