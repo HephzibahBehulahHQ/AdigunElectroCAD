@@ -1,6 +1,6 @@
 import { automaticWireBends, findSavedAutomaticWireBends, resolveBranchWireRoute, wireRouteObstacles, wireRouteObstructions } from "../cad/automaticWireRoute";
 import { frontEnvelopeClearance } from "../catalog/deviceEnvelopes";
-import { componentFootprintsOverlap, instanceFootprint } from "../cad/componentGeometry";
+import { componentFootprintsOverlap, instanceFootprint, panelHardwareBounds } from "../cad/componentGeometry";
 import { endpointKey, terminalAnchors } from "../cad/terminalAnchors";
 import { resolveDraftingStyle } from "../cad/draftingLayers";
 import { hasNoncollinearVertices } from "../cad/graphicPath";
@@ -47,7 +47,7 @@ export interface ProjectReport {
   wires: WireLine[];
   terminals: TerminalLine[];
   cutouts: PanelCutoutLine[];
-  validation: Array<TopologyIssue & { sheet?: string; drawingTarget?: { graphicId: string; sheetId?: string } }>;
+  validation: Array<TopologyIssue & { sheet?: string; drawingTarget?: ({ graphicId: string } | { componentId: string }) & { sheetId?: string } }>;
   simulation?: ReturnType<typeof simulationResultsTable>;
 }
 
@@ -265,6 +265,15 @@ function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validat
   const outlines = panelOutlines(document);
   const boundaries = panelBoundaries(document);
   const warnings: ProjectReport["validation"] = [];
+  if (document.drawingGrid?.units === "mm" && boundaries.length) {
+    for (const component of document.components) {
+      const bounds = panelHardwareBounds(component);
+      if (bounds && outsidePanelBounds(bounds, boundaries)) {
+        warnings.push({ severity: "warning", code: "panel-outline-outside-boundary", drawingTarget: { componentId: component.id },
+          message: `${component.reference} extends outside the marked panel boundaries.` });
+      }
+    }
+  }
   for (const [index, outline] of outlines.entries()) {
     if (outsidePanelBounds(outline.bounds, boundaries)) {
       warnings.push({ severity: "warning", code: "panel-outline-outside-boundary", drawingTarget: { graphicId: outline.id },

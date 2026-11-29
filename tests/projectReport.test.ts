@@ -269,6 +269,20 @@ it("flags overlapping equipment outlines on millimetre sheets and allows shared 
   ]);
 });
 
+it("checks the physical span of placed hardware against a marked panel boundary", () => {
+  const project = createBlankProject();
+  const [sheet] = project.sheets;
+  const { document } = sheet;
+  document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
+  document.components = [{ id: "rail", definitionId: "phoenix-contact.din-rail.0801733", reference: "R1", x: 50, y: 60, rotation: 90, properties: { cutLengthMm: 100 } }];
+  const boundary = { id: "panel", name: "Panel", kind: "rectangle" as const, panelBoundary: true, x1: 30, y1: 10, x2: 70, y2: 110, color: "#19324f", strokeWidth: 1 };
+  document.graphics = [boundary];
+  const warnings = () => createProjectWideReport(project, catalogById).validation.filter(issue => issue.code === "panel-outline-outside-boundary");
+  expect(warnings()).toEqual([]);
+  boundary.y2 -= 1;
+  expect(warnings()).toMatchObject([{ drawingTarget: { sheetId: sheet.id, componentId: "rail" } }]);
+});
+
 it("reports overlapping openings independently of their enclosing faceplate", () => {
   const project = createBlankProject();
   const { document } = project.sheets[0];
