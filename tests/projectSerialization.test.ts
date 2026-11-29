@@ -12,6 +12,10 @@ it("round-trips explicitly marked panel cutouts with their geometry", () => {
   const cutout = { id: "opening", name: "Panel opening", kind: "rectangle" as const, x1: 10, y1: 10, x2: 40, y2: 30, color: "#19324f", strokeWidth: 1, panelCutout: true };
   document.graphics = [cutout];
   expect(parseProjectJson(JSON.stringify(encodeProject(project))).sheets[1].document.graphics).toEqual([cutout]);
+  cutout.x2 = cutout.x1;
+  expect(parseProjectJson(JSON.stringify(encodeProject(project))).sheets[1].document.graphics).toEqual([cutout]);
+  cutout.panelCutout = false;
+  expect(() => parseProjectJson(JSON.stringify(encodeProject(project)))).toThrow("Graphic must span at least 0.1 units");
 });
 
 function freeSheetWithComponent() {
