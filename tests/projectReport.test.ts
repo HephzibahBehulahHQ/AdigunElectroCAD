@@ -407,4 +407,9 @@ it("reports entry inside a documented mounting clearance without requiring an ou
   panel.document.graphics[1].y1 += 5;
   panel.document.graphics[1].y2 += 5;
   expect(warnings()).not.toContainEqual(expect.objectContaining({ code: "panel-installation-clearance" }));
+  panel.document.graphics = [panel.document.graphics[0], { ...graphic, id: "panel", name: "Mounting plate", panelBoundary: true, x1: -20, x2: 65, y1: -20, y2: 90 }];
+  expect(warnings()).toContainEqual(expect.objectContaining({ code: "panel-installation-clearance-outside-boundary",
+    drawingTarget: { sheetId: panel.id, graphicId: "front" } }));
+  panel.document.graphics[1].y2 = 95;
+  expect(warnings()).not.toContainEqual(expect.objectContaining({ code: "panel-installation-clearance-outside-boundary" }));
 });

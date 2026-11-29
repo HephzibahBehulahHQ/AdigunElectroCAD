@@ -386,7 +386,7 @@ export function App() {
   const { sheets, continuations } = project;
   const projectReport = useMemo(() => createProjectWideReport({ sheets, continuations }, catalogById), [sheets, continuations]);
   const panelGeometryIssues = useMemo(() => projectReport.validation.filter(({ code }) =>
-    code === "panel-outline-overlap" || code === "panel-envelope-overlap" || code === "panel-installation-clearance" ||
+    code === "panel-outline-overlap" || code === "panel-envelope-overlap" || code.startsWith("panel-installation-clearance") ||
     code.startsWith("panel-cutout-")), [projectReport]);
   const circuitModelRuns = useMemo(() => executeProjectCircuitModels(project, catalogById, runtimeDocument ? undefined : activeSheet.id, runtimeDocument), [project, activeSheet.id, runtimeDocument]);
   const activeSheetModelRuns = circuitModelRuns.filter((run) => run.sheetId === activeSheet.id);

@@ -289,6 +289,18 @@ function panelCutouts(document: CircuitDocument) {
   });
 }
 
+function panelBoundaries(document: CircuitDocument): PanelShape["bounds"][] {
+  return (document.graphics ?? []).flatMap(graphic => {
+    const shape = panelShape(graphic);
+    return graphic.panelBoundary && shape?.kind === "rectangle" ? [shape.bounds] : [];
+  });
+}
+
+function outsidePanelBounds(bounds: PanelShape["bounds"], panels: readonly PanelShape["bounds"][]): boolean {
+  return panels.length > 0 && !panels.some(panel => bounds.left >= panel.left && bounds.top >= panel.top &&
+    bounds.right <= panel.right && bounds.bottom <= panel.bottom);
+}
+
 function hasOpeningArea({ bounds, kind, points }: PanelShape): boolean {
   if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) return false;
   return kind !== "polygon" || hasNoncollinearVertices(points ?? []);
@@ -296,15 +308,10 @@ function hasOpeningArea({ bounds, kind, points }: PanelShape): boolean {
 
 function panelCutoutWarnings(document: CircuitDocument, cutouts: ReturnType<typeof panelCutouts>): ProjectReport["validation"] {
   if (document.drawingGrid?.units !== "mm") return [];
-  const boundaries = (document.graphics ?? []).flatMap(graphic => {
-    const shape = panelShape(graphic);
-    return graphic.panelBoundary && shape?.kind === "rectangle" ? [shape.bounds] : [];
-  });
+  const boundaries = panelBoundaries(document);
   const warnings: ProjectReport["validation"] = [];
   for (const [index, cutout] of cutouts.entries()) {
-    const { left, right, top, bottom } = cutout.bounds;
-    if (boundaries.length && !boundaries.some(panel =>
-      left >= panel.left && top >= panel.top && right <= panel.right && bottom <= panel.bottom)) {
+    if (outsidePanelBounds(cutout.bounds, boundaries)) {
       warnings.push({
         severity: "warning", code: "panel-cutout-outside-boundary", drawingTarget: { graphicId: cutout.id },
         message: `${cutout.name} extends outside the marked panel boundaries.`,
@@ -487,6 +494,7 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
       ...(issue.drawingTarget && { drawingTarget: { ...issue.drawingTarget, sheetId: sheet.id } }),
     })));
     const outlines = panelOutlines(sheet.document);
+    const boundaries = panelBoundaries(sheet.document);
     for (const outline of outlines) {
       if (outline.kind !== "rectangle") continue;
       const source = sheetLocations.get(outline.link.sheetId)?.components.get(outline.link.componentId);
@@ -496,6 +504,13 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
       if (!clearance) continue;
       const required = { left: left - (clearance.lateral ?? 0), right: right + (clearance.lateral ?? 0),
         top: top - clearance.above, bottom: bottom + clearance.below };
+      if (outsidePanelBounds(required, boundaries)) {
+        validation.push({
+          severity: "warning", code: "panel-installation-clearance-outside-boundary", sheet: name,
+          drawingTarget: { sheetId: sheet.id, graphicId: outline.id },
+          message: `The documented mounting clearance for ${outline.name} extends outside the marked panel boundaries.`,
+        });
+      }
       const clearanceOutline = { kind: "rectangle" as const, bounds: required };
       for (const obstruction of outlines) {
         if (obstruction.link.sheetId === outline.link.sheetId && obstruction.link.componentId === outline.link.componentId) continue;
