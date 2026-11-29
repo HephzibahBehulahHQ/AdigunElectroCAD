@@ -296,13 +296,14 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     })}
   </g>;
   if (schematicLayout === "grid-plc-digital-io") return <g className={mark} aria-label="PLC digital I/O module">
-    <rect x={x - 28} y={y - 29} width={56} height={58} rx={2} />
-    <path d={`M ${x} ${y - 29} V ${y + 29}`} />
+    <rect x={x - 28} y={y - 46} width={56} height={92} rx={2} />
+    <path d={`M ${x} ${y - 46} V ${y + 46}`} />
     {Object.entries(gridPlcDigitalIoPins).map(([id, pin]) => {
-      const lead = id === "common" ? `V ${y + 29}` : `H ${x + Math.sign(pin.x) * 28}`;
+      const lead = id === "common" ? `V ${y + 46}` : `H ${x + Math.sign(pin.x) * 28}`;
       return <path key={id} data-plc-io-lead={id} d={`M ${x + pin.x} ${y + pin.y} ${lead}`} />;
     })}
-    <text x={x - 14} y={y + 4} textAnchor="middle" className={text}>DI</text>
+    <text x={x - 14} y={y - 18} textAnchor="middle" className={text}>DI</text>
+    <text x={x - 14} y={y + 24} textAnchor="middle" className={text}>AI</text>
     <text x={x + 14} y={y + 4} textAnchor="middle" className={text}>DQ</text>
   </g>;
   if (symbolId === "plc-io" || symbolId.startsWith("plc-io-")) return <g className={mark} aria-label="PLC digital and analog I/O module">
