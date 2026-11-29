@@ -153,9 +153,9 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   }
   if (symbolId === "sensor" || symbolId === "sensor-omron-e2e-m12" || /^sensor-\d+$/.test(symbolId)) return <g className={mark}
     aria-label={symbolId === "sensor-omron-e2e-m12" ? "Omron inductive proximity sensor with M12 pins 1, 3 and 4" : "Inductive proximity sensor with +24V, SIG and 0V terminals"}>
-    <rect x={x - 24} y={y - 18} width="48" height="36" rx="3" />
-    {["supply", "common", "signal"].map((terminalId) => {
-      const offset = controlTerminalOffset("catalog-proximity-sensor", terminalId)!;
+    <rect x={x - 24} y={y - (schematicLayout === "grid-proximity" ? 26 : 18)} width="48" height={schematicLayout === "grid-proximity" ? 52 : 36} rx="3" />
+    {(["supply", "common", "signal"] as const).map((terminalId) => {
+      const offset = schematicLayout === "grid-proximity" ? gridPoweredSensorPins[terminalId] : controlTerminalOffset("catalog-proximity-sensor", terminalId)!;
       return <path key={terminalId} data-proximity-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 24}`} />;
     })}
     <path d={`M ${x - 4} ${y - 6} Q ${x + 5} ${y} ${x - 4} ${y + 6} M ${x + 3} ${y - 10} Q ${x + 17} ${y} ${x + 3} ${y + 10}`} />

@@ -25,6 +25,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "breaker-3p" || /^breaker-\d+$/.test(symbolId)) return "grid-standard-breaker";
   if (/^signal-(?:adc|dac|current-transmitter|resistance-transmitter)$/.test(symbolId)) return "grid-signal-converter";
+  if (/^sensor(?:-omron-e2e-m12|-\d+)?$/.test(symbolId)) return "grid-proximity";
   if (/^sensor-(?:flow|level|vibration|encoder)$/.test(symbolId)) return "grid-powered-sensor";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
@@ -117,7 +118,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
     return pins[terminal.id as keyof typeof pins];
   }
   if (layout === "grid-dual-monitoring") return gridDualMonitoringPins[terminal.id as keyof typeof gridDualMonitoringPins];
-  if (layout === "grid-powered-sensor" || layout === "grid-cable-shielded") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
+  if (layout === "grid-powered-sensor" || layout === "grid-cable-shielded" || layout === "grid-proximity") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
   if (layout === "grid-logic-control" || layout === "grid-signal-converter" || layout === "grid-hvac-control" || layout === "grid-monitoring" || layout === "grid-charge-controller" || layout === "grid-panel-control") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
   if (layout === "grid-three-phase-supply") {
