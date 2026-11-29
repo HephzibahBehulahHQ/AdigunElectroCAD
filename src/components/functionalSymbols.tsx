@@ -479,9 +479,10 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   </g>;
   if (symbolId === "sensor-thermocouple-two-lead") return <g className={mark}><path d={["M", x - 47, y - 18, "H", x - 25, "L", x, y + 4, "L", x + 25, y - 18, "H", x + 47].join(" ")} /><circle cx={x} cy={y + 4} r={3} /></g>;
   if (symbolId === "sensor-thermocouple") return <g className={mark}><path d={`M ${x - 24} ${cy - 12} V ${cy + 12} M ${x + 24} ${cy - 12} V ${cy + 12} M ${x - 16} ${cy - 12} L ${x + 16} ${cy + 12}`} /><circle cx={x} cy={cy} r="4" /></g>;
-  if (symbolId === "sensor-flow" || symbolId === "sensor-level" || symbolId === "sensor-vibration") {
+  const gridEncoder = symbolId === "sensor-encoder" && schematicLayout === "grid-powered-sensor";
+  if (symbolId === "sensor-flow" || symbolId === "sensor-level" || symbolId === "sensor-vibration" || gridEncoder) {
     const modelId = symbolId === "sensor-level" ? "sensor-level-4-20" : symbolId;
-    const label = symbolId === "sensor-flow" ? "Pulse-output flow sensor" : symbolId === "sensor-level" ? "4–20 mA level sensor" : "Vibration sensor";
+    const label = symbolId === "sensor-flow" ? "Pulse-output flow sensor" : symbolId === "sensor-level" ? "4–20 mA level sensor" : gridEncoder ? "Rotary encoder" : "Vibration sensor";
     const onGrid = schematicLayout === "grid-powered-sensor";
     const center = onGrid ? y : cy;
     const halfHeight = onGrid ? 26 : 20;
@@ -491,6 +492,11 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
         const offset = onGrid ? gridPoweredSensorPins[id] : controlTerminalOffset(modelId, id)!;
         return <path key={id} data-sensor-lead={id} d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 30}`} />;
       })}
+      {gridEncoder && <>
+        <circle cx={x} cy={center} r={14} />
+        {[0, 90, 180, 270].map(angle => <path key={angle} d={`M ${x} ${center - 14} V ${center - 8}`} transform={`rotate(${angle} ${x} ${center})`} />)}
+        <circle cx={x} cy={center} r={3} />
+      </>}
       {symbolId === "sensor-flow" && <><circle cx={x} cy={center} r="13" /><path d={`M ${x - 18} ${center} H ${x + 18} m -7 -6 l 7 6 -7 6`} /></>}
       {symbolId === "sensor-level" && <path d={`M ${x - 15} ${center - 13} V ${center + 13} H ${x + 15} V ${center - 13} M ${x - 14} ${center + 5} H ${x + 14}`} />}
       {symbolId === "sensor-vibration" && <path d={`M ${x - 21} ${center} h 6 l 7 -10 8 20 8 -20 8 20 5 -10`} />}
