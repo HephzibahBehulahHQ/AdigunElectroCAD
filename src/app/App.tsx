@@ -1,4 +1,5 @@
 import { automaticWireBends, newWireRoute, wireRouteObstacles } from "../cad/automaticWireRoute";
+import { copyComponentSelection, pasteComponentSelection, type ComponentClipboard } from "../cad/documentOps";
 import { displayTerminalLabel } from "../electrical/terminalLabels";
 import { ModelRunSummary } from "../components/ModelRunSummary";
 import { IndicatorColorPalette } from "../components/IndicatorColorPalette";
@@ -151,6 +152,7 @@ export function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [wireMode, setWireMode] = useState(false);
+  const componentClipboard = useRef<ComponentClipboard | null>(null);
   const [wireStart, setWireStart] = useState<TerminalEndpoint | null>(null);
   const [wireBends, setWireBends] = useState<Array<{ x: number; y: number }>>([]);
   const [alternateWireElbow, setAlternateWireElbow] = useState(false);
@@ -2394,6 +2396,23 @@ export function App() {
               else if (key === "d" && !event.shiftKey) {
                 if (selectedGraphic) command = duplicateSelectedGraphic;
                 else if (selectedComponent) command = duplicateSelectedComponent;
+              } else if (key === "c" && !event.shiftKey && !isReferenceSheet && selectedComponent) {
+                command = () => {
+                  componentClipboard.current = copyComponentSelection(document, selectedComponentIds.length ? selectedComponentIds : [selectedComponent.id]);
+                  setNotice(`Copied ${componentClipboard.current.components.length} components and ${componentClipboard.current.wires.length} internal wires.`);
+                };
+              } else if (key === "v" && !event.shiftKey && !isReferenceSheet && componentClipboard.current) {
+                command = () => {
+                  const clipboard = componentClipboard.current;
+                  if (!clipboard) return;
+                  const pasted = pasteComponentSelection(document, clipboard, `paste-${crypto.randomUUID()}`,
+                    source => catalogById.get(source.definitionId)?.referencePrefix ?? "X");
+                  if (!pasted) { setNotice("No clear position is available for the copied components."); return; }
+                  if (!updateDocument({ ...document, revision: document.revision + 1,
+                    components: [...document.components, ...pasted.components], wires: [...document.wires, ...pasted.wires] })) return;
+                  selectComponents(pasted.components.map(component => component.id), false);
+                  setNotice(`Pasted ${pasted.components.length} components and ${pasted.wires.length} internal wires.`);
+                };
               }
             } else if (!event.shiftKey) {
               if (key === "delete" || key === "backspace") {

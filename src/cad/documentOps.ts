@@ -238,6 +238,58 @@ export function duplicateComponentInstance(components: ComponentInstance[], sour
   return null;
 }
 
+export type ComponentClipboard = Pick<CircuitDocument, "components" | "wires">;
+
+export function copyComponentSelection(document: CircuitDocument, ids: readonly string[]): ComponentClipboard {
+  const selected = new Set(ids);
+  const components = document.components.filter(component => selected.has(component.id));
+  const candidates = document.wires.filter(wire => selected.has(wire.from.componentId) && selected.has(wire.to.componentId));
+  const wires = candidates.filter(wire => !wire.branchOfWireId);
+  const included = new Set(wires.map(wire => wire.id));
+  for (let added = true; added;) {
+    added = false;
+    for (const wire of candidates) {
+      if (wire.branchOfWireId && included.has(wire.branchOfWireId) && !included.has(wire.id)) {
+        wires.push(wire);
+        included.add(wire.id);
+        added = true;
+      }
+    }
+  }
+  return structuredClone({ components, wires });
+}
+
+export function pasteComponentSelection(document: CircuitDocument, clipboard: ComponentClipboard, prefix: string, referencePrefix: (source: ComponentInstance) => string): ComponentClipboard | null {
+  const layout = placementLayout(document);
+  if (!clipboard.components.length || layout === "reference") return null;
+  const ids = new Map(clipboard.components.map(({ id }, index) => [id, `${prefix}-component-${index}`]));
+  const wireIds = new Map(clipboard.wires.map(({ id }, index) => [id, `${prefix}-wire-${index}`]));
+  const availableLayers = new Set(document.draftingLayers?.filter(layer => !layer.locked && !layer.hidden).map(layer => layer.id));
+  for (const [dx, dy] of duplicatePlacementOffsets()) {
+    const placed: ComponentInstance[] = [];
+    for (const source of clipboard.components) {
+      const candidate = { ...source, id: ids.get(source.id)!, x: source.x + dx, y: source.y + dy,
+        layerId: source.layerId && availableLayers.has(source.layerId) ? source.layerId : undefined,
+        reference: nextComponentReference([...document.components, ...placed], referencePrefix(source)) };
+      if (!canPlaceComponent([...document.components, ...placed, candidate], candidate.id, candidate.x, candidate.y, undefined, undefined, layout)) break;
+      placed.push(candidate);
+    }
+    if (placed.length !== clipboard.components.length) continue;
+    return {
+      components: placed,
+      wires: clipboard.wires.map(wire => ({
+        ...wire, id: wireIds.get(wire.id)!,
+        layerId: wire.layerId && availableLayers.has(wire.layerId) ? wire.layerId : undefined,
+        from: { ...wire.from, componentId: ids.get(wire.from.componentId)! },
+        to: { ...wire.to, componentId: ids.get(wire.to.componentId)! },
+        points: wire.points.map(point => ({ x: point.x + dx, y: point.y + dy })),
+        branchOfWireId: wire.branchOfWireId ? wireIds.get(wire.branchOfWireId) : undefined,
+      })),
+    };
+  }
+  return null;
+}
+
 function duplicatePlacementOffsets() {
   const offsets: Array<[number, number]> = [];
   for (let distance = 40; distance <= 400; distance += 40) {
