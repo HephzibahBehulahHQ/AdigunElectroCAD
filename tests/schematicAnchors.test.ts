@@ -266,7 +266,7 @@ it("places all six motor winding terminals outside the IEC motor symbol body", (
   expect(anchors.find((anchor) => anchor.endpoint.terminalId === "pe")).toMatchObject({ x: motor.x - 47, y: motor.y, vertical: false });
   const rotated = terminalAnchors({ ...document, components: [{ ...motor, rotation: 90 }] });
   expect(rotated.map(({ endpoint }) => endpoint.terminalId)).toEqual(anchors.map(({ endpoint }) => endpoint.terminalId));
-  expect(rotated.every(({ vertical }) => !vertical)).toBe(true);
+  expect(rotated.map(({ vertical }) => vertical)).toEqual(anchors.map(({ vertical }) => !vertical));
 });
 
 it("aligns breaker and overload phase anchors with the dedicated three-pole symbols", () => {
@@ -1588,7 +1588,7 @@ it("routes Festo 3/2 air lines along the drawn port axes while keeping coil lead
     ]);
     const rotated = terminalAnchors({ ...document, components: [{ ...component, rotation: 90 }] });
     expect(rotated.map(({ endpoint }) => endpoint.terminalId)).toEqual(anchors.map(({ endpoint }) => endpoint.terminalId));
-    expect(rotated.every(({ vertical }) => !vertical)).toBe(true);
+    expect(rotated.map(({ vertical }) => vertical)).toEqual(anchors.map(({ vertical }) => !vertical));
   }
 });
 
