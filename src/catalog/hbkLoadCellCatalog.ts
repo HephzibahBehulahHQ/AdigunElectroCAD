@@ -11,6 +11,11 @@ const leads: TerminalDefinition[] = [
   { id: "shield", label: "SH", kind: "shield", direction: "bidirectional", position: { x: 47, y: 10 } },
 ];
 
+export const loadCellBridgeGridLeads = leads.map(({ id, position }) => {
+  const from = position!;
+  return { id, from, to: { x: Math.sign(from.x) * 60, y: (from.y + 26) / 18 * 20 - 40 } };
+});
+
 const capacities = {
   D1: [5, 10, 20, 30, 50, 100, 200, 500, 1000],
   C3: [10, 20, 30, 50, 100, 200, 500, 1000],

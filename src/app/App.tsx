@@ -1,4 +1,3 @@
-import { supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { automaticWireBends, newWireRoute, wireRouteObstacles } from "../cad/automaticWireRoute";
 import { copyComponentSelection, pasteComponentSelection, type ComponentClipboard } from "../cad/documentOps";
 import { displayTerminalLabel } from "../electrical/terminalLabels";
@@ -15,7 +14,7 @@ import { deviceEnvelope, roundDeviceFace, valvePlanEnvelope } from "../catalog/d
 import { indexComponentCatalog } from "../catalog/catalogSearch";
 import { catalogById, componentLibraryById, componentLibraryCatalog, dolCatalog } from "../catalog/dolCatalog";
 import { canPlaceComponent, createManualWire, duplicateComponentInstance, findOpenPlacement, moveComponentsByOffset, nextComponentReference, placementLayout, positionCustomTerminal, reconnectWire, removeComponent, removeWire, renameWire, transformComponent, type ComponentTransform, updateComponentProperty } from "../cad/documentOps";
-import { controlTerminalOffset, instanceFootprint, maxSchematicSymbolSize, panelHardwareDimensions } from "../cad/componentGeometry";
+import { defaultSchematicLayout, controlTerminalOffset, instanceFootprint, maxSchematicSymbolSize, panelHardwareDimensions } from "../cad/componentGeometry";
 import { schematicGraphicsToSymbolGraphics } from "../cad/userSymbol";
 import { componentPropertyInputType } from "../cad/componentPropertyInput";
 import { cameraBounds, fitDrawingCamera, MAX_FREE_ZOOM, MIN_FREE_ZOOM, unobstructedDrawingBounds, zoomDrawingAt, type DrawingCamera } from "../cad/drawingCamera";
@@ -1368,7 +1367,7 @@ export function App() {
       x,
       y,
       rotation: saved?.rotation ?? 0,
-      ...(!saved && !isReferenceSheet && drawingGrid.units !== "mm" && supportsGridBreakerLayout(definition.symbolId) && { schematicLayout: "grid-breaker" as const }),
+      ...(!saved && !isReferenceSheet && drawingGrid.units !== "mm" && { schematicLayout: defaultSchematicLayout(definition.symbolId) }),
       ...(size !== undefined && size !== 1 ? { size } : {}),
       properties: { ...definition.propertiesSchema },
     };

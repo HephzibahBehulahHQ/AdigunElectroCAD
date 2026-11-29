@@ -1,8 +1,14 @@
 import { sm1223DefinitionId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
+import { supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import type { ComponentInstance } from "../types/electrical";
 
 export const panelMeterBodyRadius = 22;
+
+export function defaultSchematicLayout(symbolId: string): ComponentInstance["schematicLayout"] {
+  if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
+  if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
+}
 const compactSchematicSymbols = new Set([
   "supply.control", "hydraulic.cylinder-ported", "sensor.window-current-transformer", "generic.iec.solenoid-actuator",
 ]);

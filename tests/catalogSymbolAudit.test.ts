@@ -8,6 +8,7 @@ import { canConnectTerminals } from "../src/electrical/topology";
 import { initialSchematicSymbolSize, terminalAnchors } from "../src/cad/terminalAnchors";
 import { FunctionalSymbol } from "../src/components/functionalSymbols";
 import { supportsGridBreakerLayout } from "../src/catalog/numberedBreakerPoles";
+import { defaultSchematicLayout } from "../src/cad/componentGeometry";
 import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
 import { createBlankProject } from "../src/projects/starterProject";
 
@@ -23,7 +24,7 @@ it("reopens grid breaker leads while preserving the legacy geometry of older pla
   expect(reopened.components[0].schematicLayout).toBeUndefined();
   expect(reopened.components[1].schematicLayout).toBe("grid-breaker");
   const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
-    symbolId: definition.symbolId, x: modern.x, y: modern.y, gridBreakerLayout: true,
+    symbolId: definition.symbolId, x: modern.x, y: modern.y, schematicLayout: "grid-breaker",
   }));
   for (const x of [340, 380, 420, 460]) {
     expect(markup).toContain(`M ${x} 160 V`);
@@ -62,7 +63,8 @@ it("audits rendering and terminal identity across selectable and stored definiti
     else badAnchors.push(definition.id);
     const [component] = document.components;
     if (selectable.has(definition.id) && anchors.length >= 2) {
-      const placed = terminalAnchors({ ...document, components: [{ ...component, size: initialSchematicSymbolSize(definition.id) }] });
+      const layout = defaultSchematicLayout(definition.symbolId);
+      const placed = terminalAnchors({ ...document, components: [{ ...component, size: initialSchematicSymbolSize(definition.id), schematicLayout: layout }] });
       const pitch = Math.min(...placed.flatMap((pin, index) =>
         placed.slice(index + 1).map(other => Math.hypot(pin.x - other.x, pin.y - other.y))));
       if (anchors.length === 2) {
@@ -78,6 +80,11 @@ it("audits rendering and terminal identity across selectable and stored definiti
         }
       } else {
         expect(pitch, definition.id).toBeGreaterThanOrEqual(20 - 1e-8);
+      }
+      if (layout === "grid-load-cell") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.every(pin => Math.abs(pin.x) === 60 && pin.y % 20 === 0), definition.id).toBe(true);
+        expect(new Set(placed.map(pin => `${pin.x},${pin.y}`)).size, definition.id).toBe(7);
       }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
