@@ -8,6 +8,7 @@ const compactSchematicSymbols = new Set([
 ]);
 
 export function maxSchematicSymbolSize(definitionId: string | undefined): number {
+  if (definitionId && catalogById.get(definitionId)?.symbolId === "breaker-acti9-1p") return 120 / 54;
   return definitionId && compactSchematicSymbols.has(definitionId) ? 4 : 2;
 }
 
