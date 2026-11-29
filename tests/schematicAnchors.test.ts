@@ -26,7 +26,7 @@ it("gives new generic PLC placements 20-unit pin spacing while preserving legacy
     const anchors = terminalAnchors(sheet);
     return anchors.find(item => item.endpoint.terminalId === "in-1")!.y - anchors.find(item => item.endpoint.terminalId === "in-0")!.y;
   };
-  const placed = { ...component, size: initialSchematicSymbolSize(definitionId) };
+  const placed = { ...component, size: initialSchematicSymbolSize(definitionId), schematicLayout: "grid-plc-digital-io" as const };
   expect(pitch(document)).toBe(15);
   expect(pitch({ ...document, components: [placed] })).toBeCloseTo(20);
 });
