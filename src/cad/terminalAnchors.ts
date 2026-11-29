@@ -58,7 +58,7 @@ export function initialSchematicSymbolSize(definitionId: string): number {
   for (const [index, pin] of pins.entries()) {
     for (const other of pins.slice(index + 1)) pitch = Math.min(pitch, Math.hypot(pin.x - other.x, pin.y - other.y));
   }
-  const targetPitch = pins.length === 2 ? 96 : 20;
+  const targetPitch = definition.symbolId === "breaker-acti9-1p" ? 120 : pins.length === 2 ? 96 : 20;
   const size = Math.max(1, Math.min(maxSchematicSymbolSize(definitionId), targetPitch / pitch));
   initialSymbolSizes.set(definitionId, size);
   return size;

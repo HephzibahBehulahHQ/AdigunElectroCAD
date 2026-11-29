@@ -45,7 +45,14 @@ it("audits rendering and terminal identity across selectable and stored definiti
       if (anchors.length === 2) {
         const [first, second] = anchors;
         const originalSpan = Math.hypot(first.x - second.x, first.y - second.y);
-        expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, 96));
+        const minimumSpan = definition.symbolId === "breaker-acti9-1p" ? 120 : 96;
+        expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, minimumSpan));
+        if (minimumSpan === 120) {
+          for (const pin of placed) {
+            expect(pin.x / 20, definition.id).toBeCloseTo(Math.round(pin.x / 20));
+            expect(pin.y / 20, definition.id).toBeCloseTo(Math.round(pin.y / 20));
+          }
+        }
       } else {
         expect(pitch, definition.id).toBeGreaterThanOrEqual(20 - 1e-8);
       }
