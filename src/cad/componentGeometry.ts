@@ -19,6 +19,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "breaker-3p" || /^breaker-\d+$/.test(symbolId)) return "grid-standard-breaker";
+  if (/^signal-(?:adc|dac|current-transmitter|resistance-transmitter)$/.test(symbolId)) return "grid-signal-converter";
   if (/^sensor-(?:flow|level|vibration)$/.test(symbolId)) return "grid-powered-sensor";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
@@ -32,7 +33,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
 
 export const gridPoweredSensorPins = { supply: { x: -60, y: -20 }, signal: { x: 60, y: 0 }, common: { x: -60, y: 20 } };
 
-export const gridLogicControlPins = { in: { x: -60, y: 0 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 } };
+export const gridThreeTerminalControlPins = { in: { x: -60, y: 0 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 } };
 
 export const gridLogicBlockPins = {
   "in-a": { x: -60, y: -20 }, "in-b": { x: -60, y: 20 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 },
@@ -53,7 +54,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-powered-sensor") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
-  if (layout === "grid-logic-control") return gridLogicControlPins[terminal.id as keyof typeof gridLogicControlPins];
+  if (layout === "grid-logic-control" || layout === "grid-signal-converter") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
   if (layout === "grid-three-phase-supply") {
     if (terminal.id === "pe") return { x: gridSupplyEarthX, y: 0 };

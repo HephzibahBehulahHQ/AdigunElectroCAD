@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridLogicControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridThreeTerminalControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -412,7 +412,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (schematicLayout === "grid-logic-control") {
-    const { in: input, out, common } = gridLogicControlPins;
+    const { in: input, out, common } = gridThreeTerminalControlPins;
     const contact = symbolId === "logic-no" || symbolId === "logic-nc";
     const edge = symbolId.startsWith("logic-edge-");
     const normallyClosed = symbolId === "logic-nc";
@@ -596,6 +596,18 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <circle cx={x - 18} cy={y} r="13" />
     <path d={`M ${x + 1} ${y - 11} V ${y + 11} M ${x + 47} ${y - 16} H ${x + 8} q 12 4 0 8 q 12 4 0 8 q 12 4 0 8 q 12 4 0 8 H ${x + 47}`} />
   </g>;
+  if (schematicLayout === "grid-signal-converter") {
+    const adc = symbolId === "signal-adc";
+    const dac = symbolId === "signal-dac";
+    const label = adc ? "A/D" : dac ? "D/A" : symbolId === "signal-resistance-transmitter" ? "Ω → mA" : "A → mA";
+    const halfWidth = adc || dac ? 24 : 33;
+    const { in: input, out, common } = gridThreeTerminalControlPins;
+    return <g className={mark}>
+      <rect x={x - halfWidth} y={y - 16} width={halfWidth * 2} height={32} rx="3" />
+      <path data-signal-converter-leads="" d={`M ${x + input.x} ${y} H ${x - halfWidth} M ${x + halfWidth} ${y} H ${x + out.x} M ${x} ${y + 16} V ${y + common.y}`} />
+      <text x={x} y={y + 5} textAnchor="middle" className={text}>{label}</text>
+    </g>;
+  }
   if (symbolId === "signal-adc" || symbolId === "signal-dac") return <g className={mark} aria-label={symbolId === "signal-adc" ? "Analog to digital converter" : "Digital to analog converter"}>
     <rect x={x - 24} y={cy - 15} width="48" height="30" rx="3" />
     {["in", "out", "common"].map((terminalId) => {
