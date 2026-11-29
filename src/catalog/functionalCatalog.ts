@@ -95,6 +95,13 @@ export const gridTieTerminals: TerminalDefinition[] = [
   { id: "grid-line", label: "Grid L", kind: "power", direction: "output", position: { x: 47, y: -25 } },
   { id: "grid-neutral", label: "Grid N", kind: "power", direction: "output", position: { x: 47, y: -1 } },
 ];
+const busbar = entries.find(({ id }) => id === "panel.busbar")!;
+export const busbarTerminals: TerminalDefinition[] = ["L1", "L2", "L3", "N"].flatMap((label, index) =>
+  (["left", "right"] as const).map((side) => ({
+    id: `${label.toLowerCase()}-${side}`, label: `${label} ${side}`, kind: "power", direction: "bidirectional",
+    position: { x: side === "left" ? -47 : 47, y: -28 + index * 10 },
+  })));
+
 export const functionalCatalog = [
   ...entries.map(entry),
   ...dcRenewables.map((item) => entry({
@@ -104,4 +111,5 @@ export const functionalCatalog = [
     name: "DC to AC inverter · single phase", terminals: () => inverterTerminals }),
   entry({ ...gridTie, id: "renewable.grid-tie-two-pole", symbolId: "solar-grid-tie-two-pole",
     name: "Grid tie switch · two pole", terminals: () => gridTieTerminals }),
+  entry({ ...busbar, id: "panel.busbar-3p-n", symbolId: "panel-busbar-3p-n", terminals: () => busbarTerminals }),
 ];
