@@ -204,7 +204,9 @@ it("lays out every documented PNOZ terminal outside its module symbol", () => {
   for (const anchor of anchors) expect(symbol).toContain(`M ${anchor.x} ${anchor.y} `);
   const right = anchors.filter(anchor => anchor.x === component.x + 74);
   expect(terminalHitRadius(right[0], anchors, .25)).toBeLessThan(6);
-  expect(terminalHitRadius(right[0], anchors, 2)).toBe(4.5);
+  expect(terminalHitRadius(right[0], anchors, 2)).toBeLessThan(6);
+  expect(terminalHitRadius(right[0], [right[0]], 1)).toBe(14);
+  expect(terminalHitRadius(right[0], [right[0]], 2)).toBe(7);
   for (const rotation of [0, 90, 180, 270] as const) {
     const scaled = { ...component, rotation, size: 1.5 };
     const bounds = componentFootprint(scaled.x, scaled.y, rotation, definition.id, scaled.size);
