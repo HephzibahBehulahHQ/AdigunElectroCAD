@@ -8,6 +8,11 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridFourWireBridgePins = {
+  "exc-plus": { x: -60, y: -40 }, "exc-minus": { x: -60, y: 40 },
+  signal: { x: 60, y: 0 }, "signal-minus": { x: -60, y: 0 },
+};
+
 export const gridWindowCtTerminalOffset = 60;
 
 export const gridM12PinOffset = 20;
@@ -56,6 +61,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (/^sensor-(?:pt100|thermocouple)-two-lead$/.test(symbolId)) return "grid-temperature-probe";
   if (/^sensor(?:-omron-e2e-m12|-\d+)?$/.test(symbolId)) return "grid-proximity";
   if (/^sensor-(?:flow|level|vibration|encoder)$/.test(symbolId)) return "grid-powered-sensor";
+  if (symbolId === "sensor-load-cell-four-wire") return "grid-four-wire-bridge";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
   if (/^(?:hvac-(?:heater|fan|chiller)|panel-(?:heater|fan))$/.test(symbolId)) return "grid-climate-power";
@@ -210,6 +216,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   }
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
+  if (layout === "grid-four-wire-bridge") return gridFourWireBridgePins[terminal.id as keyof typeof gridFourWireBridgePins];
   if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
   if (terminal.position) return { x: terminal.position.x * gridBreakerPolePitch / 24, y: Math.sign(terminal.position.y) * gridBreakerLeadReach };
 }

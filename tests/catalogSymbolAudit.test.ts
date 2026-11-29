@@ -256,6 +256,16 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(markup).toContain('data-pneumatic-control-lead="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
         }
       }
+      if (layout === "grid-four-wire-bridge") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, -40], [-60, 40], [60, 0], [-60, 0]]);
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        for (const pin of placed) {
+          expect(markup).toContain('data-four-wire-bridge-lead="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
+        }
+      }
       if (layout === "grid-window-ct") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         expect(placed.map(({x, y}) => [x, y])).toEqual([[60, -60], [60, 60]]);
