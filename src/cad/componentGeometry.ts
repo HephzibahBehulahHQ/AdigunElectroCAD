@@ -8,6 +8,8 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridWindowCtTerminalOffset = 60;
+
 export const gridM12PinOffset = 20;
 export const gridDoubleLevelReach = 60;
 export const gridDoubleLevelOffset = 20;
@@ -44,6 +46,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (/^motor-(?:bodine-psc|bodine-pmdc|stepper-bipolar)$/.test(symbolId)) return "grid-wired-motor";
   if (simulationModelId === "catalog-control-transformer") return "grid-transformer";
   if (symbolId === "terminal-m12-male-5" || symbolId === "terminal-double-level") return "grid-terminal-block";
+  if (symbolId === "sensor-ct-window") return "grid-window-ct";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -134,6 +137,9 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-window-ct" && (terminal.id === "signal" || terminal.id === "return")) {
+    return { x: gridWindowCtTerminalOffset, y: terminal.id === "signal" ? -gridWindowCtTerminalOffset : gridWindowCtTerminalOffset };
+  }
   if (layout === "grid-terminal-block" && terminal.position) {
     const connector = symbolId === "terminal-m12-male-5";
     return {
