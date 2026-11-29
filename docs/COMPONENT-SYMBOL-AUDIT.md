@@ -308,3 +308,7 @@ In production Studio release `d406052`, the linked contactor outline showed 45 �
 In production Studio release `b7e3baa`, changing the linked contactor outline width from 45 to 50 mm triggered footprint review and kept the schematic link. **Mark footprint reviewed** cleared the flag. Undo restored the flag with the width still at 50 mm. The screenshot shows the original review wording, which referred to a device change. The updated inspector asks users to check the dimensions and mounting features against the linked device. [Footprint resize review in Studio](evidence/engineering/engineering-linked-panel-resize-review.png)
 
 In production Studio release `6c1997b`, dragging a vertex inward on a linked contactor polygon changed the profile while keeping the 45 × 85 mm bounds. The schematic link remained available and the inspector required footprint review. Marking it reviewed cleared the flag, and Undo restored the flag on the edited profile. [Linked polygon after vertex edit](evidence/engineering/engineering-linked-panel-vertex-review.png)
+
+### Mounting clearance at the panel boundary
+
+In production Studio release `5e3744b`, the documented mounting clearance extended beyond a 110 mm tall marked boundary even though the contactor outline fit. **Open affected footprint** selected the linked contactor outline. Changing the boundary height to 120 mm cleared the warning. [Warning in Studio](evidence/engineering/engineering-panel-mounting-boundary.png) · [Editable test drawing](evidence/engineering/engineering-panel-mounting-boundary.json)
