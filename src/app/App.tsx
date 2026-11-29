@@ -2097,7 +2097,7 @@ export function App() {
     const componentIds = selectedComponentIds.includes(componentId) ? selectedComponentIds : [componentId];
     const result = moveComponentsByOffset(document, componentIds,
       snapDrawingCoordinate(x, snapSpacing) - component.x,
-      snapDrawingCoordinate(y, snapSpacing) - component.y, 2);
+      snapDrawingCoordinate(y, snapSpacing) - component.y, snapSpacing === null ? 2 : undefined);
     if (!result.ok) { setNotice(result.reason ?? "Move rejected."); return; }
     if (result.document === document) return;
     if (!updateDocument(result.document)) return;
