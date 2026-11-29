@@ -334,3 +334,5 @@ In production Studio release `d570282`, the I0 lead turned green when driven, cl
 ### Terminal level isolation and connector pin movement
 
 In production Studio release `f123c27`, the Phoenix Contact PTTB pilot stayed off when wired to the lower level. Reconnecting the original upper-level terminal restored 24 V DC. In the published M12 drawing, both housing views opened the linked X2 symbol. Moving X2 by 40 drawing units changed the wire path while its endpoint remained on pin 5. Undo restored the original path. [PTTB pilot after rewiring](evidence/engineering/engineering-pttb-level-rewired.png) · [M12 pin after movement](evidence/engineering/engineering-m12-pin-follow.png)
+
+In production Studio release `36d854a`, dragging the middle vertex of a folded route changed the measured polyline length from 160 mm to 100 mm. The canvas label and the **Path length (mm)** field showed the same value. Undo restored the 160 mm path. [Edited metric polyline](evidence/engineering/engineering-metric-polyline-label.png)
