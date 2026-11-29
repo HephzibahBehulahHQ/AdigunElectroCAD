@@ -290,3 +290,5 @@ The live Studio comparison uses a single test conductor from U/T1 on one drive t
 ### Rotated Festo valve coil
 
 In production Studio release `ef23926`, a test conductor left the unrotated Festo VOVG coil horizontally and reached the coil on the valve rotated 90° vertically. The browser compared both SVG path endpoints to their X1.1 terminal markers in screen coordinates. Undo removed the wire and Redo restored the same path. [Rotated valve coil in Studio](evidence/engineering/engineering-festo-rotated-coil.png)
+
+The same temporary Studio drawing in release `3a4e5e9` shows a measured 8 CSS pixel gap between the V2 reference and the lower port labels at 100% zoom. The coil route and Undo/Redo checks still pass. [Before label spacing](evidence/engineering/engineering-festo-rotated-coil.png) · [After label spacing](evidence/engineering/engineering-festo-label-clearance-after.png)
