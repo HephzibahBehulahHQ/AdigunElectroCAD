@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridBusbarPin, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -735,18 +735,20 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
 
   if (symbolId === "solar-panel-dc" || symbolId === "solar-battery-dc") {
     const panel = symbolId === "solar-panel-dc";
+    const onGrid = schematicLayout === "grid-renewable-dc";
+    const center = onGrid ? y : cy;
     return <g className={mark} aria-label={panel ? "DC photovoltaic panel" : "DC battery bank"}>
       {renewableDcTerminals.map(({ id, position }) => {
-        const offset = position!;
-        const end = id === "pe" ? `V ${cy + 15}` : `H ${x + Math.sign(offset.x) * (panel ? 20 : 5)}`;
+        const offset = onGrid ? gridRenewableDcPins[id as keyof typeof gridRenewableDcPins] : position!;
+        const end = id === "pe" ? `V ${center + 15}` : `H ${x + Math.sign(offset.x) * (panel ? 20 : 5)}`;
         return <path key={id} data-renewable-dc-lead={id} d={`M ${x + offset.x} ${y + offset.y} ${end}`} />;
       })}
       {panel ? <>
-        <rect x={x - 20} y={cy - 15} width="40" height="30" rx="2" />
-        {[-7, 7].map((offset) => <path key={offset} d={`M ${x + offset} ${cy - 15} V ${cy + 15} M ${x - 20} ${cy + offset} H ${x + 20}`} />)}
+        <rect x={x - 20} y={center - 15} width="40" height="30" rx="2" />
+        {[-7, 7].map((offset) => <path key={offset} d={`M ${x + offset} ${center - 15} V ${center + 15} M ${x - 20} ${center + offset} H ${x + 20}`} />)}
       </> : <>
-        <path d={`M ${x - 5} ${cy - 12} V ${cy + 12} M ${x + 5} ${cy - 7} V ${cy + 7}`} />
-        <path d={`M ${x - 20} ${cy + 15} H ${x + 20}`} strokeDasharray="3 2" />
+        <path d={`M ${x - 5} ${center - 12} V ${center + 12} M ${x + 5} ${center - 7} V ${center + 7}`} />
+        <path d={`M ${x - 20} ${center + 15} H ${x + 20}`} strokeDasharray="3 2" />
       </>}
     </g>;
   }
@@ -857,8 +859,10 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "safety-earth-leakage") return <g className={mark}>{monitoringLeads}<circle cx={x} cy={cy - 3} r="11" /><path d={`M ${x} ${cy + 8} V ${cy + 16} M ${x - 9} ${cy + 16} H ${x + 9} M ${x - 5} ${cy + 20} H ${x + 5}`} /></g>;
 
   if (symbolId === "panel-busbar-3p-n") return <g className={mark} aria-label="Three phase rails and separate neutral rail">
-    {busbarTerminals.map(({ id, position }) => <path key={id} data-busbar-lead={id}
-      d={`M ${x + position!.x} ${y + position!.y} H ${x}`} />)}
+    {busbarTerminals.map(({ id, position }) => {
+      const pin = schematicLayout === "grid-busbar" ? gridBusbarPin(id)! : position!;
+      return <path key={id} data-busbar-lead={id} d={`M ${x + pin.x} ${y + pin.y} H ${x}`} />;
+    })}
   </g>;
   if (symbolId === "panel-busbar") return <g className={mark}>{[-8, 0, 8].map((offset) => <path key={offset} d={`M ${x - 27} ${cy + offset} H ${x + 27}`} />)}<path d={`M ${x - 20} ${cy + 16} H ${x + 20}`} /></g>;
   if (symbolId === "panel-distribution") {
