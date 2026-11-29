@@ -27,12 +27,24 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (/^sensor-(?:flow|level|vibration|encoder)$/.test(symbolId)) return "grid-powered-sensor";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
+  if (/^pneumatic-(?:valve-(?:5-2|3-2)|cylinder-(?:single|double))$/.test(symbolId)) return "grid-pneumatic-control";
   if (symbolId.startsWith("pneumatic-vovg-")) return "grid-vovg";
   if (symbolId === "contactor-3p") return "grid-contactor";
   if (symbolId === "overload-3p") return "grid-overload";
   if (simulationModelId === "three-phase-source-v1" || simulationModelId === "catalog-ac-supply") return "grid-three-phase-supply";
   if (/^logic-(?:no|nc|coil|set|reset|edge-positive|edge-negative)$/.test(symbolId)) return "grid-logic-control";
   if (/^logic-(?:and|or|not|nand|nor|xor|comparator-.*|math-.*)$/.test(symbolId)) return "grid-logic-block";
+}
+
+export function gridPneumaticControlPins(symbolId: string) {
+  const cylinder = symbolId.startsWith("pneumatic-cylinder-");
+  const dual = symbolId.endsWith("-5-2") || symbolId.endsWith("-double");
+  return {
+    ...(dual ? { "in-a": { x: -60, y: -20 }, "in-b": { x: -60, y: cylinder ? 0 : 20 } }
+      : { in: { x: -60, y: cylinder ? -20 : 0 } }),
+    ...(cylinder ? { motion: { x: -60, y: 20 } } : {}),
+    out: { x: 60, y: 0 }, common: { x: 0, y: 40 },
+  };
 }
 
 export const gridPoweredSensorPins = { supply: { x: -60, y: -20 }, signal: { x: 60, y: 0 }, common: { x: -60, y: 20 } };
@@ -59,6 +71,10 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   const { symbolId } = definition;
   if (layout === "grid-induction-motor") return gridInductionMotorPins[terminal.id as keyof typeof gridInductionMotorPins];
   if (layout === "grid-control-supply") return gridControlSupplyPins[terminal.id as keyof typeof gridControlSupplyPins];
+  if (layout === "grid-pneumatic-control") {
+    const pins = gridPneumaticControlPins(symbolId);
+    return pins[terminal.id as keyof typeof pins];
+  }
   if (layout === "grid-powered-sensor") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
   if (layout === "grid-logic-control" || layout === "grid-signal-converter") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];

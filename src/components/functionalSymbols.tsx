@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -634,8 +634,22 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
 
-  if (symbolId.startsWith("pneumatic-valve-")) return <g className={mark}>{symbolId.endsWith("5-2") ? <><rect x={x - 26} y={cy - 15} width="26" height="30" /><rect x={x} y={cy - 15} width="26" height="30" /><path d={`M ${x - 22} ${cy + 8} L ${x - 4} ${cy - 8} M ${x + 4} ${cy - 8} L ${x + 22} ${cy + 8}`} /></> : <><rect x={x - 18} y={cy - 15} width="36" height="30" /><path d={`M ${x - 13} ${cy + 8} L ${x + 13} ${cy - 8} M ${x} ${cy - 15} V ${cy + 15}`} /></>}<circle cx={x - 32} cy={cy} r="4" /><circle cx={x + 32} cy={cy} r="4" /></g>;
-  if (symbolId.startsWith("pneumatic-cylinder-")) return <g className={mark}><rect x={x - 24} y={cy - 12} width="34" height="24" /><path d={`M ${x + 10} ${cy} H ${x + 28}`} />{symbolId.endsWith("single") ? <path d={`M ${x - 18} ${cy - 8} L ${x - 10} ${cy + 8} L ${x - 2} ${cy - 8} L ${x + 6} ${cy + 8}`} /> : <path d={`M ${x - 24} ${cy} H ${x + 10}`} />}</g>;
+  if (/^pneumatic-(?:valve-|cylinder-)/.test(symbolId)) {
+    const onGrid = schematicLayout === "grid-pneumatic-control";
+    const center = onGrid ? y : cy;
+    const symbol = symbolId.startsWith("pneumatic-valve-")
+      ? <g className={mark}>{symbolId.endsWith("5-2") ? <><rect x={x - 26} y={center - 15} width="26" height="30" /><rect x={x} y={center - 15} width="26" height="30" /><path d={`M ${x - 22} ${center + 8} L ${x - 4} ${center - 8} M ${x + 4} ${center - 8} L ${x + 22} ${center + 8}`} /></> : <><rect x={x - 18} y={center - 15} width="36" height="30" /><path d={`M ${x - 13} ${center + 8} L ${x + 13} ${center - 8} M ${x} ${center - 15} V ${center + 15}`} /></>}<circle cx={x - 32} cy={center} r="4" /><circle cx={x + 32} cy={center} r="4" /></g>
+      : <g className={mark}><rect x={x - 24} y={center - 12} width="34" height="24" /><path d={`M ${x + 10} ${center} H ${x + 28}`} />{symbolId.endsWith("single") ? <path d={`M ${x - 18} ${center - 8} L ${x - 10} ${center + 8} L ${x - 2} ${center - 8} L ${x + 6} ${center + 8}`} /> : <path d={`M ${x - 24} ${center} H ${x + 10}`} />}</g>;
+    if (!onGrid) return symbol;
+    return <g aria-label={componentName}>
+      <rect className={mark} x={x - 39} y={y - 26} width={78} height={52} rx={3} />
+      {symbol}
+      {Object.entries(gridPneumaticControlPins(symbolId)).map(([id, pin]) =>
+        <path key={id} className={mark} data-pneumatic-control-lead={id}
+          d={`M ${x + pin.x} ${y + pin.y} ${pin.x === 0 ? `V ${y + 26}` : `H ${x + Math.sign(pin.x) * 39}`}`} />
+      )}
+    </g>;
+  }
   if (symbolId === "hydraulic-pump-ported") return <g className={mark} transform={`translate(${x} ${y})`}>
     <circle r={16} fill="none" />
     <path d="M -47 0 H -16 M 16 0 H 47" />
