@@ -8,6 +8,11 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridFinderRelayPins = {
+  a1: { x: -60, y: -20 }, a2: { x: -60, y: 20 },
+  "11": { x: 20, y: -40 }, "12": { x: 0, y: 40 }, "14": { x: 40, y: 40 },
+};
+
 export const gridFourWireBridgePins = {
   "exc-plus": { x: -60, y: -40 }, "exc-minus": { x: -60, y: 40 },
   signal: { x: 60, y: 0 }, "signal-minus": { x: -60, y: 0 },
@@ -52,6 +57,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-control-transformer") return "grid-transformer";
   if (symbolId === "terminal-m12-male-5" || symbolId === "terminal-double-level") return "grid-terminal-block";
   if (symbolId === "sensor-ct-window") return "grid-window-ct";
+  if (symbolId === "relay-finder-3851") return "grid-finder-relay";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -216,6 +222,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   }
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
+  if (layout === "grid-finder-relay") return gridFinderRelayPins[terminal.id as keyof typeof gridFinderRelayPins];
   if (layout === "grid-four-wire-bridge") return gridFourWireBridgePins[terminal.id as keyof typeof gridFourWireBridgePins];
   if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
   if (terminal.position) return { x: terminal.position.x * gridBreakerPolePitch / 24, y: Math.sign(terminal.position.y) * gridBreakerLeadReach };
