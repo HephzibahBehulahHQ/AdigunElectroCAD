@@ -4,9 +4,12 @@ export const gridBreakerPolePitch = 40;
 export const gridBreakerLeadReach = 40;
 
 export function supportsGridBreakerLayout(symbolId: string) {
-  return /^breaker-acti9-[2-4]pn?$/.test(symbolId);
+  return /^(?:breaker-acti9-[2-4]pn?|switch-disconnector-[2-4]p)$/.test(symbolId);
 }
 
+export function isSinglePoleSwitchingSymbol(symbolId: string | undefined) {
+  return symbolId === "breaker-acti9-1p" || symbolId === "switch-disconnector-1p";
+}
 export function numberedBreakerPoleOffset(poles: number, index: number, pitch = 24) {
   return (index - (poles - 1) / 2) * pitch;
 }

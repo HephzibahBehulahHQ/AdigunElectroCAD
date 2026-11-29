@@ -26,10 +26,11 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (disconnector) {
     const poles = Number(disconnector[1]);
     const closed = properties.closed === true;
-    const offsets = Array.from({ length: poles }, (_, index) => (index - (poles - 1) / 2) * 24);
+    const grid = schematicLayout === "grid-breaker";
+    const offsets = Array.from({ length: poles }, (_, index) => numberedBreakerPoleOffset(poles, index, grid ? gridBreakerPolePitch : undefined));
     return <g className={mark} aria-label={`${poles}-pole switch-disconnector, ${closed ? "closed" : "open"}`} data-state={closed ? "closed" : "open"}>
       {poles > 1 && <path d={`M ${x + offsets[0]} ${y - 7} H ${x + offsets.at(-1)!}`} strokeDasharray="3 4" data-mechanical-link="" />}
-      {offsets.map(offset => <path key={offset} data-disconnector-contact="" d={poleContactPath(x + offset, y, closed)} />)}
+      {offsets.map(offset => <path key={offset} data-disconnector-contact="" d={poleContactPath(x + offset, y, closed, grid ? gridBreakerLeadReach : undefined)} />)}
     </g>;
   }
   const cy = y - 13;

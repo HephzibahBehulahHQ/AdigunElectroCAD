@@ -7,7 +7,7 @@ import { catalogById, componentCatalog, componentLibraryById, componentLibraryCa
 import { canConnectTerminals } from "../src/electrical/topology";
 import { initialSchematicSymbolSize, terminalAnchors } from "../src/cad/terminalAnchors";
 import { FunctionalSymbol } from "../src/components/functionalSymbols";
-import { supportsGridBreakerLayout } from "../src/catalog/numberedBreakerPoles";
+import { isSinglePoleSwitchingSymbol, supportsGridBreakerLayout } from "../src/catalog/numberedBreakerPoles";
 import { defaultSchematicLayout } from "../src/cad/componentGeometry";
 import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
 import { createBlankProject } from "../src/projects/starterProject";
@@ -70,7 +70,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
       if (anchors.length === 2) {
         const [first, second] = anchors;
         const originalSpan = Math.hypot(first.x - second.x, first.y - second.y);
-        const minimumSpan = definition.symbolId === "breaker-acti9-1p" ? 120 : 96;
+        const minimumSpan = isSinglePoleSwitchingSymbol(definition.symbolId) ? 120 : 96;
         expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, minimumSpan));
         if (minimumSpan === 120) {
           for (const pin of placed) {

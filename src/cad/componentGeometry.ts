@@ -1,7 +1,6 @@
 import { sm1223DefinitionId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
-import { supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
-import { gridBreakerLeadReach, gridBreakerPolePitch } from "../catalog/numberedBreakerPoles";
+import { gridBreakerLeadReach, gridBreakerPolePitch, isSinglePoleSwitchingSymbol, supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
 import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
 import type { ComponentInstance, TerminalDefinition } from "../types/electrical";
@@ -25,7 +24,7 @@ const compactSchematicSymbols = new Set([
 ]);
 
 export function maxSchematicSymbolSize(definitionId: string | undefined): number {
-  if (definitionId && catalogById.get(definitionId)?.symbolId === "breaker-acti9-1p") return 120 / 54;
+  if (definitionId && isSinglePoleSwitchingSymbol(catalogById.get(definitionId)?.symbolId)) return 120 / 54;
   return definitionId && compactSchematicSymbols.has(definitionId) ? 4 : 2;
 }
 
