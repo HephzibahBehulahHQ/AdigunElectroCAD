@@ -153,6 +153,17 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(gridMarkup).toContain(`M -40 ${placed[0].y} V`);
         expect(gridMarkup).toContain("M 60 0 H 46");
       }
+      if (layout === "grid-climate-power" || layout === "grid-hvac-control") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        const attribute = layout === "grid-climate-power" ? "data-climate-power-lead" : "data-hvac-lead";
+        for (const pin of placed) {
+          expect(pin.x % 20 === 0 && pin.y % 20 === 0).toBe(true);
+          expect(markup).toContain(attribute + '="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
+        }
+      }
       if (layout === "grid-compressor") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {

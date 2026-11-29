@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridCompressorPins, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -674,7 +674,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       <rect x={x - 48} y={y - 24} width={96} height={48} rx={3} />
       <circle cx={x} cy={y} r={15} />
       <path d={`M ${x - 8} ${y + 9} L ${x + 9} ${y} L ${x - 8} ${y - 9} Z`} />
-      {Object.entries(gridCompressorPins).map(([id, pin]) =>
+      {Object.entries(gridThreePhaseLoadPins).map(([id, pin]) =>
         <path key={id} data-compressor-lead={id} d={`M ${x + pin.x} ${y + pin.y} ${id === "pe" ? `H ${x + 48}` : `V ${y - 24}`}`} />
       )}
     </g>;
@@ -686,12 +686,13 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const heater = symbolId.endsWith("-heater");
     const fan = symbolId.endsWith("-fan");
     const modelId = fan ? symbolId.replace("-fan", "-cooling-fan") : symbolId;
+    const onGrid = schematicLayout === "grid-climate-power";
     return <g className={mark} aria-label={componentName ?? (heater ? "Three-phase heater" : fan ? "Three-phase cooling fan" : "Three-phase chiller")}>
-      <rect x={x - 27} y={cy - 20} width="54" height="40" rx="2" />
-      {["l1", "l2", "l3", "pe"].map((id) => {
-        const offset = controlTerminalOffset(modelId, id)!;
+      <rect x={x - (onGrid ? 48 : 27)} y={onGrid ? y - 34 : cy - 20} width={onGrid ? 96 : 54} height="40" rx="2" />
+      {(["l1", "l2", "l3", "pe"] as const).map((id) => {
+        const offset = onGrid ? gridThreePhaseLoadPins[id] : controlTerminalOffset(modelId, id)!;
         return <path key={id} data-climate-power-lead={id}
-          d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 27}`} />;
+          d={`M ${x + offset.x} ${y + offset.y} ${onGrid ? (id === "pe" ? `H ${x + 48}` : `V ${y - 34}`) : `H ${x + Math.sign(offset.x) * 27}`}`} />;
       })}
       {heater ? <path d={`M ${x - 19} ${cy} H ${x - 14} L ${x - 7} ${cy - 10} L ${x} ${cy + 10} L ${x + 7} ${cy - 10} L ${x + 14} ${cy} H ${x + 19}`} />
         : <><circle cx={x} cy={cy} r="15" />{(fan ? [0, 120, 240] : [0, 60, 120]).map((angle) => <path key={angle}
@@ -699,12 +700,14 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
           transform={`rotate(${angle} ${x} ${cy})`} />)}</>}
     </g>;
   }
+  const hvacOnGrid = schematicLayout === "grid-hvac-control";
   const hvacTerminals = ["hvac-thermostat", "hvac-humidistat", "hvac-damper"].includes(symbolId) && <>
     <rect x={x - 24} y={cy - 19} width="48" height="51" rx="2" />
-    {["in", "out", "common"].map((terminalId) => {
-      const offset = controlTerminalOffset(symbolId, terminalId)!;
+    {(["in", "out", "common"] as const).map((terminalId) => {
+      const offset = hvacOnGrid ? gridThreeTerminalControlPins[terminalId] : controlTerminalOffset(symbolId, terminalId)!;
+      const lead = hvacOnGrid && terminalId === "common" ? `V ${cy + 32}` : `H ${x + Math.sign(offset.x) * 24}`;
       return <path key={terminalId} data-hvac-lead={terminalId}
-        d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 24}`} />;
+        d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
     })}
   </>;
   if (symbolId === "hvac-thermostat" || symbolId === "hvac-humidistat") {
