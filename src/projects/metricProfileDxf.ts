@@ -1,0 +1,49 @@
+import type { SchematicGraphic, SchematicGraphicPoint } from "../types/electrical";
+
+export function exportMetricProfileDxf(graphics: readonly SchematicGraphic[]): string {
+  const records: (string | number)[] = [];
+  const write = (...values: (string | number)[]) => records.push(...values);
+  const vertex = (point: SchematicGraphicPoint, code = 10) => write(code, point.x, code + 10, -point.y);
+
+  write(0, "SECTION", 2, "HEADER", 9, "$ACADVER", 1, "AC1015", 9, "$INSUNITS", 70, 4, 0, "ENDSEC");
+  const layers = ["0", "PROFILES", "CUTOUTS", "PANEL_BOUNDARY"];
+  write(0, "SECTION", 2, "TABLES", 0, "TABLE", 2, "LAYER", 100, "AcDbSymbolTable", 70, layers.length);
+  for (const layer of layers) {
+    write(0, "LAYER", 100, "AcDbSymbolTableRecord", 100, "AcDbLayerTableRecord", 2, layer, 70, 0, 62, 7, 6, "CONTINUOUS");
+  }
+  write(0, "ENDTAB", 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES");
+
+  for (const graphic of graphics) {
+    const { x1, x2, y1, y2 } = graphic;
+    const layer = graphic.panelCutout ? "CUTOUTS" : graphic.panelBoundary ? "PANEL_BOUNDARY" : "PROFILES";
+    const entity = (name: string, subclass: string) => write(0, name, 100, "AcDbEntity", 8, layer, 100, subclass);
+    if (graphic.kind === "line") {
+      entity("LINE", "AcDbLine");
+      vertex({ x: x1, y: y1 });
+      vertex({ x: x2, y: y2 }, 11);
+    } else if (graphic.kind === "ellipse") {
+      const rx = Math.abs(x2 - x1) / 2;
+      const ry = Math.abs(y2 - y1) / 2;
+      const centre = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+      if (rx === ry) {
+        entity("CIRCLE", "AcDbCircle");
+        vertex(centre);
+        write(40, rx);
+      } else {
+        entity("ELLIPSE", "AcDbEllipse");
+        vertex(centre);
+        vertex(rx >= ry ? { x: rx, y: 0 } : { x: 0, y: -ry }, 11);
+        write(40, Math.min(rx, ry) / Math.max(rx, ry), 41, 0, 42, 2 * Math.PI);
+      }
+    } else {
+      const points = graphic.kind === "rectangle" ?
+        [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }] : graphic.points;
+      if (!points?.length) continue;
+      entity("LWPOLYLINE", "AcDbPolyline");
+      write(90, points.length, 70, graphic.kind === "polyline" ? 0 : 1);
+      for (const point of points) vertex(point);
+    }
+  }
+  write(0, "ENDSEC", 0, "EOF");
+  return records.join("\r\n") + "\r\n";
+}

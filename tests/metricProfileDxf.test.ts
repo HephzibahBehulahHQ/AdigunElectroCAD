@@ -1,0 +1,24 @@
+import { expect, it } from "vitest";
+import { exportMetricProfileDxf } from "../src/projects/metricProfileDxf";
+import type { SchematicGraphic } from "../src/types/electrical";
+
+it("exports millimetre profiles with native curves, CAD Y coordinates and distinct cutout layers", () => {
+  const base = { name: "Machining profile", x1: 0, y1: 2, x2: 8, y2: 10, color: "#000000", fillColor: null, strokeWidth: 1 };
+  const graphics: SchematicGraphic[] = [
+    { ...base, id: "panel", kind: "rectangle", panelBoundary: true },
+    { ...base, id: "bore", kind: "ellipse", panelCutout: true },
+    { ...base, id: "oval", kind: "ellipse", y2: 18 },
+    { ...base, id: "line", kind: "line" },
+    { ...base, id: "path", kind: "polyline", points: [{ x: 0, y: 2 }, { x: 8, y: 10 }] },
+    { ...base, id: "cut", kind: "polygon", panelCutout: true, points: [{ x: 0, y: 2 }, { x: 8, y: 2 }, { x: 8, y: 10 }] },
+  ];
+  const output = exportMetricProfileDxf(graphics).replaceAll("\r\n", "\n");
+  expect(output).toContain("9\n$INSUNITS\n70\n4\n");
+  expect(output).toContain("8\nPANEL_BOUNDARY\n100\nAcDbPolyline\n90\n4\n70\n1\n");
+  expect(output).toContain("8\nCUTOUTS\n100\nAcDbCircle\n10\n4\n20\n-6\n40\n4\n");
+  expect(output).toContain("AcDbEllipse\n10\n4\n20\n-10\n11\n0\n21\n8\n40\n0.5\n");
+  expect(output).toContain("AcDbLine\n10\n0\n20\n-2\n11\n8\n21\n-10\n");
+  expect(output).toContain("AcDbPolyline\n90\n2\n70\n0\n10\n0\n20\n-2\n10\n8\n20\n-10\n");
+  expect(output).toContain("8\nCUTOUTS\n100\nAcDbPolyline\n90\n3\n70\n1\n");
+  expect(output.endsWith("0\nENDSEC\n0\nEOF\n")).toBe(true);
+});
