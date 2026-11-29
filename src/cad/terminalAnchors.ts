@@ -27,7 +27,7 @@ export function initialSchematicSymbolSize(definitionId: string): number {
   const cached = initialSymbolSizes.get(definitionId);
   if (cached !== undefined) return cached;
   const definition = catalogById.get(definitionId);
-  if (!definition || definition.terminals.length < 3) return 1;
+  if (!definition || definition.terminals.length < 2) return 1;
   const pins = terminalAnchors({
     id: "placement-size", name: "", description: "", revision: 1, wires: [],
     components: [{ id: "sample", definitionId, reference: "", x: 0, y: 0, rotation: 0, properties: definition.propertiesSchema }],
@@ -36,7 +36,8 @@ export function initialSchematicSymbolSize(definitionId: string): number {
   for (const [index, pin] of pins.entries()) {
     for (const other of pins.slice(index + 1)) pitch = Math.min(pitch, Math.hypot(pin.x - other.x, pin.y - other.y));
   }
-  const size = Math.max(1, Math.min(2, 20 / pitch));
+  const targetPitch = pins.length === 2 ? 96 : 20;
+  const size = Math.max(1, Math.min(2, targetPitch / pitch));
   initialSymbolSizes.set(definitionId, size);
   return size;
 }
