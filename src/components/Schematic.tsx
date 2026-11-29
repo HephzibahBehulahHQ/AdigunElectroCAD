@@ -436,8 +436,13 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
   const [previewMove, setPreviewMove] = useState<{ ids: string[]; delta: { x: number; y: number } } | null>(null);
   const updateMovePreview = (componentId: string, delta: { x: number; y: number } | null) => {
     if (!delta) { setPreviewMove(null); return; }
+    const component = document.components.find(({ id }) => id === componentId);
+    if (!component) return;
     const ids = selectedComponentIds.includes(componentId) ? selectedComponentIds : [componentId];
-    setPreviewMove({ ids, delta });
+    setPreviewMove({ ids, delta: {
+      x: snapDrawingCoordinate(component.x + delta.x, snapSpacing) - component.x,
+      y: snapDrawingCoordinate(component.y + delta.y, snapSpacing) - component.y,
+    } });
   };
   const previewDocument = previewMove ? previewComponentMove(transformed, previewMove.ids, previewMove.delta.x, previewMove.delta.y) : transformed;
   const lockedLayers = new Set(document.draftingLayers?.filter(({ locked }) => locked).map(({ id }) => id));
@@ -639,7 +644,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
     const readout = cursorReadout.current;
     if (!matrix || !readout) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    const snapped = !!routeStart || annotationMode || (graphicMode && graphicMode !== "freehand");
+    const snapped = !!routeStart || !!onPlaceComponent || placementDragging || annotationMode || (graphicMode && graphicMode !== "freehand");
     const { x, y, guideSnap } = draftingPoint(point, Boolean(snapped), annotationMode || !!onPlaceComponent);
     if (routeStart) {
       const target = event.target instanceof Element ? event.target.closest("[data-wire-terminal]")?.getAttribute("data-wire-terminal") : null;
@@ -647,7 +652,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
     }
     readout.textContent = `X ${x}  Y ${y}  ${drawingUnits}${guideSnap ? " · Guide snap" : snapped && settings.snapEnabled ? " · Grid snap" : ""}`;
   }} onPointerLeave={() => { if (cursorReadout.current) cursorReadout.current.textContent = `X —  Y —  ${drawingUnits}`; if (routeStart) setWirePointer(null); }}>
-    <svg className="schematic" tabIndex={0} style={{ width: "100%", height: "100%", minWidth: 0, minHeight: 0, cursor: annotationMode || graphicMode || onPlaceComponent ? "crosshair" : undefined }} viewBox={`${drawingBounds.x} ${drawingBounds.y} ${drawingBounds.width} ${drawingBounds.height}`} role="group" aria-description="Focus a terminal and press Enter or Space to start or finish a wire." aria-label={wireMode ? "Wiring mode: choose two compatible schematic terminals" : "Free electrical schematic sheet"} onDragOver={(event) => { if (event.dataTransfer.types.includes("application/x-adigun-electrocad-component")) { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; } }} onDrop={(event) => { const definitionId = event.dataTransfer.getData("application/x-adigun-electrocad-component"); if (!definitionId || !onComponentDrop) return; const matrix = event.currentTarget.getScreenCTM(); const point = matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null; if (!point) return; event.preventDefault(); const snapped = draftingPoint(point, false, true); onComponentDrop(definitionId, snapped.x, snapped.y); }} onClickCapture={(event) => {
+    <svg className="schematic" tabIndex={0} style={{ width: "100%", height: "100%", minWidth: 0, minHeight: 0, cursor: annotationMode || graphicMode || onPlaceComponent ? "crosshair" : undefined }} viewBox={`${drawingBounds.x} ${drawingBounds.y} ${drawingBounds.width} ${drawingBounds.height}`} role="group" aria-description="Focus a terminal and press Enter or Space to start or finish a wire." aria-label={wireMode ? "Wiring mode: choose two compatible schematic terminals" : "Free electrical schematic sheet"} onDragOver={(event) => { if (event.dataTransfer.types.includes("application/x-adigun-electrocad-component")) { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; } }} onDrop={(event) => { const definitionId = event.dataTransfer.getData("application/x-adigun-electrocad-component"); if (!definitionId || !onComponentDrop) return; const matrix = event.currentTarget.getScreenCTM(); const point = matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null; if (!point) return; event.preventDefault(); const snapped = draftingPoint(point, true, true); onComponentDrop(definitionId, snapped.x, snapped.y); }} onClickCapture={(event) => {
       if (event.button !== 0) return;
       if (routeStart && onWireBend && event.target instanceof Element && !event.target.closest("[data-wire-terminal], .wire-branch-hit-target")) {
         const matrix = event.currentTarget.getScreenCTM();
@@ -657,7 +662,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
         onWireBend({ x, y });
         return;
       }
-      if (!onPlaceComponent) return; const matrix = event.currentTarget.getScreenCTM(); if (!matrix) return; event.stopPropagation(); const point = draftingPoint(new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()), false, true); onPlaceComponent(point.x, point.y); }} onPointerDownCapture={(event) => { if (onPlaceComponent && event.button === 0) { event.stopPropagation(); return; } if (isPathMode) { event.stopPropagation(); addPathVertex(event); event.currentTarget.focus(); } }} onPointerMoveCapture={(event) => { if (isPathMode) { event.stopPropagation(); previewPathVertex(event); } }} onDoubleClickCapture={(event) => { if (isPathMode) { event.stopPropagation(); finishPath(); } }} onKeyDown={(event) => { if (isPathMode && event.key === "Enter") { event.preventDefault(); finishPath(); } else if (isPathMode && event.key === "Escape") { event.preventDefault(); pathVertices.current = []; setGraphicPreview(null); } }} onClick={(event) => {
+      if (!onPlaceComponent) return; const matrix = event.currentTarget.getScreenCTM(); if (!matrix) return; event.stopPropagation(); const point = draftingPoint(new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()), true, true); onPlaceComponent(point.x, point.y); }} onPointerDownCapture={(event) => { if (onPlaceComponent && event.button === 0) { event.stopPropagation(); return; } if (isPathMode) { event.stopPropagation(); addPathVertex(event); event.currentTarget.focus(); } }} onPointerMoveCapture={(event) => { if (isPathMode) { event.stopPropagation(); previewPathVertex(event); } }} onDoubleClickCapture={(event) => { if (isPathMode) { event.stopPropagation(); finishPath(); } }} onKeyDown={(event) => { if (isPathMode && event.key === "Enter") { event.preventDefault(); finishPath(); } else if (isPathMode && event.key === "Escape") { event.preventDefault(); pathVertices.current = []; setGraphicPreview(null); } }} onClick={(event) => {
       if (!annotationMode) return;
       const matrix = event.currentTarget.getScreenCTM();
       if (matrix) { const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()); const snapped = draftingPoint(point, true, true); onAnnotationPlace(snapped.x, snapped.y); }
@@ -734,7 +739,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
       <ProjectContinuationMarkers continuations={continuations} projectSheets={projectSheets} activeSheetId={activeSheetId} anchors={visibleAnchors} componentClearances={previewDocument.components.map(component => instanceFootprint(component, drawingUnits === "mm"))} onNavigate={onContinuationNavigate} selectedContinuationId={selectedContinuationId} onSelect={onContinuationSelect} />
       {(wireMode || (!onPlaceComponent && !placementDragging && !graphicMode && !annotationMode && !wireRouteEditId)) && <g className="terminal-anchors" data-export-exclude="">{visibleAnchors.map((item) => <TerminalHitTarget key={endpointKey(item.endpoint)} anchor={item} component={componentsById.get(item.endpoint.componentId)} radius={terminalHitRadius(item, pinsByComponent.get(item.endpoint.componentId) ?? [], zoom)} markerRadius={4} zoom={zoom} wireMode={wireMode} wireStart={wireStart} onSelect={onTerminalSelect} />)}</g>}
       </g>
-      {placementPreviewDefinitionId && <ComponentPlacementPreview key={`${placementPreviewDefinitionId}:${Boolean(placementDragging)}`} document={document} definitionId={placementPreviewDefinitionId} instance={placementPreviewInstance} resolvePoint={point => draftingPoint(point, false, true)} dragging={Boolean(placementDragging)} />}
+      {placementPreviewDefinitionId && <ComponentPlacementPreview key={`${placementPreviewDefinitionId}:${Boolean(placementDragging)}`} document={document} definitionId={placementPreviewDefinitionId} instance={placementPreviewInstance} resolvePoint={point => draftingPoint(point, true, true)} dragging={Boolean(placementDragging)} />}
     </svg>
     {wireMode && wireNotice && <div className="wire-canvas-message">{wireNotice}</div>}
     {freeView && <><DrawingRulers bounds={drawingBounds} zoom={zoom} units={drawingUnits} onAddGuide={onAddGuide} /><output ref={cursorReadout} aria-label="Drawing cursor coordinates" aria-live="off" className="drawing-cursor-readout">X —  Y —  {drawingUnits}</output></>}
