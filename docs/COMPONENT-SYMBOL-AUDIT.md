@@ -260,3 +260,7 @@ In production Studio release `93233b1`, the light curtain, pull-cord switch, zer
 ### Phase-failure relay
 
 In production Studio release `2ed88b8`, the browser checked the four rendered leads against their named wiring anchors. L1, L2, L3 and protective earth all aligned. [Phase-failure relay in Studio](evidence/engineering/engineering-phase-monitor-lead-alignment.png)
+
+### Safety relay lead alignment
+
+In production Studio release `adc136c`, all five drawn leads on the generic dual-channel relay and all sixteen on the Pilz PNOZ X2.7P met their named wiring anchors. [Safety relay lead alignment in Studio](evidence/engineering/engineering-safety-relay-lead-alignment.png)
