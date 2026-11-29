@@ -1973,16 +1973,14 @@ export function App() {
         return false;
       }
     }
-    let removedWires = 0;
     if (nextTerminals) {
-      const updatedTopology = applyGenericTopologyTerminals(nextDocument, selectedComponent.id, definition.terminals, nextTerminals);
+      const connected = connectedComponentTerminals(project, activeSheet, selectedComponent.id);
+      const updatedTopology = applyGenericTopologyTerminals(nextDocument, selectedComponent.id, definition.terminals, nextTerminals, connected);
+      if (updatedTopology.reason) { setNotice(updatedTopology.reason); return false; }
       nextDocument = updatedTopology.document;
-      removedWires = updatedTopology.removedWireCount;
     }
     if (!updateDocument(nextDocument)) return false;
-    setNotice(removedWires
-      ? `${selectedComponent.reference} topology updated; ${removedWires} wire(s) on removed terminals were deleted.`
-      : `${selectedComponent.reference} parameter ${property} updated.`);
+    setNotice(`${selectedComponent.reference} parameter ${property} updated.`);
     return true;
   };
 
