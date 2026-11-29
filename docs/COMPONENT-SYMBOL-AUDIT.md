@@ -322,3 +322,9 @@ In production Studio release `30dae8c`, a DIN rail rotated 90° exceeded the mar
 In production Studio release `1350e00`, CT1 first entered the documented contactor mounting clearance. Moving it closer changed the warning to a physical footprint overlap. Both warnings selected CT1. Moving it clear removed the warning, and Undo restored the overlap warning. [Mounting clearance](evidence/engineering/engineering-panel-trunking-clearance.png) · [Physical overlap](evidence/engineering/engineering-panel-trunking-overlap.png) · [Editable drawing](evidence/engineering/engineering-panel-trunking-clearance.json)
 
 In production Studio release `441691a`, a round bore overlapped CT1. **Open affected cutout** selected the bore. Moving its centre from Y 342 to Y 340 mm left it tangent to the trunking and cleared the warning. Undo restored the overlap. [Studio warning](evidence/engineering/engineering-panel-trunking-cutout.png) · [Editable drawing](evidence/engineering/engineering-panel-trunking-cutout.json)
+
+### Published drawing library and functional rewiring
+
+The production library check opened all 17 native drawings through **Projects → Engineering drawings** and rendered their 40 sheets. Each drawing accepted a reference or profile name edit and Undo. On each of the 17 wired sheets, a net rename preserved both terminal IDs and Undo restored the original name. A separate check recreated one connection per wired sheet through the Wiring tool.
+
+Removing and recreating a connection restored the simulated 8 V AC SENTRON pilot and the 24 V DC Finder normally open pilot. In release `7b04334`, opening the SM 1223 field wire cleared I0. Reconnecting the switch to X10 pin 4 restored I0 with the switch pressed. [SENTRON pilot](evidence/engineering/engineering-sentron-pilot-rewired.png) · [Finder pilot](evidence/engineering/engineering-finder-pilot-rewired.png) · [SM 1223 input](evidence/engineering/engineering-sm1223-input-rewired.png)
