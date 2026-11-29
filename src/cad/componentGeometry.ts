@@ -75,6 +75,8 @@ export const gridDoubleLevelOffset = 20;
 
 export const gridSelectorSwitchReach = 60;
 
+export const gridIndicatorLampReach = 60;
+
 export const gridTemperatureProbeReach = 60;
 
 export const gridTransformerReach = 60;
@@ -122,6 +124,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-dc-control-supply") return "grid-dc-supply";
   if (simulationModelId === "catalog-motor-starter") return "grid-motor-starter";
   if (simulationModelId === "catalog-safety-relay") return "grid-pilz-relay";
+  if (symbolId === "user-indicator-lamp") return "grid-indicator-lamp";
   if (symbolId === "motor-3p" || simulationModelId === "catalog-induction-motor") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -294,6 +297,9 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
+  if (layout === "grid-indicator-lamp" && (terminal.id === "t1" || terminal.id === "t2")) {
+    return { x: terminal.id === "t1" ? -gridIndicatorLampReach : gridIndicatorLampReach, y: 0 };
+  }
   if (layout === "grid-pilz-relay") return gridPilzRelayPin(terminal.id);
   if (layout === "grid-motor-starter") {
     const phase = /^l([123])-(in|out)$/.exec(terminal.id);
