@@ -66,6 +66,7 @@ it.each([
   "hvac.thermostat", "hvac.humidistat", "hvac.damper",
   "hvac.heater", "hvac.cooling-fan", "hvac.chiller",
   "panel.heater", "panel.cooling-fan",
+  "safety.light-curtain", "safety.pull-cord", "safety.zero-speed", "safety.earth-leakage",
   "renewable.charge-controller",
   "renewable.solar-panel-dc", "renewable.battery-bank-dc",
   "renewable.inverter-single-phase",
