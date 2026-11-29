@@ -1681,10 +1681,22 @@ export function App() {
   };
 
   const selectWireBranch = (wireId: string, source: WireBranchSource, position: number) => {
-    if (!wireMode || reconnectingWireId) return;
+    if (!wireMode || reconnectingWireId || crossSheetContinuationMode || wireBranchStart) return;
     const wire = document.wires.find((item) => item.id === wireId);
     if (!wire || !Number.isFinite(position) || position <= 0 || position >= 1) return;
     const endpoint = source === "from" ? wire.from : wire.to;
+    if (wireStart) {
+      const check = canConnectTerminals(document, catalogById, endpoint, wireStart);
+      if (!check.ok) { setNotice(check.reason ?? "This terminal cannot join the selected wire."); return; }
+      const branch = createManualWire(document, endpoint, wireStart, { wireId, source, position });
+      if (!updateDocument({ ...document, wires: [...document.wires, branch], revision: document.revision + 1 })) return;
+      setSelectedWireId(branch.id);
+      setWireMode(false);
+      setWireStart(null);
+      setWireBends([]);
+      setNotice(`Junction created on ${wire.netName ?? wire.id}.`);
+      return;
+    }
     setWireStart(endpoint);
     setWireBranchStart({ wireId, source, position });
     setNotice(`Branch origin selected on ${wire.netName ?? wire.id}. Choose a compatible target terminal; Shift-click to add more branches here.`);
