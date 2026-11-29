@@ -48,7 +48,7 @@ function routeIsClear(vertices: readonly SchematicGraphicPoint[], obstacles: rea
   return vertices.slice(1).every((end, index) => segmentIsClear(vertices[index], end, obstacles));
 }
 
-function searchCorridorGrid(from: SchematicGraphicPoint, to: SchematicGraphicPoint, xs: number[], ys: number[], obstacles: readonly Obstacle[]): SchematicGraphicPoint[] | null {
+function searchCorridorGrid(from: SchematicGraphicPoint, to: SchematicGraphicPoint, xs: number[], ys: number[], obstacles: readonly Bounds[]): SchematicGraphicPoint[] | null {
   const columns = [...new Set([...xs, from.x, to.x])].sort((a, b) => a - b);
   const rows = [...new Set([...ys, from.y, to.y])].sort((a, b) => a - b);
   const width = columns.length;
