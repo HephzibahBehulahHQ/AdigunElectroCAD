@@ -433,3 +433,23 @@ it("reports entry inside a documented mounting clearance without requiring an ou
   source.document.components[0].definitionId = "generic.iec.variable-frequency-drive";
   expect(warnings()).toContainEqual(expect.objectContaining({ code: "panel-outline-outside-boundary" }));
 });
+
+it("checks mounted trunking against equipment outlines and documented installation clearance", () => {
+  const project = addFreeSchematicSheet(createBlankProject());
+  const [source, panel] = project.sheets;
+  source.document.components = [{ id: "km1", reference: "KM1", definitionId: "iec.motor-starter.01", x: 200, y: 200, rotation: 0, properties: {} }];
+  panel.document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
+  panel.document.graphics = [{ id: "front", name: "KM1 front", kind: "rectangle", x1: 0, y1: 0, x2: 45, y2: 85,
+    color: "#19324f", strokeWidth: 1, deviceLink: { sheetId: source.id, componentId: "km1" } }];
+  const duct = { id: "duct", reference: "CT1", definitionId: "panel.cable-tray-mechanical", x: 20, y: 105, rotation: 0 as const, properties: { lengthMm: 100, widthMm: 30 } };
+  panel.document.components = [duct];
+  const warnings = () => createProjectWideReport(project, catalogById).validation.filter(({ code }) => code === "panel-installation-clearance" || code === "panel-outline-overlap");
+  expect(warnings()).toMatchObject([{ code: "panel-installation-clearance", drawingTarget: { sheetId: panel.id, componentId: "duct" } }]);
+  duct.y = 98;
+  expect(warnings()).toMatchObject([{ code: "panel-outline-overlap" }]);
+  duct.y = 110;
+  expect(warnings()).toEqual([]);
+  duct.y = 50;
+  duct.definitionId = "phoenix-contact.din-rail.0801733";
+  expect(warnings()).toEqual([]);
+});

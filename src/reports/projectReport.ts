@@ -261,9 +261,10 @@ function panelOverlap(a: PanelShape, b: PanelShape): "exact" | "possible" | unde
   return "possible";
 }
 
-function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validation"] {
+function panelOutlineWarnings(document: CircuitDocument, definitions: Map<string, ElectricalComponentDefinition>): ProjectReport["validation"] {
   const outlines = panelOutlines(document);
   const boundaries = panelBoundaries(document);
+  const trunking = panelTrunking(document, definitions);
   const warnings: ProjectReport["validation"] = [];
   if (document.drawingGrid?.units === "mm" && boundaries.length) {
     for (const component of document.components) {
@@ -279,6 +280,11 @@ function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validat
       warnings.push({ severity: "warning", code: "panel-outline-outside-boundary", drawingTarget: { graphicId: outline.id },
         message: `${outline.name} extends outside the marked panel boundaries.` });
     }
+    for (const duct of trunking) {
+      if (!panelOverlap(outline, duct)) continue;
+      warnings.push({ severity: "warning", code: "panel-outline-overlap", drawingTarget: { componentId: duct.id },
+        message: `${duct.name} overlaps the linked outline for ${outline.name}.` });
+    }
     for (let prior = 0; prior < index; prior++) {
       const other = outlines[prior];
       const overlap = panelOverlap(outline, other);
@@ -293,6 +299,15 @@ function panelOutlineWarnings(document: CircuitDocument): ProjectReport["validat
     }
   }
   return warnings;
+}
+
+function panelTrunking(document: CircuitDocument, definitions: Map<string, ElectricalComponentDefinition>) {
+  if (document.drawingGrid?.units !== "mm") return [];
+  return document.components.flatMap(component => {
+    if (definitions.get(component.definitionId)?.symbolId !== "cable-tray") return [];
+    const bounds = panelHardwareBounds(component);
+    return bounds ? [{ id: component.id, name: component.reference, kind: "rectangle" as const, bounds }] : [];
+  });
 }
 
 function panelCutouts(document: CircuitDocument) {
@@ -391,7 +406,7 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
     })),
     terminals: [...terminals.values()].sort((left, right) => left.reference.localeCompare(right.reference) || left.terminal.localeCompare(right.terminal)),
     cutouts,
-    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document), ...emptyOpeningWarnings, ...panelCutoutWarnings(document, cutouts)],
+    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document, definitions), ...emptyOpeningWarnings, ...panelCutoutWarnings(document, cutouts)],
   };
 }
 
@@ -509,6 +524,7 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
     })));
     const outlines = panelOutlines(sheet.document);
     const boundaries = panelBoundaries(sheet.document);
+    const trunking = panelTrunking(sheet.document, definitions);
     for (const outline of outlines) {
       if (outline.kind !== "rectangle") continue;
       const source = sheetLocations.get(outline.link.sheetId)?.components.get(outline.link.componentId);
@@ -526,6 +542,12 @@ export function createProjectWideReport(project: Pick<ElectricalProject, "sheets
         });
       }
       const clearanceOutline = { kind: "rectangle" as const, bounds: required };
+      for (const duct of trunking) {
+        if (!panelOverlap(duct, clearanceOutline) || panelOverlap(duct, outline)) continue;
+        validation.push({ severity: "warning", code: "panel-installation-clearance", sheet: name,
+          drawingTarget: { sheetId: sheet.id, componentId: duct.id },
+          message: `${duct.name} enters the documented mounting clearance for ${outline.name}.` });
+      }
       for (const obstruction of outlines) {
         if (obstruction.link.sheetId === outline.link.sheetId && obstruction.link.componentId === outline.link.componentId) continue;
         const clearanceOverlap = panelOverlap(obstruction, clearanceOutline);
