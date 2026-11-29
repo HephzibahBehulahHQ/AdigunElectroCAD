@@ -9,6 +9,19 @@ import { terminalAnchors } from "../src/cad/terminalAnchors";
 import { parseProjectJson } from "../src/projects/projectSerialization";
 import { createBlankProject, createStarterProject } from "../src/projects/starterProject";
 
+it("reopens a compact supply at its new 96-unit terminal span", () => {
+  const project = createBlankProject();
+  const document = project.sheets[0].document;
+  document.components = [{ id: "supply", definitionId: "supply.control", reference: "X1", x: 300, y: 300, rotation: 0, properties: {} }];
+  const resized = resizeComponent(document, "supply", 4);
+  expect(resized.ok).toBe(true);
+  project.sheets[0].document = resized.document;
+  const reopened = parseProjectJson(JSON.stringify(project)).sheets[0].document;
+  const [line, neutral] = terminalAnchors(reopened);
+  expect([line.endpoint.terminalId, neutral.endpoint.terminalId]).toEqual(["line", "neutral"]);
+  expect(Math.hypot(line.x - neutral.x, line.y - neutral.y)).toBe(96);
+});
+
 it("pastes connected components with new IDs while retaining their terminal identities", () => {
   const document = createAnalogLevelProject().document;
   const wire = document.wires.find(item => !item.branchOfWireId)!;

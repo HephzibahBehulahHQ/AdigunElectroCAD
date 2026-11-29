@@ -45,7 +45,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
       if (anchors.length === 2) {
         const [first, second] = anchors;
         const originalSpan = Math.hypot(first.x - second.x, first.y - second.y);
-        expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, Math.min(originalSpan * 2, 96)));
+        expect(pitch, definition.id).toBeCloseTo(Math.max(originalSpan, 96));
       } else {
         expect(pitch, definition.id).toBeGreaterThanOrEqual(20 - 1e-8);
       }
