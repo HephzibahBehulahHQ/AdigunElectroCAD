@@ -1,5 +1,6 @@
 import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
 import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
+import { festoValveGridLeads } from "../catalog/festoValveCatalog";
 import type { ComponentInstance } from "../types/electrical";
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
@@ -15,6 +16,15 @@ const text = "functional-symbol-text";
 function poleContactPath(x: number, y: number, closed: boolean, reach = 27) {
   return `M ${x} ${y - reach} V ${y - 12} L ${x + (closed ? 0 : 9)} ${y + (closed ? 8 : 2)}
     M ${x} ${y + 8} V ${y + reach}`;
+}
+
+function festoGridLeadPaths(x: number, y: number, fiveWay: boolean) {
+  return festoValveGridLeads(fiveWay).map(({ id, from, to }) => {
+    const middleX = x + (from.x + to.x) / 2;
+    const middleY = y + (from.y + to.y) / 2;
+    const bend = from.vertical ? `V ${middleY} H ${x + to.x} V ${y + to.y}` : `H ${middleX} V ${y + to.y} H ${x + to.x}`;
+    return <path key={id} data-vovg-grid-lead={id} d={`M ${x + from.x} ${y + from.y} ${bend}`} />;
+  });
 }
 
 export function hasDedicatedFunctionalSymbol(symbolId: string) {
@@ -435,6 +445,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const energized = properties.runtimeCoilEnergized === true;
     const line = (x1: number, y1: number, x2: number, y2: number) => ["M", x+x1, y+y1, "L", x+x2, y+y2].join(" ");
     return <g className={mark} data-vovg-position={energized ? "energized" : "released"}>
+      {schematicLayout === "grid-vovg" && festoGridLeadPaths(x, y, true)}
       <rect x={x-34} y={y-20} width={72} height={40} />
       <rect x={x + (energized ? -34 : 2)} y={y - 20} width={36} height={40} style={{ fill: "#93c5fd", fillOpacity: 0.28, stroke: "none" }} data-vovg-active-cell="" />
       <path d={[
@@ -460,6 +471,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
         "M",center+(open?11:-11),y+20,"v",-4,"M",center+(open?7:-15),y+16,"h",8].join(" ");
     };
     return <g className={mark} data-vovg-position={energized ? "energized" : "released"}>
+      {schematicLayout === "grid-vovg" && festoGridLeadPaths(x, y, false)}
       <rect x={x-34} y={y-20} width={72} height={40} />
       <rect x={x + (energized ? -34 : 2)} y={y - 20} width={36} height={40} style={{ fill: "#93c5fd", fillOpacity: 0.28, stroke: "none" }} data-vovg-active-cell="" />
       <path d={["M",x+2,y-20,"v",40,"M",x+20,y-36,"v",16,"M",x+9,y+20,"v",18,"M",x+31,y+20,"v",18,
