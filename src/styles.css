@@ -592,6 +592,22 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 }
 @media screen and (max-width: 600px) {
   .full-focus-canvas .focus-canvas-top { left: 8px; }
-  .full-focus-canvas .focus-canvas-telemetry { position: absolute; top: 72px; left: 0; }
+  .full-focus-canvas .focus-canvas-telemetry { position: absolute; top: 64px; left: 0; }
+  .full-focus-canvas .focus-canvas-telemetry span { padding: 2px 5px; }
   .full-focus-canvas .focus-canvas-utilities { margin-left: auto; }
+  .studio-viewport:has(.full-focus-canvas) .focus-canvas-hud {
+    inset-inline: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .studio-viewport:has(.full-focus-canvas) .focus-canvas-palette {
+    grid-column: 1;
+    justify-self: center;
+    width: min(185px, 100%);
+    padding: 3px;
+  }
+  .studio-viewport:has(.full-focus-canvas) .focus-canvas-simulation {
+    grid-column: 2;
+    white-space: nowrap;
+    padding: 3px;
+  }
 }
