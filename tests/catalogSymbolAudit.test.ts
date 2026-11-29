@@ -280,7 +280,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
         const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
           symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
         }));
-        expect(markup.match(/data-plc-io-lead/g)).toHaveLength(5);
+        expect(markup.match(/data-plc-io-lead/g)).toHaveLength(7);
         for (const pin of placed) {
           expect(pin.x % 20 === 0 && pin.y % 20 === 0).toBe(true);
           expect(markup).toContain('data-plc-io-lead="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
