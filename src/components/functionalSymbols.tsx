@@ -649,7 +649,11 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
 
   if (symbolId === "safety-dual-relay") return <g className={mark} aria-label="Generic dual-channel monitoring relay">
     <rect x={x - 32} y={y - 36} width="64" height="52" rx="4" />
-    <path d={`M ${x - 47} ${y - 28} H ${x - 32} M ${x - 47} ${y - 10} H ${x - 32} M ${x - 47} ${y + 8} H ${x - 32} M ${x + 32} ${y - 10} H ${x + 47} M ${x} ${y + 16} V ${y + 25}`} />
+    {["in-a", "in-b", "reset", "out", "common"].map((id) => {
+      const offset = controlTerminalOffset("safety-dual-relay", id)!;
+      const edge = id === "common" ? `V ${y + 16}` : `H ${x + Math.sign(offset.x) * 32}`;
+      return <path key={id} data-dual-relay-lead={id} d={`M ${x + offset.x} ${y + offset.y} ${edge}`} />;
+    })}
     <text x={x} y={y - 5} textAnchor="middle" className={text}>2 CH</text>
   </g>;
   if (symbolId === "safety-relay" || /^safety-relay-\d+$/.test(symbolId)) return <g className={mark} aria-label="Pilz PNOZ X2.7P safety relay, 24 volts AC/DC, three safety normally-open contacts and one auxiliary normally-closed contact">
@@ -657,7 +661,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     {["a1", "a2", "s11", "s52", "s21", "s22", "s12", "s34", "13", "14", "23", "24", "33", "34", "41", "42"].map(terminalId => {
       const offset = controlTerminalOffset("catalog-safety-relay", terminalId)!;
       const lead = terminalId === "a1" || terminalId === "a2" ? `V ${y - 47}` : `H ${x + Math.sign(offset.x) * 54}`;
-      return <path key={terminalId} d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
+      return <path key={terminalId} data-safety-relay-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
     })}
     <text x={x} y={y - 5} textAnchor="middle" className={text}>PILZ</text>
     <text x={x} y={y + 15} textAnchor="middle" className={text}>PNOZ X2.7P</text>
