@@ -47,18 +47,25 @@ jobs:
         with:
           name: verified-worker-assets
           path: dist
+      - name: Check that this release is still current
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$current" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer main revision superseded this release."
+          fi
       - name: Publish the verified account Worker and editor
+        if: steps.revision.outputs.current == 'true'
         id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: "false"
         run: |
-          current=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [ "$current" != "$GITHUB_SHA" ]; then
-            echo "A newer main revision superseded this release."
-            exit 0
-          fi
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::error::Missing CLOUDFLARE_API_TOKEN secret in the cloudflare-production environment."
             exit 1

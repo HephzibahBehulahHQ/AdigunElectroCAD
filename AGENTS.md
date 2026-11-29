@@ -1,22 +1,15 @@
-# AdigunElectroCAD Project Rules
+# AdigunElectroCAD project rules
 
-The user's global Codex operating directive remains active. These project rules add ElectroCAD-specific constraints and do not replace the global directive.
+Follow the user's workspace rules and the operating directive in [AGENT.md](AGENT.md). Use the existing checkout, tools and lockfile. Preserve the approved Studio layout and controls unless the user explicitly requests a change.
 
-## Locked interface
+## Production baseline
 
-- Preserve the approved editor, canvas, header, menu, toolbar, dock, footer, dimensions, spacing, colors, and interactions.
-- Do not redesign, reposition, resize, or restyle the interface during engineering work. Change the interface only when the user explicitly requests that specific change.
-- Add engineering capability inside the existing editor and canvas without turning the canvas into a demo or placeholder.
+[README.md](README.md) describes shipped functionality. [Delivery milestones](docs/MILESTONES.md) records outstanding acceptance work. Derive inventory counts with `node scripts/export-component-inventory.mjs` and verify project counts against the template and engineering drawing registries.
 
-## Active engineering goal
+## Engineering requirements
 
-- Build real, editable electrical components and example projects that can span 10–50 sheets.
-- Component definitions must use traceable identities, source-backed ratings where available, correct poles, and real, individually connectable terminal IDs. Do not invent manufacturer specifications or supply dummy components.
-- Project-wide nets, cable cores, labels, colors, and cross-sheet continuations must retain stable identities. Show reciprocal source/destination sheet and grid references at page boundaries, and preserve the original source reference through later sheets. Standalone circuits need no artificial continuation markers.
-- Editing, drawing, wiring, right-click actions, arrange, and auto-connect features must operate on actual project objects. Auto-connect only from an explicit circuit/template mapping or user-selected terminals; never silently guess an electrical connection.
-- Keep laboratory models distinct from the active CAD project unless an explicit copy/import action transfers an actual circuit into an editable project sheet. Label educational simulation limits honestly.
-
-## Delivery
-
-- Work in small, reviewable slices. Run relevant checks, open a small PR, merge it when verification passes, and deploy as progress is made; do not accumulate a large unmerged PR.
-- Verify the exact merged commit's production deployment before reporting it as deployed. Keep the user informed of completed changes, verification, blockers, and the next slice.
+- Use individually connectable terminal IDs and traceable manufacturer data where available. Explain each simulation model's assumptions.
+- Preserve editable document objects, terminal topology, Undo/Redo, and JSON round trips. Retain project-wide cable-core identities and reciprocal sheet references.
+- Add capabilities through existing menus and commands. Help stays in the app. Laboratory transfers require an explicit user action.
+- Track only production assets, reproducible fixtures and maintained documentation. Treat browser profiles, credentials and generated output as local data.
+- Run relevant tests, publish small reviewed changes and verify the exact merged revision on Cloudflare before claiming it is live.

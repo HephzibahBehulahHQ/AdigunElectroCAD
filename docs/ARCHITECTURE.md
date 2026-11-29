@@ -4,7 +4,7 @@ The initial delivery implements the documented vertical slice: a typed catalog, 
 
 ## Boundaries
 
-- `src/catalog`: immutable component definitions and terminal data. The 638-entry catalog contains eight DOL entries, 67 component entries with supported simulation behavior, and 563 parameterized IEC engineering entries. The first 520 satisfy the required category distribution; additional project variants and 32 dual-channel safety entries remain executable control, numerical or connectivity abstractions. None is a vendor-certified record.
+- `src/catalog`: component definitions, terminal data and model bindings. See the [generated inventory](component-inventory.json) for exact current counts and catalog distinctions.
 - `src/projects`: editable circuit documents built from catalog instances.
 - `src/projects/starterProject.ts`: multi-sheet project state, including the DOL reference sheet and independent free schematic sheets.
 - `src/projects/templateLibrary.ts`: 500 loadable, terminal-topology-validated engineering projects. Every project carries a recorded test sequence, expected component-abstraction outputs, parameterized component state, and is verified by `src/projects/templateVerification.ts`.
@@ -24,4 +24,4 @@ The DOL motor project is an educational, simplified model. It validates terminal
 
 ## Not in this increment
 
-The 640-entry catalog is not manufacturer certified; the 500 project entries are mostly parameter variants rather than independently engineered projects. A limited scanned PLC interpreter, graphical contact/coil editor and account-scoped Supabase persistence are implemented; their exact verification boundaries are recorded in PLC-PROGRAMS.md and AUTH-RLS-VERIFICATION-2026-11-02.md. Local-rule Adigun Bot analysis uses the current canvas, explicit wire previews and atomic validation; Bot edits pause autosave. A generative Bot service, full IEC PLC execution, advanced reports beyond current sheet lists and measured hardware characteristics remain incomplete. The product uses only the adigunelectrocad schema.
+The project library has 58 authored templates, nine workbook options and 17 engineering drawings. PLC behavior and model limits are documented in [PLC programs](PLC-PROGRAMS.md). Adigun BOT uses local rules and explicit, atomic user-approved changes. Account operations run through a Cloudflare Worker, and Supabase project data is scoped to the adigunelectrocad schema.
