@@ -1,5 +1,5 @@
 import { useRef, type PointerEvent } from "react";
-import { componentFootprint, instanceFootprint, panelHardwareDimensions } from "../cad/componentGeometry";
+import { componentFootprint, instanceFootprint, maxSchematicSymbolSize, panelHardwareDimensions } from "../cad/componentGeometry";
 import type { ComponentTransform } from "../cad/documentOps";
 import type { ComponentInstance } from "../types/electrical";
 
@@ -22,7 +22,7 @@ export function transformFromHandle(kind: HandleKind, component: ComponentInstan
   const initialDistance = Math.hypot(dx, dy);
   const scale = initialDistance ? Math.hypot(x, y) / initialDistance : 1;
   const percent = Math.round((component.size ?? 1) * scale * 20) * 5;
-  return { kind, size: Math.max(50, Math.min(200, percent)) / 100 };
+  return { kind, size: Math.max(50, Math.min(maxSchematicSymbolSize(component.definitionId) * 100, percent)) / 100 };
 }
 
 export function ComponentTransformHandles({ component, millimetres = false, onPreview, onCommit }: { component: ComponentInstance; millimetres?: boolean; onPreview: (transform: ComponentTransform | null) => void; onCommit: (transform: ComponentTransform) => void }) {
@@ -73,7 +73,7 @@ export function ComponentTransformHandles({ component, millimetres = false, onPr
       event.preventDefault();
       event.stopPropagation();
       if (kind === "rotate") onCommit({ kind, rotation: stepComponentRotation(component.rotation, step || 1) });
-      else onCommit({ kind, size: Math.max(.5, Math.min(2, Math.round((component.size ?? 1) * 100 + step * 5) / 100)) });
+      else onCommit({ kind, size: Math.max(.5, Math.min(maxSchematicSymbolSize(component.definitionId), Math.round((component.size ?? 1) * 100 + step * 5) / 100)) });
     }}
   />;
 

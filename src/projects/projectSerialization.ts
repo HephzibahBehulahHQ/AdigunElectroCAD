@@ -1,6 +1,7 @@
 import { catalogById } from "../catalog/dolCatalog";
 import { validateCircuit } from "../electrical/topology";
 import { validateProjectContinuations } from "./projectContinuations";
+import { maxSchematicSymbolSize } from "../cad/componentGeometry";
 import { endpointKey, terminalAnchorGridReference, terminalAnchorIndex } from "../cad/terminalAnchors";
 import { draftingLineTypes, MAX_DRAFTING_LAYERS, validLineWeight } from "../cad/draftingLayers";
 import type { DraftingStyle, DraftingLayer } from "../types/electrical";
@@ -320,7 +321,7 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
   const rotation = component.rotation;
   if (rotation !== 0 && rotation !== 90 && rotation !== 180 && rotation !== 270) throw new Error("Component rotation is invalid.");
   const size = component.size === undefined ? undefined : finiteNumber(component.size, "component size");
-  if (size !== undefined && (size < .5 || size > 2)) throw new Error("Component size must be between 0.5 and 2.");
+  if (size !== undefined && (size < .5 || size > maxSchematicSymbolSize(definitionId))) throw new Error(`Component size must be between 0.5 and ${maxSchematicSymbolSize(definitionId)}.`);
   const customTerminals = component.customTerminals === undefined ? undefined : customTerminalDefinitions(component.customTerminals, definitionId);
   const customTerminalOffsets = component.customTerminalOffsets === undefined ? undefined : customTerminalOffsetsValue(component.customTerminalOffsets, definitionId, customTerminals);
   const customSymbolGraphics = component.customSymbolGraphics === undefined ? undefined : userSymbolGraphics(component.customSymbolGraphics, definitionId);

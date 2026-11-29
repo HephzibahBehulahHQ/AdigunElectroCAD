@@ -1,5 +1,5 @@
 import type { CircuitDocument, ComponentInstance, TerminalEndpoint, Wire } from "../types/electrical";
-import { componentFootprint, componentFootprintsOverlap, instanceFootprint, panelHardwareDimensions } from "./componentGeometry";
+import { componentFootprint, componentFootprintsOverlap, instanceFootprint, maxSchematicSymbolSize, panelHardwareDimensions } from "./componentGeometry";
 
 export type PlacementLayout = "reference" | "free" | "millimetres";
 type PlacementView = { x: number; y: number; width: number; height: number };
@@ -201,7 +201,7 @@ export function canPlaceComponent(components: ComponentInstance[], componentId: 
   const moving = components.find((component) => component.id === componentId);
   const movingDefinitionId = definitionId ?? moving?.definitionId;
   const movingSize = size ?? moving?.size ?? 1;
-  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(movingSize) || movingSize < .5 || movingSize > 2) return false;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(movingSize) || movingSize < .5 || movingSize > maxSchematicSymbolSize(movingDefinitionId)) return false;
   const bounds = placementFootprint(moving, x, y, movingDefinitionId, movingSize, layout);
   if (layout === "reference" && (bounds.left < 10 || bounds.right > 1090 || bounds.top < 90 || bounds.bottom > 770)) return false;
   return components.every((component) => component.id === componentId || !componentFootprintsOverlap(bounds, instanceFootprint(component, layout === "millimetres")));
@@ -300,7 +300,7 @@ function duplicatePlacementOffsets() {
 
 export function resizeComponent(document: CircuitDocument, componentId: string, size: number): { document: CircuitDocument; ok: boolean; reason?: string } {
   const component = document.components.find((item) => item.id === componentId);
-  if (!component || !Number.isFinite(size) || size < .5 || size > 2) return { document, ok: false, reason: "Symbol size must be between 50% and 200%." };
+  if (!component || !Number.isFinite(size) || size < .5 || size > maxSchematicSymbolSize(component.definitionId)) return { document, ok: false, reason: `Symbol size must be between 50% and ${(component ? maxSchematicSymbolSize(component.definitionId) : 2) * 100}%.` };
   if (placementLayout(document) === "millimetres" && !component.customSymbolGraphics?.length && panelHardwareDimensions(component.definitionId, component.properties)) {
     return { document, ok: false, reason: "Edit the hardware dimensions in Properties to resize this part." };
   }

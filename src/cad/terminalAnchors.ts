@@ -1,6 +1,6 @@
 import type { CircuitDocument, TerminalEndpoint } from "../types/electrical";
 import { catalogById } from "../catalog/dolCatalog";
-import { controlTerminalOffset, powerTerminalOffset, rotateOffset } from "./componentGeometry";
+import { controlTerminalOffset, maxSchematicSymbolSize, powerTerminalOffset, rotateOffset } from "./componentGeometry";
 
 export const endpointKey = (endpoint: TerminalEndpoint) => `${endpoint.componentId}.${endpoint.terminalId}`;
 
@@ -37,7 +37,7 @@ export function initialSchematicSymbolSize(definitionId: string): number {
     for (const other of pins.slice(index + 1)) pitch = Math.min(pitch, Math.hypot(pin.x - other.x, pin.y - other.y));
   }
   const targetPitch = pins.length === 2 ? 96 : 20;
-  const size = Math.max(1, Math.min(2, targetPitch / pitch));
+  const size = Math.max(1, Math.min(maxSchematicSymbolSize(definitionId), targetPitch / pitch));
   initialSymbolSizes.set(definitionId, size);
   return size;
 }

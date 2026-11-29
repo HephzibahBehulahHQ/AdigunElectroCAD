@@ -3,6 +3,13 @@ import { catalogById } from "../catalog/dolCatalog";
 import type { ComponentInstance } from "../types/electrical";
 
 export const panelMeterBodyRadius = 22;
+const compactSchematicSymbols = new Set([
+  "supply.control", "hydraulic.cylinder-ported", "sensor.window-current-transformer", "generic.iec.solenoid-actuator",
+]);
+
+export function maxSchematicSymbolSize(definitionId: string | undefined): number {
+  return definitionId && compactSchematicSymbols.has(definitionId) ? 4 : 2;
+}
 
 
 /** Three-phase terminals run top to bottom; Boolean coil/position feedback stays at the sides. */
@@ -221,7 +228,7 @@ export function componentFootprint(x: number, y: number, rotation: ComponentInst
 }
 
 export function componentFitsSheet(x: number, y: number, rotation: ComponentInstance["rotation"], definitionId?: string, size = 1): boolean {
-  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(size) || size < .5 || size > 2) return false;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(size) || size < .5 || size > maxSchematicSymbolSize(definitionId)) return false;
   const bounds = componentFootprint(x, y, rotation, definitionId, size);
   return bounds.left >= 10 && bounds.right <= 1090 && bounds.top >= 90 && bounds.bottom <= 770;
 }
