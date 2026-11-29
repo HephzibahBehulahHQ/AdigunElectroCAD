@@ -26,7 +26,8 @@ it("pastes connected components with new IDs while retaining their terminal iden
   const document = createAnalogLevelProject().document;
   const wire = document.wires.find(item => !item.branchOfWireId)!;
   const clipboard = copyComponentSelection(document, [wire.from.componentId, wire.to.componentId]);
-  const pasted = pasteComponentSelection({ ...document, components: [], wires: [] }, clipboard, "fixture", () => "X")!;
+  const pasted = pasteComponentSelection({ ...document, components: [], wires: [],
+    drawingGrid: { displaySpacing: 20, snapSpacing: 37, snapEnabled: true } }, clipboard, "fixture", () => "X")!;
   expect(pasted.components).toHaveLength(2);
   const copiedWire = pasted.wires[clipboard.wires.findIndex(item => item.id === wire.id)];
   expect(copiedWire.from.terminalId).toBe(wire.from.terminalId);
@@ -34,6 +35,13 @@ it("pastes connected components with new IDs while retaining their terminal iden
   expect(pasted.components.map(component => component.id)).toContain(copiedWire.from.componentId);
   expect(pasted.components.map(component => component.id)).toContain(copiedWire.to.componentId);
   expect(copiedWire.from.componentId).not.toBe(wire.from.componentId);
+  const [source, other] = clipboard.components;
+  const [origin, translated] = pasted.components;
+  expect([origin.x % 37, origin.y % 37]).toEqual([0, 0]);
+  expect([translated.x - origin.x, translated.y - origin.y]).toEqual([other.x - source.x, other.y - source.y]);
+  expect(copiedWire.points).toEqual(wire.points.map(point => ({
+    x: point.x + (origin.x - source.x), y: point.y + (origin.y - source.y),
+  })));
 });
 
 it("saves and reopens a rotated wired device at negative drawing coordinates", () => {
