@@ -1765,8 +1765,8 @@ export function App() {
   };
 
   const updateWireRoute = (wireId: string, points: SchematicGraphicPoint[]) => {
-    if (!document.wires.some((wire) => wire.id === wireId && !wire.branchOfWireId)) return;
-    updateDocument({ ...document, wires: document.wires.map((wire) => wire.id === wireId ? { ...wire, points } : wire), revision: document.revision + 1 });
+    if (!document.wires.some((wire) => wire.id === wireId && !wire.branchOfWireId)) return false;
+    return updateDocument({ ...document, wires: document.wires.map((wire) => wire.id === wireId ? { ...wire, points } : wire), revision: document.revision + 1 });
   };
 
   const addSelectedWireRoutePoint = () => {
@@ -1779,14 +1779,17 @@ export function App() {
     const currentPoints = selectedWire.points.length ? selectedWire.points : automaticWireBends(from, to, wireRouteObstacles(document.components.filter(({ layerId }) => !hidden.has(layerId ?? "")), drawingGrid.units === "mm"), selectedWire.autoRouteGrid);
     const points = appendWireRoutePoint(from, to, currentPoints, from.vertical ?? false, to.vertical ?? false, snapSpacing);
     if (points.length === currentPoints.length) { setNotice("This route already has a point at the available position."); return; }
-    updateWireRoute(selectedWire.id, points);
+    if (!updateWireRoute(selectedWire.id, points)) return;
     setWireRouteEditId(selectedWire.id);
     setNotice("Route point added. Drag its handle to edit the wire path.");
   };
 
   const resetSelectedWireRoute = () => {
     if (!selectedWire || selectedWire.branchOfWireId) return;
-    updateWireRoute(selectedWire.id, []);
+    const autoRouteGrid = snapSpacing ?? undefined;
+    if (selectedWire.points.length === 0 && selectedWire.autoRouteGrid === autoRouteGrid) return;
+    const wires = document.wires.map(wire => wire.id === selectedWire.id ? { ...wire, points: [], autoRouteGrid } : wire);
+    if (!updateDocument({ ...document, wires, revision: document.revision + 1 })) return;
     setNotice("Wire route reset to its automatic orthogonal path.");
   };
 
