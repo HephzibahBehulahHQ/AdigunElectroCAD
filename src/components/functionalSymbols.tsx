@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridLogicControlPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -409,6 +409,21 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
         M ${x + 47} ${y + 5} V ${y + 12}`} />
       <rect x={x - 51} y={y - 9} width="8" height="18" />
       </>}
+    </g>;
+  }
+  if (schematicLayout === "grid-logic-control") {
+    const { in: input, out, common } = gridLogicControlPins;
+    const contact = symbolId === "logic-no" || symbolId === "logic-nc";
+    const edge = symbolId.startsWith("logic-edge-");
+    const normallyClosed = symbolId === "logic-nc";
+    const closed = normallyClosed !== (properties.input === true);
+    const label = edge ? (symbolId.endsWith("positive") ? "P" : "N") : symbolId === "logic-set" ? "S" : symbolId === "logic-reset" ? "R" : "";
+    return <g className={mark} data-state={contact ? (closed ? "closed" : "open") : undefined}>
+      <path data-logic-control-leads="" d={`M ${x + input.x} ${y} H ${x - 16} M ${x + 16} ${y} H ${x + out.x} M ${x} ${y + common.y} V ${y + 18}`} />
+      {contact ? <path d={`M ${x - 16} ${y} L ${x + 16} ${y - (closed ? 0 : 13)} M ${x - 5} ${y + 18} H ${x + 5}`} />
+        : edge ? <rect x={x - 16} y={y - 18} width="32" height="36" />
+        : <path d={`M ${x - 23} ${y - 12} Q ${x - 9} ${y} ${x - 23} ${y + 12} M ${x + 23} ${y - 12} Q ${x + 9} ${y} ${x + 23} ${y + 12} M ${x - 5} ${y + 18} H ${x + 5}`} />}
+      {label && <text x={x} y={y + 4} textAnchor="middle" className={text}>{label}</text>}
     </g>;
   }
   if (["pushbutton-no", "pushbutton-nc", "logic-no", "logic-nc"].includes(symbolId)) {
