@@ -8,6 +8,9 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export const gridTransformerReach = 60;
+export const gridTransformerTerminalOffset = 20;
+
 export const gridHydraulicPortReach = 60;
 export const gridHydraulicCylinderPortY = -40;
 
@@ -33,6 +36,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (/^hydraulic-(?:pump|cylinder|relief)-ported$/.test(symbolId)) return "grid-hydraulic";
   if (symbolId === "motor-sureservo2-absolute") return "grid-servo";
   if (/^motor-(?:bodine-psc|bodine-pmdc|stepper-bipolar)$/.test(symbolId)) return "grid-wired-motor";
+  if (simulationModelId === "catalog-control-transformer") return "grid-transformer";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -122,6 +126,10 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
   if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor" || layout === "grid-distribution-board" || layout === "grid-cable-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-transformer" && /^[ps][12]$/.test(terminal.id)) {
+    return { x: terminal.id[0] === "p" ? -gridTransformerReach : gridTransformerReach,
+      y: terminal.id[1] === "1" ? -gridTransformerTerminalOffset : gridTransformerTerminalOffset };
+  }
   if (layout === "grid-hydraulic" && terminal.position) {
     return { x: Math.sign(terminal.position.x) * gridHydraulicPortReach,
       y: symbolId === "hydraulic-cylinder-ported" ? gridHydraulicCylinderPortY : 0 };
