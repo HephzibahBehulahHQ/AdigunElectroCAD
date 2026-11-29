@@ -99,7 +99,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-panel-meter") return "grid-panel-meter";
   if (simulationModelId === "catalog-variable-frequency-drive") return "grid-vfd";
   if (simulationModelId === "catalog-solenoid-actuator") return "grid-solenoid";
-  if (symbolId === "motor-3p") return "grid-induction-motor";
+  if (symbolId === "motor-3p" || simulationModelId === "catalog-induction-motor") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
