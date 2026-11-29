@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridVfdPin, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -269,7 +269,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "vfd" || symbolId.startsWith("vfd-")) return <g className={mark} aria-label="Variable-frequency drive with three-phase input and U/V/W output">
     <rect x={x - 30} y={y - 22} width="60" height="44" rx="2" />
     {["l1-in", "l2-in", "l3-in", "u1", "v1", "w1", "pe"].map((terminalId) => {
-      const offset = powerTerminalOffset("catalog-variable-frequency-drive", terminalId)!;
+      const offset = (schematicLayout === "grid-vfd" ? gridVfdPin(terminalId) : powerTerminalOffset("catalog-variable-frequency-drive", terminalId))!;
       const lead = terminalId === "pe" ? `V ${y + 22}` : `H ${x + Math.sign(offset.x) * 30}`;
       return <path key={terminalId} data-vfd-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
     })}

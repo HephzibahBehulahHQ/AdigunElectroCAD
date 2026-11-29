@@ -8,6 +8,12 @@ import type { ComponentInstance, ElectricalComponentDefinition, TerminalDefiniti
 
 export const panelMeterBodyRadius = 22;
 
+export function gridVfdPin(id: string) {
+  const legacy = powerTerminalOffset("catalog-variable-frequency-drive", id);
+  if (!legacy) return undefined;
+  return id === "pe" ? { x: 0, y: 40 } : { x: Math.sign(legacy.x) * 60, y: legacy.y };
+}
+
 export const gridTimerPins = {
   a1: { x: -60, y: -20 }, a2: { x: -60, y: 20 },
   "15": { x: 0, y: 40 }, "16": { x: 60, y: -20 }, "18": { x: 60, y: 20 },
@@ -89,6 +95,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-on-delay-timer") return "grid-timer";
   if (simulationModelId === "catalog-feed-through-terminal") return "grid-feed-through";
   if (simulationModelId === "catalog-panel-meter") return "grid-panel-meter";
+  if (simulationModelId === "catalog-variable-frequency-drive") return "grid-vfd";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -261,6 +268,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
+  if (layout === "grid-vfd") return gridVfdPin(terminal.id);
   if (layout === "grid-timer") return gridTimerPins[terminal.id as keyof typeof gridTimerPins];
   if (layout === "grid-plc-digital-io") return gridPlcDigitalIoPins[terminal.id as keyof typeof gridPlcDigitalIoPins];
   if (layout === "grid-interface-relay") return gridInterfaceRelayPin(terminal.id);
