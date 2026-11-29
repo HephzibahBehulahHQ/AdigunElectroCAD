@@ -325,11 +325,16 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (symbolId === "fuse" || symbolId.startsWith("fuse-")) {
-    const poles = (["l1", "l2", "l3"] as const).map((phase, index) => ({ phase, offset: (index - 1) * 32, closed: fusePoleClosed(properties, phase) }));
+    const onGrid = schematicLayout === "grid-fuse";
+    const pitch = onGrid ? gridBreakerPolePitch : 32;
+    const reach = onGrid ? gridBreakerLeadReach : 27;
+    const poles = (["l1", "l2", "l3"] as const).map((phase, index) => ({
+      phase, offset: (index - 1) * pitch, closed: fusePoleClosed(properties, phase),
+    }));
     const healthy = poles.every(({ closed }) => closed);
     return <g className={mark} aria-label={`Three-pole fuse switch, ${healthy ? "healthy" : "fuse open"}`} data-state={healthy ? "healthy" : "open"}>
       {poles.map(({ phase, offset, closed }) => <g key={phase} data-fuse-pole={phase} data-state={closed ? "closed" : "open"}>
-        <path d={`M ${x + offset} ${y - 27} V ${y - 10} M ${x + offset} ${y + 10} V ${y + 27}`} />
+        <path d={`M ${x + offset} ${y - reach} V ${y - 10} M ${x + offset} ${y + 10} V ${y + reach}`} />
         <rect x={x + offset - 5} y={y - 10} width="10" height="20" />
         <path data-fuse-element="" d={closed
           ? `M ${x + offset} ${y - 10} V ${y + 10}`

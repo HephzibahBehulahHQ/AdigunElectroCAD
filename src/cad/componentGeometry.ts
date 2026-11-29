@@ -59,6 +59,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === "sensor-ct-window") return "grid-window-ct";
   if (symbolId === "relay-finder-3851") return "grid-finder-relay";
   if (symbolId === sm1223SymbolId) return "grid-sm1223";
+  if (simulationModelId === "catalog-fuse-switch") return "grid-fuse";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -194,6 +195,10 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
     const phase = /^l([123])(?:-out)?$/.exec(terminal.id);
     if (phase) return { x: (Number(phase[1]) - 2) * gridSupplyPhasePitch, y: symbolId === "supply-3p" ? -gridSupplyPhaseReach : gridSupplyPhaseReach };
     return undefined;
+  }
+  if (layout === "grid-fuse") {
+    const phase = /^l([123])-(in|out)$/.exec(terminal.id);
+    if (phase) return { x: (Number(phase[1]) - 2) * gridBreakerPolePitch, y: phase[2] === "in" ? -gridBreakerLeadReach : gridBreakerLeadReach };
   }
   if (layout === "grid-standard-breaker") {
     const phase = /^(l[123]|n)-(in|out)$/.exec(terminal.id);
