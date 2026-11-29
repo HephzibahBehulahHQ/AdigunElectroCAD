@@ -35,3 +35,20 @@ export function createTransformerPilotProject(): ProjectTemplate {
     testSequence: operatingSequence.map(({ name }) => name), operatingSequence,
   };
 }
+
+export function createBusbarNeutralPilotProject(): ProjectTemplate {
+  const pilot = createTransformerPilotProject();
+  const id = "busbar-neutral-pilot";
+  const name = "Busbar neutral return and transformer pilot";
+  const description = "A switched isolation transformer supplies a 24 V AC pilot. Its primary neutral returns through the separate neutral rail of BB1. Open either neutral conductor to interrupt the return.";
+  const document: ProjectTemplate["document"] = {
+    ...pilot.document, id, name, description,
+    components: [...pilot.document.components,
+      { id: "busbar", definitionId: "panel.busbar-3p-n", reference: "BB1", x: 360, y: 380, rotation: 0, properties: { currentA: 0, ratedCurrentA: 100 } }],
+    wires: pilot.document.wires.flatMap(wire => wire.id !== "neutral" ? [wire] : [
+      { ...wire, id: "neutral-feed", to: { componentId: "busbar", terminalId: "n-left" } },
+      { ...wire, id: "neutral-return", from: { componentId: "busbar", terminalId: "n-right" } },
+    ]),
+  };
+  return { ...pilot, id, name, description, document };
+}
