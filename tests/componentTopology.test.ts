@@ -30,7 +30,8 @@ it("maps generic relay contact-count edits to matching connectable terminal sets
 
   const onePole = genericTopologyTerminalsForChange(relay.id, "changeoverContacts", 1)!;
   const doc = documentWithWires("k1", ["a1", "11", "31"]);
-  const threePoleDocument = { ...doc, components: [{ ...doc.components[0], customTerminals: threePole! }] };
+  const threePoleDocument = { ...doc, components: [{ ...doc.components[0], customTerminals: threePole!,
+    terminalLabels: { "11": "Feed", "31": "Spare" } }] };
   const blocked = applyGenericTopologyTerminals(threePoleDocument, "k1", relay.terminals, onePole, new Set(["a1", "11", "31"]));
   expect(blocked.reason).toContain("31");
   expect(blocked.document).toBe(threePoleDocument);
@@ -38,6 +39,7 @@ it("maps generic relay contact-count edits to matching connectable terminal sets
   const disconnected = { ...threePoleDocument, wires: threePoleDocument.wires.slice(0, 2) };
   const applied = applyGenericTopologyTerminals(disconnected, "k1", relay.terminals, onePole, new Set(["a1", "11"]));
   expect(applied.document.components[0].customTerminals).toBeUndefined();
+  expect(applied.document.components[0].terminalLabels).toEqual({ "11": "Feed" });
   expect(applied.document.wires).toBe(disconnected.wires);
   expect(applyGenericTopologyTerminals(disconnected, "k1", relay.terminals, onePole, new Set(["31"])).reason).toContain("31");
 });
