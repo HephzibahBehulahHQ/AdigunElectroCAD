@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -789,10 +789,11 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "solar-grid-tie") return <g className={mark}><path d={`M ${x - 25} ${cy} H ${x - 7} M ${x + 7} ${cy} H ${x + 25} M ${x - 7} ${cy + 10} L ${x + 7} ${cy - 10}`} /><path d={`M ${x + 20} ${cy - 14} V ${cy + 14}`} /></g>;
 
   if (symbolId === "safety-dual-relay") return <g className={mark} aria-label="Generic dual-channel monitoring relay">
-    <rect x={x - 32} y={y - 36} width="64" height="52" rx="4" />
-    {["in-a", "in-b", "reset", "out", "common"].map((id) => {
-      const offset = controlTerminalOffset("safety-dual-relay", id)!;
-      const edge = id === "common" ? `V ${y + 16}` : `H ${x + Math.sign(offset.x) * 32}`;
+    <rect x={x - 32} y={y - 36} width="64" height={schematicLayout === "grid-dual-monitoring" ? 64 : 52} rx="4" />
+    {(["in-a", "in-b", "reset", "out", "common"] as const).map((id) => {
+      const onGrid = schematicLayout === "grid-dual-monitoring";
+      const offset = onGrid ? gridDualMonitoringPins[id] : controlTerminalOffset("safety-dual-relay", id)!;
+      const edge = id === "common" ? `V ${y + (onGrid ? 28 : 16)}` : `H ${x + Math.sign(offset.x) * 32}`;
       return <path key={id} data-dual-relay-lead={id} d={`M ${x + offset.x} ${y + offset.y} ${edge}`} />;
     })}
     <text x={x} y={y - 5} textAnchor="middle" className={text}>2 CH</text>
@@ -831,10 +832,12 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "safety-pull-cord") return <g className={mark}>{monitoringLeads}<path d={`M ${x - 28} ${cy - 8} H ${x + 18} M ${x + 8} ${cy - 8} V ${cy + 12} M ${x} ${cy + 12} H ${x + 16}`} /></g>;
   if (symbolId === "safety-zero-speed") return <g className={mark}>{monitoringLeads}<circle cx={x} cy={cy} r="15" /><text x={x} y={cy + 5} textAnchor="middle" className={text}>0</text></g>;
   if (symbolId === "safety-phase-failure") {
-    const earth = powerTerminalOffset(symbolId, "pe")!;
+    const onGrid = schematicLayout === "grid-phase-monitor";
+    const halfWidth = onGrid ? 48 : 33;
+    const earth = onGrid ? gridThreePhaseLoadPins.pe : powerTerminalOffset(symbolId, "pe")!;
     return <g className={mark} aria-label="Phase failure relay">
     {(["l1", "l2", "l3"] as const).map((phase) => {
-      const offset = powerTerminalOffset(symbolId, phase)!;
+      const offset = onGrid ? gridThreePhaseLoadPins[phase] : powerTerminalOffset(symbolId, phase)!;
       const pinX = x + offset.x;
       const present = properties[phase] === true;
       return <g key={phase} data-phase-monitor-input={phase} aria-label={phase.toUpperCase() + (present ? " present" : " absent")}>
@@ -842,8 +845,8 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
         <circle cx={pinX} cy={cy} r="5" style={{ fill: present ? "#15803d" : "none" }} />
       </g>;
     })}
-    <rect x={x - 33} y={cy - 8} width="66" height="28" rx="2" />
-    <path data-phase-monitor-lead="pe" d={`M ${x + earth.x} ${y + earth.y} H ${x + 33}`} />
+    <rect x={x - halfWidth} y={cy - 8} width={halfWidth * 2} height="28" rx="2" />
+    <path data-phase-monitor-lead="pe" d={`M ${x + earth.x} ${y + earth.y} H ${x + halfWidth}`} />
     </g>;
   }
   if (symbolId === "safety-earth-leakage") return <g className={mark}>{monitoringLeads}<circle cx={x} cy={cy - 3} r="11" /><path d={`M ${x} ${cy + 8} V ${cy + 16} M ${x - 9} ${cy + 16} H ${x + 9} M ${x - 5} ${cy + 20} H ${x + 5}`} /></g>;

@@ -29,6 +29,8 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
   if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
   if (/^(?:hvac-(?:heater|fan|chiller)|panel-(?:heater|fan))$/.test(symbolId)) return "grid-climate-power";
+  if (symbolId === "safety-dual-relay") return "grid-dual-monitoring";
+  if (symbolId === "safety-phase-failure") return "grid-phase-monitor";
   if (/^safety-(?:light-curtain|pull-cord|zero-speed|earth-leakage)$/.test(symbolId)) return "grid-monitoring";
   if (/^hvac-(?:thermostat|humidistat|damper)$/.test(symbolId)) return "grid-hvac-control";
   if (symbolId === "pneumatic-compressor") return "grid-compressor";
@@ -53,6 +55,8 @@ export function gridPneumaticControlPins(symbolId: string) {
   };
 }
 
+export const gridDualMonitoringPins = { "in-a": { x: -60, y: -20 }, "in-b": { x: -60, y: 0 }, reset: { x: -60, y: 20 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 } };
+
 export const gridPoweredSensorPins = { supply: { x: -60, y: -20 }, signal: { x: 60, y: 0 }, common: { x: -60, y: 20 } };
 
 export const gridThreeTerminalControlPins = { in: { x: -60, y: 0 }, out: { x: 60, y: 0 }, common: { x: 0, y: 40 } };
@@ -75,13 +79,14 @@ export function gridContactorTerminalPosition(id: string) {
 export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], definition: ElectricalComponentDefinition | undefined, terminal: TerminalDefinition, poles = 3) {
   if (!layout || !definition || layout !== defaultSchematicLayout(definition)) return undefined;
   const { symbolId } = definition;
-  if (layout === "grid-compressor" || layout === "grid-climate-power") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
+  if (layout === "grid-compressor" || layout === "grid-climate-power" || layout === "grid-phase-monitor") return gridThreePhaseLoadPins[terminal.id as keyof typeof gridThreePhaseLoadPins];
   if (layout === "grid-induction-motor") return gridInductionMotorPins[terminal.id as keyof typeof gridInductionMotorPins];
   if (layout === "grid-control-supply") return gridControlSupplyPins[terminal.id as keyof typeof gridControlSupplyPins];
   if (layout === "grid-pneumatic-control") {
     const pins = gridPneumaticControlPins(symbolId);
     return pins[terminal.id as keyof typeof pins];
   }
+  if (layout === "grid-dual-monitoring") return gridDualMonitoringPins[terminal.id as keyof typeof gridDualMonitoringPins];
   if (layout === "grid-powered-sensor") return gridPoweredSensorPins[terminal.id as keyof typeof gridPoweredSensorPins];
   if (layout === "grid-logic-control" || layout === "grid-signal-converter" || layout === "grid-hvac-control" || layout === "grid-monitoring") return gridThreeTerminalControlPins[terminal.id as keyof typeof gridThreeTerminalControlPins];
   if (layout === "grid-logic-block") return gridLogicBlockPins[terminal.id as keyof typeof gridLogicBlockPins];
