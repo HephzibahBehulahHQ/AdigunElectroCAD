@@ -466,9 +466,12 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
   }
   const [routePreview, setRoutePreview] = useState<{ wireId: string; points: SchematicGraphicPoint[] } | null>(null);
   const routeObstacles = wireRouteObstacles(previewDocument.components.filter(({ id }) => visibleIds.has(id)), document.drawingGrid?.units === "mm");
+  const settings = document.drawingGrid ?? defaultDrawingGrid;
+  const drawingUnits = settings.units ?? "du";
+  const snapSpacing = settings.snapEnabled ? settings.snapSpacing : null;
   const previewTarget = wirePointer?.endpoint && anchorIndex.get(endpointKey(wirePointer.endpoint));
   const draftBends = routeStart && previewTarget && wireBends.length === 0
-    ? newWireRoute(routeStart, previewTarget, routeObstacles, alternateWireElbow)?.points ?? null
+    ? newWireRoute(routeStart, previewTarget, routeObstacles, alternateWireElbow, snapSpacing)?.points ?? null
     : alternateWireElbow && routeStart && wirePointer && wireBends.length === 0
       ? alternateWireBends(routeStart, wirePointer, routeStart.vertical)
       : wireBends;
@@ -492,9 +495,6 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
     const matrix = event.currentTarget.ownerSVGElement?.getScreenCTM();
     return matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
   };
-  const settings = document.drawingGrid ?? defaultDrawingGrid;
-  const drawingUnits = settings.units ?? "du";
-  const snapSpacing = settings.snapEnabled ? settings.snapSpacing : null;
   const displaySpacing = visibleGridSpacing(settings.displaySpacing, zoom);
   const minorSpacing = settings.displaySpacing / 2;
   const minorOpacity = Math.max(0, Math.min(0.045, (minorSpacing * zoom - 5) * 0.009));

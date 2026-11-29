@@ -1,4 +1,5 @@
 import { instanceFootprint, panelMeterBodyRadius } from "./componentGeometry";
+import { snapDrawingCoordinate } from "./drawingGrid";
 import { orthogonalWireVertices, wireBranchRoute } from "./wirePath";
 import { endpointKey, type TerminalAnchor } from "./terminalAnchors";
 import type { ComponentInstance, SchematicGraphicPoint, Wire } from "../types/electrical";
@@ -109,10 +110,23 @@ export function alternateWireBends(from: SchematicGraphicPoint, to: SchematicGra
   return [fromVertical ? { x: to.x, y: from.y } : { x: from.x, y: to.y }];
 }
 
-export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], alternate = false): { points: SchematicGraphicPoint[]; storedPoints: SchematicGraphicPoint[] } | null {
+export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], alternate = false, snapSpacing: number | null = null): { points: SchematicGraphicPoint[]; storedPoints: SchematicGraphicPoint[] } | null {
   if (alternate) {
     const bends = alternateWireBends(from, to, from.vertical);
     if (bends.length && !wireRouteObstructions(from, to, bends, obstacles).length) return { points: bends, storedPoints: bends };
+  }
+  if (snapSpacing && Boolean(from.vertical) === Boolean(to.vertical) && from.x !== to.x && from.y !== to.y) {
+    const a = from.vertical ? from.y : from.x;
+    const b = from.vertical ? to.y : to.x;
+    const middle = snapDrawingCoordinate((a + b) / 2, snapSpacing);
+    for (const offset of [0, -1, 1, -2, 2]) {
+      const trunk = middle + offset * snapSpacing;
+      if (trunk <= Math.min(a, b) || trunk >= Math.max(a, b)) continue;
+      const bends = from.vertical
+        ? [{ x: from.x, y: trunk }, { x: to.x, y: trunk }]
+        : [{ x: trunk, y: from.y }, { x: trunk, y: to.y }];
+      if (!wireRouteObstructions(from, to, bends, obstacles).length) return { points: bends, storedPoints: bends };
+    }
   }
   if ((from.vertical || to.vertical) && from.x !== to.x && from.y !== to.y) {
     const middle = (from.y + to.y) / 2;

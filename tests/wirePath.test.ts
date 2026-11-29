@@ -1,5 +1,15 @@
 import { automaticWireBends, findAutomaticWireBends, newWireRoute, resolveBranchWireRoute, wireRouteObstacles, wireRouteObstructions } from "../src/cad/automaticWireRoute";
 
+it("aligns an automatic trunk to the sheet grid while retaining exact terminal coordinates", () => {
+  const from = { endpoint: { componentId: "source", terminalId: "1" }, x: 114, y: 102 };
+  const to = { endpoint: { componentId: "target", terminalId: "1" }, x: 311, y: 253 };
+  const route = newWireRoute(from, to, [], false, 20)!;
+  expect(route.storedPoints).toEqual([{ x: 220, y: 102 }, { x: 220, y: 253 }]);
+  expect(orthogonalWireVertices(from, to, route.points).at(-1)).toEqual(to);
+  const obstacle = { componentId: "obstacle", left: 215, right: 225, top: 160, bottom: 200 };
+  expect(newWireRoute(from, to, [obstacle], false, 20)?.storedPoints).toEqual([{ x: 200, y: 102 }, { x: 200, y: 253 }]);
+});
+
 it("stores the alternate elbow when clear and falls back when obstructed", () => {
   const from = { endpoint: { componentId: "source", terminalId: "1" }, x: 100, y: 100 };
   const to = { endpoint: { componentId: "target", terminalId: "1" }, x: 300, y: 300 };
