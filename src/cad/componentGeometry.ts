@@ -1,13 +1,24 @@
 import { sm1223DefinitionId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
 import { supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
-import type { ComponentInstance } from "../types/electrical";
+import { gridBreakerLeadReach, gridBreakerPolePitch } from "../catalog/numberedBreakerPoles";
+import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
+import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
+import type { ComponentInstance, TerminalDefinition } from "../types/electrical";
 
 export const panelMeterBodyRadius = 22;
 
 export function defaultSchematicLayout(symbolId: string): ComponentInstance["schematicLayout"] {
   if (supportsGridBreakerLayout(symbolId)) return "grid-breaker";
   if (symbolId === "sensor-load-cell-bridge") return "grid-load-cell";
+  if (symbolId === "sensor-encoder-abc" || symbolId === "sensor-encoder-differential") return "grid-encoder";
+}
+
+export function schematicLayoutTerminalPosition(layout: ComponentInstance["schematicLayout"], symbolId: string, terminal: TerminalDefinition) {
+  if (!layout || layout !== defaultSchematicLayout(symbolId)) return undefined;
+  if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
+  if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
+  if (terminal.position) return { x: terminal.position.x * gridBreakerPolePitch / 24, y: Math.sign(terminal.position.y) * gridBreakerLeadReach };
 }
 const compactSchematicSymbols = new Set([
   "supply.control", "hydraulic.cylinder-ported", "sensor.window-current-transformer", "generic.iec.solenoid-actuator",
@@ -309,8 +320,10 @@ export function instanceFootprint(component: ComponentInstance, millimetres = fa
     const margin = Math.max(graphic.strokeWidth, component.lineWeight ?? 0) * size / 2 + 4;
     for (const point of graphic.points ?? [{ x: graphic.x1, y: graphic.y1 }, { x: graphic.x2, y: graphic.y2 }]) include(point, margin);
   }
-  for (const terminal of catalogById.get(definitionId)?.terminals ?? []) {
-    if (terminal.position) include(terminal.position, 8);
+  const definition = catalogById.get(definitionId);
+  for (const terminal of component.customTerminals ?? definition?.terminals ?? []) {
+    const position = schematicLayoutTerminalPosition(component.schematicLayout, definition?.symbolId ?? "", terminal) ?? terminal.position;
+    if (position) include(position, 8);
   }
   for (const point of Object.values(component.customTerminalOffsets ?? {})) include(point, 8);
   return bounds;

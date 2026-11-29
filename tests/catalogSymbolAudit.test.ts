@@ -86,6 +86,11 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(placed.every(pin => Math.abs(pin.x) === 60 && pin.y % 20 === 0), definition.id).toBe(true);
         expect(new Set(placed.map(pin => `${pin.x},${pin.y}`)).size, definition.id).toBe(7);
       }
+      if (layout === "grid-encoder") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.every(pin => Math.abs(pin.x) === 60 && pin.y % 20 === 0), definition.id).toBe(true);
+        expect(new Set(placed.map(pin => `${pin.x},${pin.y}`)).size, definition.id).toBe(anchors.length);
+      }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
         expect(gridPlaced.map(pin => pin.endpoint)).toEqual(placed.map(pin => pin.endpoint));
