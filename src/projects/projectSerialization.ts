@@ -241,7 +241,8 @@ function parseGraphic(value: unknown, sheetIndex: number, graphicIndex: number, 
     x2 = finiteNumber(graphic.x2, "graphic x2"); y2 = finiteNumber(graphic.y2, "graphic y2");
     const minimum = millimetres ? 0.1 : 4;
     const span = kind === "line" ? Math.hypot(x2 - x1, y2 - y1) : Math.min(Math.abs(x2 - x1), Math.abs(y2 - y1));
-    if (span < minimum - 1e-8) throw new Error("Graphic must span at least " + minimum + " units.");
+    const repairablePanelOpening = millimetres && graphic.panelCutout === true && (kind === "rectangle" || kind === "ellipse") && span === 0;
+    if (span < minimum - 1e-8 && !repairablePanelOpening) throw new Error("Graphic must span at least " + minimum + " units.");
   }
   const color = textValue(graphic.color, "graphic color", 7);
   if (!/^#[0-9a-f]{6}$/i.test(color)) throw new Error("Graphic color must be a six-digit hex color.");
