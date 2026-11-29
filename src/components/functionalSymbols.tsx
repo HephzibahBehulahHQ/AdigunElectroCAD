@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -677,18 +677,24 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
       )}
     </g>;
   }
+  const hydraulicOnGrid = schematicLayout === "grid-hydraulic";
+  const hydraulicReach = hydraulicOnGrid ? gridHydraulicPortReach : 47;
   if (symbolId === "hydraulic-pump-ported") return <g className={mark} transform={`translate(${x} ${y})`}>
     <circle r={16} fill="none" />
-    <path d="M -47 0 H -16 M 16 0 H 47" />
+    <path data-hydraulic-port-leads="" d={`M ${-hydraulicReach} 0 H -16 M ${hydraulicReach} 0 H 16`} />
     <path d="M 14 0 L 4 -6 V 6 Z" fill="currentColor" />
   </g>;
   if (symbolId === "hydraulic-cylinder-ported") return <g className={mark} transform={`translate(${x} ${y})`}>
     <rect x={-31} y={-15} width={57} height={28} fill="none" />
-    <path d="M -22 -34 V -15 M 14 -34 V -15 M -5 -15 V 13 M -5 -1 H 43" />
+    {hydraulicOnGrid ? <>
+      <path data-hydraulic-port-leads="" d={`M ${-hydraulicReach} ${gridHydraulicCylinderPortY} V -27 H -22 V -15 M ${hydraulicReach} ${gridHydraulicCylinderPortY} V -27 H 14 V -15`} />
+      <path d="M -5 -15 V 13 M -5 -1 H 43" />
+    </> : <path d="M -22 -34 V -15 M 14 -34 V -15 M -5 -15 V 13 M -5 -1 H 43" />}
   </g>;
   if (symbolId === "hydraulic-relief-ported") return <g className={mark} transform={`translate(${x} ${y})`}>
     <rect x={-15} y={-12} width={30} height={24} fill="none" />
-    <path d="M -47 0 H -15 M 15 0 H 47 M -10 0 H 10 L 5 -4 M 10 0 L 5 4 M 0 12 V 14 L -4 16 L 4 18 L -4 20 L 0 22 V 24" />
+    <path data-hydraulic-port-leads="" d={`M ${-hydraulicReach} 0 H -15 M ${hydraulicReach} 0 H 15`} />
+    <path d="M -10 0 H 10 L 5 -4 M 10 0 L 5 4 M 0 12 V 14 L -4 16 L 4 18 L -4 20 L 0 22 V 24" />
     <path d="M -24 0 V -22 H 0 V -12" strokeDasharray="3 2" />
   </g>;
   if (symbolId === "hydraulic-pump") return <g className={mark}><circle cx={x} cy={cy} r="15" /><path d={`M ${x - 8} ${cy + 9} L ${x + 9} ${cy} L ${x - 8} ${cy - 9} Z`} /></g>;
