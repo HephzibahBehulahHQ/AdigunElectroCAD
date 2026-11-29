@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridDcSupplyPins, gridSolenoidPins, gridVfdPin, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridStarterPoleXs, gridStarterMainReach, gridStarterCoilOffset, gridStarterCoilY, gridStarterAuxReach, gridStarterAuxPitch, gridDcSupplyPins, gridSolenoidPins, gridVfdPin, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -430,18 +430,22 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (symbolId === "starter" || symbolId.startsWith("starter-")) {
+    const onGrid = schematicLayout === "grid-motor-starter";
+    const poles = onGrid ? gridStarterPoleXs : [-24, 0, 24];
+    const auxPitch = onGrid ? gridStarterAuxPitch : 12;
     const energized = properties.energized === true;
     return <g className={mark} aria-label={`Siemens SIRIUS 3RT2025-1BB40 contactor, three main poles, one NO auxiliary and one NC auxiliary, ${energized ? "energized" : "de-energized"}`} data-state={energized ? "energized" : "de-energized"}>
-      <path d={`M ${x - 24} ${y - 1} H ${x + 24}`} strokeDasharray="3 4" />
-      {[-24, 0, 24].map(offset => <path key={offset} d={poleContactPath(x + offset, y, energized)} />)}
+      <path d={`M ${x + poles[0]} ${y - 1} H ${x + poles[2]}`} strokeDasharray="3 4" />
+      {poles.map(offset => <path key={offset} d={poleContactPath(x + offset, y, energized, onGrid ? gridStarterMainReach : 27)} />)}
       <path d={`M ${x - 16} ${y - 47} H ${x - 12} C ${x - 4} ${y - 59}, ${x - 4} ${y - 35}, ${x} ${y - 47} C ${x + 4} ${y - 59}, ${x + 4} ${y - 35}, ${x + 12} ${y - 47} H ${x + 16}`} />
+      {onGrid && [-1, 1].map(side => <path key={side} data-starter-coil-lead={side < 0 ? "a1" : "a2"} d={`M ${x + side * gridStarterCoilOffset} ${y + gridStarterCoilY} V ${y - 47} H ${x + side * 16}`} />)}
       {([{ side: -1, pair: "13/14", closed: energized },
         { side: 1, pair: "21/22", closed: !energized }] as const).map(({ side, pair, closed }) => {
-        const terminalX = x + side * 47;
+        const terminalX = x + side * (onGrid ? gridStarterAuxReach : 47);
         const pivotX = x + side * 43;
         return <path key={pair} data-starter-auxiliary={pair} data-state={closed ? "closed" : "open"} d={closed
-          ? `M ${terminalX} ${y - 12} H ${pivotX} V ${y + 12} H ${terminalX}`
-          : `M ${terminalX} ${y - 12} H ${pivotX} L ${x + side * 52} ${y - 2} M ${pivotX} ${y + 3} V ${y + 12} H ${terminalX}`} />;
+          ? `M ${terminalX} ${y - auxPitch} H ${pivotX} V ${y + auxPitch} H ${terminalX}`
+          : `M ${terminalX} ${y - auxPitch} H ${pivotX} L ${x + side * 52} ${y - 2} M ${pivotX} ${y + 3} V ${y + auxPitch} H ${terminalX}`} />;
       })}
     </g>;
   }

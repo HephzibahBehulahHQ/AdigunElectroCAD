@@ -294,6 +294,19 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(markup).toContain(pin.y < 0 ? "M " + pin.x + " -40 V -10" : "M " + pin.x + " 10 V 40");
         }
       }
+      if (layout === "grid-motor-starter") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed).toHaveLength(12);
+        expect(new Set(placed.map(pin => pin.x + "," + pin.y)).size).toBe(12);
+        expect(placed.every(pin => pin.x % 20 === 0 && pin.y % 20 === 0)).toBe(true);
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        expect(markup).toContain('data-starter-coil-lead="a1" d="M -20 -60 V -47 H -16"');
+        expect(markup).toContain('data-starter-coil-lead="a2" d="M 20 -60 V -47 H 16"');
+        expect(markup).toContain("M -60 -20 H -43");
+        expect(markup).toContain("V 20 H 60");
+      }
       if (layout === "grid-dc-supply") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         expect(placed).toHaveLength(6);

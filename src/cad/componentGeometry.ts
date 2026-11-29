@@ -14,6 +14,13 @@ export function gridVfdPin(id: string) {
   return id === "pe" ? { x: 0, y: 40 } : { x: Math.sign(legacy.x) * 60, y: legacy.y };
 }
 
+export const gridStarterPoleXs = [-40, 0, 40] as const;
+export const gridStarterMainReach = 40;
+export const gridStarterCoilOffset = 20;
+export const gridStarterCoilY = -60;
+export const gridStarterAuxReach = 60;
+export const gridStarterAuxPitch = 20;
+
 export const gridDcSupplyPins: Readonly<Record<string, { x: number; y: number }>> = {
   "line-in": { x: -60, y: -20 }, "neutral-in": { x: -60, y: 0 }, pe: { x: -60, y: 20 },
   "plus-out": { x: 60, y: -20 }, "zero-out": { x: 60, y: 0 }, "zero-out-2": { x: 60, y: 20 },
@@ -105,6 +112,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-variable-frequency-drive") return "grid-vfd";
   if (simulationModelId === "catalog-solenoid-actuator") return "grid-solenoid";
   if (simulationModelId === "catalog-dc-control-supply") return "grid-dc-supply";
+  if (simulationModelId === "catalog-motor-starter") return "grid-motor-starter";
   if (symbolId === "motor-3p" || simulationModelId === "catalog-induction-motor") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -277,6 +285,15 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
+  if (layout === "grid-motor-starter") {
+    const phase = /^l([123])-(in|out)$/.exec(terminal.id);
+    if (phase) return { x: gridStarterPoleXs[Number(phase[1]) - 1], y: phase[2] === "in" ? -gridStarterMainReach : gridStarterMainReach };
+    if (terminal.id === "a1" || terminal.id === "a2") return { x: terminal.id === "a1" ? -gridStarterCoilOffset : gridStarterCoilOffset, y: gridStarterCoilY };
+    if (/^aux-(13|14|21|22)$/.test(terminal.id)) {
+      return { x: terminal.id.startsWith("aux-1") ? -gridStarterAuxReach : gridStarterAuxReach,
+        y: /[13]$/.test(terminal.id) ? -gridStarterAuxPitch : gridStarterAuxPitch };
+    }
+  }
   if (layout === "grid-dc-supply") return gridDcSupplyPins[terminal.id];
   if (layout === "grid-solenoid") return gridSolenoidPins[terminal.id as keyof typeof gridSolenoidPins];
   if (layout === "grid-vfd") return gridVfdPin(terminal.id);
