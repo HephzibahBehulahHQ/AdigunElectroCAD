@@ -16,9 +16,31 @@ export interface TerminalAnchor {
 
 export const staticComponentIds = new Set(["supply", "breaker", "contactor", "overload", "motor", "control", "stop", "start"]);
 
-export function terminalHitRadius(anchor: TerminalAnchor, siblings: readonly TerminalAnchor[], zoom: number): number {
-  const nearest = siblings.reduce((distance, other) => other === anchor ? distance : Math.min(distance, Math.hypot(other.x - anchor.x, other.y - anchor.y)), Infinity);
-  return Math.max(1, Math.min(14 / zoom, nearest / 2 - .25));
+export function terminalHitClip(anchor: TerminalAnchor, siblings: readonly TerminalAnchor[], radius: number) {
+  const { x, y } = anchor;
+  let polygon = [{ x: x - radius, y: y - radius }, { x: x + radius, y: y - radius },
+    { x: x + radius, y: y + radius }, { x: x - radius, y: y + radius }];
+  let clipped = false;
+  for (const other of siblings) {
+    const dx = other.x - x;
+    const dy = other.y - y;
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0 || distance >= 2 * radius) continue;
+    clipped = true;
+    const side = (point: { x: number; y: number }) => (point.x - x) * dx + (point.y - y) * dy - distance ** 2 / 2;
+    polygon = polygon.flatMap((point, index) => {
+      const next = polygon[(index + 1) % polygon.length];
+      const a = side(point);
+      const b = side(next);
+      const inside = a <= 0 ? [point] : [];
+      if ((a <= 0) !== (b <= 0)) {
+        const t = a / (a - b);
+        inside.push({ x: point.x + t * (next.x - point.x), y: point.y + t * (next.y - point.y) });
+      }
+      return inside;
+    });
+  }
+  return clipped ? polygon.map(point => `${point.x},${point.y}`).join(" ") : undefined;
 }
 
 const initialSymbolSizes = new Map<string, number>();

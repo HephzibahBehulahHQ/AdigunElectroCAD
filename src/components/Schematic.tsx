@@ -17,12 +17,12 @@ import { PrintFrame } from "./PrintFrame";
 import { snapToDrawingGuides } from "../cad/drawingGuides";
 import { defaultDrawingGrid, snapDrawingCoordinate, visibleGridSpacing } from "../cad/drawingGrid";
 import { usesExternalSwitchTerminalLabels, componentFootprint, componentLabelOffsets, instanceFootprint, panelHardwareDimensions, panelMountingPattern } from "../cad/componentGeometry";
-import { endpointKey, initialSchematicSymbolSize, staticComponentIds, terminalAnchors, terminalHitRadius, type TerminalAnchor } from "../cad/terminalAnchors";
+import { endpointKey, initialSchematicSymbolSize, staticComponentIds, terminalAnchors, terminalHitClip, type TerminalAnchor } from "../cad/terminalAnchors";
 export { terminalAnchors } from "../cad/terminalAnchors";
 import { insertWireRoutePointAt, orthogonalWirePath, orthogonalWireVertices, wireBranchAtPoint, type WireBranchSource } from "../cad/wirePath";
 import { appendFreehandPoint, freehandPathBounds } from "../cad/freehandPath";
 import { graphicPathLength } from "../cad/graphicPath";
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
 
 type SchematicGraphicMode = SchematicGraphicKind | "freehand";
 
@@ -100,10 +100,11 @@ interface Props {
 
 const isSameEndpoint = (left: TerminalEndpoint | null, right: TerminalEndpoint) => Boolean(left && left.componentId === right.componentId && left.terminalId === right.terminalId);
 
-function TerminalHitTarget({ anchor, component, radius, markerRadius, zoom, wireMode, wireStart, onSelect }: {
+function TerminalHitTarget({ anchor, component, radius, hitClip, markerRadius, zoom, wireMode, wireStart, onSelect }: {
   anchor: TerminalAnchor;
   component: CircuitDocument["components"][number] | undefined;
   radius: number;
+  hitClip?: string;
   markerRadius: number;
   zoom: number;
   wireMode: boolean;
@@ -111,6 +112,7 @@ function TerminalHitTarget({ anchor, component, radius, markerRadius, zoom, wire
   onSelect: Props["onTerminalSelect"];
 }) {
   const { endpoint, x, y } = anchor;
+  const clipId = useId();
   const key = endpointKey(endpoint);
   const terminals = component?.customTerminals ?? catalogById.get(component?.definitionId ?? "")?.terminals ?? [];
   const index = terminals.findIndex(({ id }) => id === endpoint.terminalId);
@@ -128,7 +130,8 @@ function TerminalHitTarget({ anchor, component, radius, markerRadius, zoom, wire
       event.stopPropagation();
       onSelect(endpoint, event.shiftKey);
     }}>
-    <circle cx={x} cy={y} r={radius} fill="transparent" pointerEvents="all" />
+    <circle cx={x} cy={y} r={radius} fill="transparent" pointerEvents="all" clipPath={hitClip ? `url(#${clipId})` : undefined} />
+    {hitClip && <clipPath id={clipId}><polygon points={hitClip} /></clipPath>}
     <circle cx={x} cy={y} r={9 / zoom} className="terminal-magnetic-ring" pointerEvents="none" vectorEffect="non-scaling-stroke" />
     <circle cx={x} cy={y} r={markerRadius} pointerEvents="none" vectorEffect="non-scaling-stroke" className={active ? "terminal-anchor active" : "terminal-anchor"} />
     <title>{label + " · Shift-click target to continue branch"}</title>
@@ -739,7 +742,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
       {transformTarget && visibleIds.has(transformTarget.id) && !lockedLayers.has(transformTarget.layerId ?? "") && onComponentTransform && <ComponentTransformHandles key={transformTarget.id} millimetres={drawingUnits === "mm"} component={transformed.components.find((item) => item.id === transformTarget.id)!} onPreview={(action) => setTransformPreview(action ? { id: transformTarget.id, action } : null)} onCommit={(action) => onComponentTransform(transformTarget.id, action)} />}
       {selectionBox && <rect className="selection-marquee" x={Math.min(selectionBox.x1, selectionBox.x2)} y={Math.min(selectionBox.y1, selectionBox.y2)} width={Math.abs(selectionBox.x2 - selectionBox.x1)} height={Math.abs(selectionBox.y2 - selectionBox.y1)} pointerEvents="none" />}
       <ProjectContinuationMarkers continuations={continuations} projectSheets={projectSheets} activeSheetId={activeSheetId} anchors={visibleAnchors} componentClearances={previewDocument.components.map(component => instanceFootprint(component, drawingUnits === "mm"))} onNavigate={onContinuationNavigate} selectedContinuationId={selectedContinuationId} onSelect={onContinuationSelect} />
-      {(wireMode || (!onPlaceComponent && !placementDragging && !graphicMode && !annotationMode && !wireRouteEditId)) && <g className="terminal-anchors" data-export-exclude="">{visibleAnchors.map((item) => <TerminalHitTarget key={endpointKey(item.endpoint)} anchor={item} component={componentsById.get(item.endpoint.componentId)} radius={terminalHitRadius(item, pinsByComponent.get(item.endpoint.componentId) ?? [], zoom)} markerRadius={4} zoom={zoom} wireMode={wireMode} wireStart={wireStart} onSelect={onTerminalSelect} />)}</g>}
+      {(wireMode || (!onPlaceComponent && !placementDragging && !graphicMode && !annotationMode && !wireRouteEditId)) && <g className="terminal-anchors" data-export-exclude="">{visibleAnchors.map((item) => <TerminalHitTarget key={endpointKey(item.endpoint)} anchor={item} component={componentsById.get(item.endpoint.componentId)} radius={14 / zoom} hitClip={terminalHitClip(item, pinsByComponent.get(item.endpoint.componentId) ?? [], 14 / zoom)} markerRadius={4} zoom={zoom} wireMode={wireMode} wireStart={wireStart} onSelect={onTerminalSelect} />)}</g>}
       </g>
       {placementPreviewDefinitionId && <ComponentPlacementPreview key={`${placementPreviewDefinitionId}:${Boolean(placementDragging)}`} document={document} definitionId={placementPreviewDefinitionId} instance={placementPreviewInstance} resolvePoint={point => draftingPoint(point, true, true)} dragging={Boolean(placementDragging)} />}
     </svg>
