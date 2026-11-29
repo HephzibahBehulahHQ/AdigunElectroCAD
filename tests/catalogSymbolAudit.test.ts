@@ -68,6 +68,7 @@ it.each([
   "panel.heater", "panel.cooling-fan",
   "safety.light-curtain", "safety.pull-cord", "safety.zero-speed", "safety.earth-leakage",
   "safety.phase-failure",
+  "safety.dual-relay", "iec.safety-relay.01",
   "renewable.charge-controller",
   "renewable.solar-panel-dc", "renewable.battery-bank-dc",
   "renewable.inverter-single-phase",
