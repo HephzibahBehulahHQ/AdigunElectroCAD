@@ -1,5 +1,6 @@
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
+import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
 import { controlTerminalOffset, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
@@ -8,16 +9,16 @@ import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 const mark = "generic-symbol-mark functional-symbol";
 const text = "functional-symbol-text";
 
-function poleContactPath(x: number, y: number, closed: boolean) {
-  return `M ${x} ${y - 27} V ${y - 12} L ${x + (closed ? 0 : 9)} ${y + (closed ? 8 : 2)}
-    M ${x} ${y + 8} V ${y + 27}`;
+function poleContactPath(x: number, y: number, closed: boolean, reach = 27) {
+  return `M ${x} ${y - reach} V ${y - 12} L ${x + (closed ? 0 : 9)} ${y + (closed ? 8 : 2)}
+    M ${x} ${y + 8} V ${y + reach}`;
 }
 
 export function hasDedicatedFunctionalSymbol(symbolId: string) {
   return ["pushbutton-no", "pushbutton-nc", "control-supply", "contactor-3p", "breaker", "breaker-3p", "overload", "overload-3p", "supply-ac", "supply-3p", "motor-3p", "motor-3phase", "power-supply", "power-supply-01", "starter", "relay", "fuse", "transformer", "plc-io", "vfd", "timer", "switch", "terminal", "actuator", "meter", "sensor"].includes(symbolId) || symbolId === "motor" || symbolId.startsWith("supply-ac-") || (symbolId.startsWith("motor-") && !symbolId.startsWith("motor-ac-")) || symbolId.startsWith("breaker-") || symbolId.startsWith("starter-") || symbolId.startsWith("relay-") || symbolId.startsWith("fuse-") || symbolId.startsWith("transformer-") || symbolId.startsWith("plc-io-") || symbolId.startsWith("vfd-") || symbolId.startsWith("timer-") || symbolId.startsWith("switch-") || symbolId.startsWith("terminal-") || symbolId.startsWith("actuator-") || symbolId.startsWith("meter-") || /^(logic|sensor|signal|pneumatic|hydraulic|hvac|solar|safety|panel|cable|user)-/.test(symbolId);
 }
 
-export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName, showIndicatorTerminalLabels = true }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string; showIndicatorTerminalLabels?: boolean }) {
+export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName, showIndicatorTerminalLabels = true, gridBreakerLayout = false }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string; showIndicatorTerminalLabels?: boolean; gridBreakerLayout?: boolean }) {
   const disconnector = /^switch-disconnector-([1-4])p$/.exec(symbolId);
   if (disconnector) {
     const poles = Number(disconnector[1]);
@@ -312,7 +313,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const closed = properties.closed === true;
     const sourcedPoles = /^breaker-acti9-([1-4])p(n)?$/.exec(symbolId);
     const poles = sourcedPoles ? Number(sourcedPoles[1]) : Number(properties.poles) === 4 ? 4 : 3;
-    const offsets = sourcedPoles ? Array.from({ length: poles }, (_, index) => (index - (poles - 1) / 2) * 24) : poles === 4 ? [-36, -12, 12, 36] : [-32, 0, 32];
+    const offsets = sourcedPoles ? Array.from({ length: poles }, (_, index) => numberedBreakerPoleOffset(poles, index, gridBreakerLayout ? gridBreakerPolePitch : undefined)) : poles === 4 ? [-36, -12, 12, 36] : [-32, 0, 32];
     const poleLabel = sourcedPoles?.[2] ? (poles - 1) + "-pole plus switched neutral" : (poles === 3 ? "Three" : poles) + "-pole";
     return <g className={mark} aria-label={`${poleLabel} circuit breaker, ${closed ? "closed" : "open"}`} data-state={closed ? "closed" : "open"}>
       {poles > 1 && <path d={`M ${x + offsets[0]} ${y - 7} H ${x + offsets.at(-1)!}`} strokeDasharray="3 4" data-mechanical-link="" />}
@@ -320,7 +321,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
         const poleX = x + offset;
         const neutral = Boolean(sourcedPoles?.[2]) && index === (properties.neutralSide === "left" ? 0 : poles - 1);
         return <g key={offset} data-pole={neutral ? "neutral" : "protected"}>
-          <path data-breaker-contact="" d={poleContactPath(poleX, y, closed)} />
+          <path data-breaker-contact="" d={poleContactPath(poleX, y, closed, gridBreakerLayout ? gridBreakerLeadReach : undefined)} />
           {!neutral && <path d={`M ${poleX - 3} ${y - 22} l 6 6 m -6 0 l 6 -6`} />}
         </g>;
       })}

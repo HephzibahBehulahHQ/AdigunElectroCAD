@@ -1,3 +1,4 @@
+import { supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { automaticWireBends, newWireRoute, wireRouteObstacles } from "../cad/automaticWireRoute";
 import { copyComponentSelection, pasteComponentSelection, type ComponentClipboard } from "../cad/documentOps";
 import { displayTerminalLabel } from "../electrical/terminalLabels";
@@ -1367,6 +1368,7 @@ export function App() {
       x,
       y,
       rotation: saved?.rotation ?? 0,
+      ...(!saved && !isReferenceSheet && drawingGrid.units !== "mm" && supportsGridBreakerLayout(definition.symbolId) && { schematicLayout: "grid-breaker" as const }),
       ...(size !== undefined && size !== 1 ? { size } : {}),
       properties: { ...definition.propertiesSchema },
     };

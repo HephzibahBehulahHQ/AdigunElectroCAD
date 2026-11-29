@@ -1,5 +1,6 @@
 import type { CircuitDocument, TerminalEndpoint } from "../types/electrical";
 import { catalogById } from "../catalog/dolCatalog";
+import { gridBreakerLeadReach, gridBreakerPolePitch, supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { controlTerminalOffset, maxSchematicSymbolSize, powerTerminalOffset, rotateOffset } from "./componentGeometry";
 
 export const endpointKey = (endpoint: TerminalEndpoint) => `${endpoint.componentId}.${endpoint.terminalId}`;
@@ -82,7 +83,10 @@ export function terminalAnchors(document: CircuitDocument): TerminalAnchor[] {
       const power = powerTerminalOffset(definition.simulationModelId, terminal.id, Number(component.properties.poles) || 3);
       const control = power ?? controlTerminalOffset(definition.simulationModelId, terminal.id);
       const size = component.size ?? 1;
-      const terminalOffset = component.customTerminalOffsets?.[terminal.id] ?? terminal.position ?? control ?? { x, y };
+      const gridPosition = component.schematicLayout === "grid-breaker" && supportsGridBreakerLayout(definition.symbolId) && terminal.position;
+      const terminalOffset = component.customTerminalOffsets?.[terminal.id] ?? (gridPosition
+        ? { x: gridPosition.x * gridBreakerPolePitch / 24, y: Math.sign(gridPosition.y) * gridBreakerLeadReach }
+        : terminal.position ?? control ?? { x, y });
       const offset = rotateOffset(terminalOffset.x * size * (component.mirrored ? -1 : 1), terminalOffset.y * size, component.rotation);
       const quarterTurn = component.rotation % 180 !== 0;
       const verticalAtRest = definition.simulationModelId === "catalog-variable-frequency-drive"

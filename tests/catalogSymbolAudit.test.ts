@@ -7,6 +7,29 @@ import { catalogById, componentCatalog, componentLibraryById, componentLibraryCa
 import { canConnectTerminals } from "../src/electrical/topology";
 import { initialSchematicSymbolSize, terminalAnchors } from "../src/cad/terminalAnchors";
 import { FunctionalSymbol } from "../src/components/functionalSymbols";
+import { supportsGridBreakerLayout } from "../src/catalog/numberedBreakerPoles";
+import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
+import { createBlankProject } from "../src/projects/starterProject";
+
+it("reopens grid breaker leads while preserving the legacy geometry of older placements", () => {
+  const definition = componentLibraryCatalog.find(item => item.symbolId === "breaker-acti9-4pn")!;
+  const project = createBlankProject();
+  const { document } = project.sheets[0];
+  const legacy = { id: "legacy", definitionId: definition.id, reference: "Q1", x: 200, y: 200, rotation: 0 as const, properties: definition.propertiesSchema };
+  const modern = { ...legacy, id: "modern", reference: "Q2", x: 400, schematicLayout: "grid-breaker" as const };
+  document.components = [legacy, modern];
+  const reopened = parseProjectJson(JSON.stringify(encodeProject(project))).sheets[0].document;
+  expect(terminalAnchors(reopened)).toEqual(terminalAnchors(document));
+  expect(reopened.components[0].schematicLayout).toBeUndefined();
+  expect(reopened.components[1].schematicLayout).toBe("grid-breaker");
+  const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+    symbolId: definition.symbolId, x: modern.x, y: modern.y, gridBreakerLayout: true,
+  }));
+  for (const x of [340, 380, 420, 460]) {
+    expect(markup).toContain(`M ${x} 160 V`);
+    expect(markup).toContain(`M ${x} 208 V 240`);
+  }
+});
 import type { CircuitDocument } from "../src/types/electrical";
 
 it("audits rendering and terminal identity across selectable and stored definitions", () => {
@@ -55,6 +78,12 @@ it("audits rendering and terminal identity across selectable and stored definiti
         }
       } else {
         expect(pitch, definition.id).toBeGreaterThanOrEqual(20 - 1e-8);
+      }
+      if (supportsGridBreakerLayout(definition.symbolId)) {
+        const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
+        expect(gridPlaced.map(pin => pin.endpoint)).toEqual(placed.map(pin => pin.endpoint));
+        expect(gridPlaced.every(pin => pin.x % 20 === 0 && Math.abs(pin.y) === 40), definition.id).toBe(true);
+        expect(new Set(gridPlaced.map(pin => `${pin.x},${pin.y}`)).size, definition.id).toBe(gridPlaced.length);
       }
     }
     const rotated = terminalAnchors({ ...document, components: [
