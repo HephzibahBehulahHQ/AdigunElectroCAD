@@ -886,6 +886,24 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <path d={`M ${x - 19} ${cy} h 38 M ${x} ${cy - 12} v 24`} strokeDasharray="3 4" />
   </g>;
   if (symbolId === "panel-din-rail") return <g className={mark}><rect x={x - 34} y={cy - 8} width={68} height={16} />{properties.perforated !== false && [-20, 0, 20].map((offset) => <rect key={offset} x={x + offset - 5} y={cy - 2} width={10} height={4} rx={2} />)}</g>;
+  if (schematicLayout === "grid-panel-control") {
+    const interlock = symbolId === "panel-door-interlock";
+    const halfWidth = interlock ? 22 : 12;
+    const { in: input, out, common } = gridThreeTerminalControlPins;
+    return <g className={mark} aria-label={interlock ? "Door interlock switch" : "Indicator tower stack light"}>
+      <rect x={x - halfWidth} y={y - 24} width={halfWidth * 2} height={48} rx={3} />
+      <path data-panel-control-leads="" d={`M ${x + input.x} ${y + input.y} H ${x - halfWidth} M ${x + out.x} ${y + out.y} H ${x + halfWidth} M ${x + common.x} ${y + common.y} V ${y + 24}`} />
+      {interlock ? <>
+        <path d={`M ${x - 11} ${y} H ${x + 11}`} />
+        <circle cx={x} cy={y + 9} r={2} />
+      </> : <>
+        <path d={`M ${x - 12} ${y - 8} H ${x + 12} M ${x - 12} ${y + 8} H ${x + 12}`} />
+        {[["red", "#d5242a"], ["yellow", "#d39700"], ["green", "#18865d"]].map(([channel, color], index) =>
+          <circle key={channel} cx={x} cy={y - 16 + 16 * index} r={4} fill={color} fillOpacity={properties[channel] === true ? 1 : .22} />
+        )}
+      </>}
+    </g>;
+  }
   if (symbolId === "panel-door-interlock") return <g className={mark}><rect x={x - 18} y={cy - 16} width="24" height="32" /><path d={`M ${x + 6} ${cy} H ${x + 26} M ${x - 8} ${cy} H ${x + 4}`} /><circle cx={x - 3} cy={cy + 7} r="2" /></g>;
   if (symbolId === "panel-stack-light") return <g className={mark} aria-label="Indicator tower stack light">
     <rect x={x - 12} y={y - 27} width="24" height="42" rx="3" />

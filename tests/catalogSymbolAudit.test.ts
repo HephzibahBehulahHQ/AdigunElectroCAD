@@ -186,6 +186,14 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(markup).toContain(attribute + '="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
         }
       }
+      if (layout === "grid-panel-control") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, 0], [60, 0], [0, 40]]);
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        expect(markup).toMatch(/data-panel-control-leads="" d="M -60 0 H -(12|22) M 60 0 H (12|22) M 0 40 V 24"/);
+      }
       if (layout === "grid-monitoring") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         expect(placed.map(({ x, y }) => [x, y])).toEqual([[-60, 0], [60, 0], [0, 40]]);
