@@ -29,3 +29,22 @@ it("reopens the linked SM 1223 example with distinct connector endpoints and a w
   expect(inputs(document.wires.filter(wire => wire.id !== "io-common-one"))).toBe("None");
   expect(inputs(document.wires.filter(wire => wire.id !== "io-m"))).toBe("UNPOWERED");
 });
+
+it("reads each SM 1223 channel only against its own group common", () => {
+  const file = new URL("../public/examples/siemens-sm1223-input-wiring.json", import.meta.url);
+  const { document } = parseProjectJson(readFileSync(file, "utf8")).sheets[1];
+  const base = document.wires.filter(wire => !["io-i0", "io-common-one"].includes(wire.id));
+  const connect = (id: string, from: string, to: string) => ({ id, from: { componentId: "dc", terminalId: from },
+    to: { componentId: "io", terminalId: to }, points: [] });
+  const commons = [connect("common-x10", "zero-out", "x10-3"), connect("common-x11", "zero-out", "x11-3")];
+  const inputs = ["x10-4", "x10-5", "x10-6", "x10-7", "x11-4", "x11-5", "x11-6", "x11-7"].map((pin, index) =>
+    connect(`input-${index}`, "plus-out", pin));
+  const read = (...wires: typeof base) => executeCircuitModels({ ...document, wires: [...base, ...wires] }, catalogById)
+    .find(run => run.componentId === "io")?.output.value;
+  for (const [index, input] of inputs.entries()) expect(read(...commons, input)).toBe(`I${index}`);
+  expect(read(...commons, ...inputs)).toBe("I0, I1, I2, I3, I4, I5, I6, I7");
+  expect(read(commons[0], ...inputs)).toBe("I0, I1, I2, I3");
+  expect(read(commons[1], ...inputs)).toBe("I4, I5, I6, I7");
+  expect(read(...inputs)).toBe("None");
+  expect(read(...commons, connect("reversed", "zero-out", "x11-7"))).toBe("None");
+});
