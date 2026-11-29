@@ -2,7 +2,7 @@ import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
 import { encoderGridTerminalPosition } from "../catalog/omronEncoderCatalog";
 import { festoValveGridLeads } from "../catalog/festoValveCatalog";
 import type { ComponentInstance } from "../types/electrical";
-import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
+import { sm1223Connectors, sm1223GridPosition, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
@@ -276,14 +276,18 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <rect x={x - 156} y={y - 35} width={312} height={70} />
     <text x={x} y={y + 4} className={text} textAnchor="middle">SM 1223 · 8 DI / 8 DQ</text>
     {sm1223Connectors.map(({ name, title, terminals }) => {
-      const first = terminals[0].position!;
-      const last = terminals[terminals.length - 1].position!;
+      const pinPosition = ({ position }: (typeof terminals)[number]) =>
+        schematicLayout === "grid-sm1223" ? sm1223GridPosition(position!) : position!;
+      const first = pinPosition(terminals[0]);
+      const last = pinPosition(terminals[terminals.length - 1]);
       const edge = first.y < 0 ? -35 : 35;
       return <g key={name} data-io-connector={name}>
         <text x={x + (first.x + last.x) / 2} y={y + (edge < 0 ? -19 : 25)} className={text} textAnchor="middle">{name} · {title}</text>
-        {terminals.map(({ id, label, position }) => {
+        {terminals.map(terminal => {
+          const { id, label } = terminal;
+          const position = pinPosition(terminal);
           const active = /^I[0-7]$/.test(label) && String(properties.runtimeDigitalInputs ?? "").split(", ").includes(label);
-          return <path key={id} d={`M ${x + position!.x} ${y + edge} V ${y + position!.y}`}
+          return <path key={id} d={`M ${x + position.x} ${y + edge} V ${y + position.y}`}
             data-active-input={active ? label : undefined} aria-label={active ? `${label} active at nominal 24 V DC` : undefined}
             style={active ? { stroke: "#15803d", strokeWidth: 4 } : undefined} />;
         })}

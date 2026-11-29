@@ -13,6 +13,10 @@ const inputs = (connector: string, firstChannel: number, startX: number) => Arra
 const outputs = (connector: string, firstChannel: number, startX: number) => Array.from({ length: 4 }, (_, index) =>
   terminal(connector, index + 4, "Q" + (firstChannel + index), startX + index * 22, 55, "output"));
 
+export function sm1223GridPosition(position: { x: number; y: number }) {
+  return { x: Math.sign(position.x) * Math.round(Math.abs(position.x) / 20) * 20, y: Math.sign(position.y) * 60 };
+}
+
 export const sm1223Connectors = [
   { name: "X10", title: "24 V DC · DI 0–3", terminals: [
     terminal("X10", 1, "L+", -142, -55, "input"),

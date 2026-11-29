@@ -1,4 +1,4 @@
-import { sm1223DefinitionId } from "../catalog/siemensSm1223";
+import { sm1223DefinitionId, sm1223SymbolId, sm1223GridPosition } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, isSinglePoleSwitchingSymbol, numberedBreakerPoleOffset, supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
@@ -58,6 +58,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (symbolId === "terminal-m12-male-5" || symbolId === "terminal-double-level") return "grid-terminal-block";
   if (symbolId === "sensor-ct-window") return "grid-window-ct";
   if (symbolId === "relay-finder-3851") return "grid-finder-relay";
+  if (symbolId === sm1223SymbolId) return "grid-sm1223";
   if (symbolId === "motor-3p") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -222,6 +223,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   }
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
+  if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
   if (layout === "grid-finder-relay") return gridFinderRelayPins[terminal.id as keyof typeof gridFinderRelayPins];
   if (layout === "grid-four-wire-bridge") return gridFourWireBridgePins[terminal.id as keyof typeof gridFourWireBridgePins];
   if (layout === "grid-load-cell") return loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to;
