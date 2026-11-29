@@ -83,6 +83,7 @@ export interface Wire extends DraftingEntity {
   from: TerminalEndpoint;
   to: TerminalEndpoint;
   points: Array<{ x: number; y: number }>;
+  autoRouteGrid?: number;
   netName?: string;
   /** The wire this branch is attached to; absent on ordinary terminal-to-terminal wires. */
   branchOfWireId?: string;

@@ -8,6 +8,8 @@ it("aligns an automatic trunk to the sheet grid while retaining exact terminal c
   expect(orthogonalWireVertices(from, to, route.points).at(-1)).toEqual(to);
   const obstacle = { componentId: "obstacle", left: 215, right: 225, top: 160, bottom: 200 };
   expect(newWireRoute(from, to, [obstacle], false, 20)?.storedPoints).toEqual([{ x: 200, y: 102 }, { x: 200, y: 253 }]);
+  const moved = { ...to, x: 391 };
+  expect(automaticWireBends(from, moved, [obstacle], 20)).toEqual([{ x: 260, y: 102 }, { x: 260, y: 253 }]);
 });
 
 it("stores the alternate elbow when clear and falls back when obstructed", () => {

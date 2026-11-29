@@ -43,7 +43,7 @@ it("saves and reopens a rotated wired device at negative drawing coordinates", (
   const rotated = transformComponent(moved.document, "level", { kind: "rotate", rotation: 90 });
   expect(rotated.ok).toBe(true);
   const route = [{ x: -120, y: -260 }, { x: 280, y: -260 }];
-  const routed = rotated.document.wires.map(wire => wire.id === "level-current" ? { ...wire, points: route } : wire);
+  const routed = rotated.document.wires.map(wire => wire.id === "level-current" ? { ...wire, points: route, autoRouteGrid: 20 } : wire);
   const project = createBlankProject();
   project.sheets[0].document = { ...rotated.document, wires: routed };
   const reopened = parseProjectJson(JSON.stringify(project)).sheets[0].document;

@@ -140,7 +140,8 @@ export function newWireRoute(from: TerminalAnchor, to: TerminalAnchor, obstacles
 }
 
 /** Keep previously saved wires visible if the geometry no longer permits an automatic route. */
-export function automaticWireBends(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[]): SchematicGraphicPoint[] {
+export function automaticWireBends(from: TerminalAnchor, to: TerminalAnchor, obstacles: readonly Obstacle[], autoRouteGrid?: number): SchematicGraphicPoint[] {
+  if (autoRouteGrid !== undefined) return newWireRoute(from, to, obstacles, false, autoRouteGrid)?.points ?? [];
   return findAutomaticWireBends(from, to, obstacles) ?? [];
 }
 

@@ -76,7 +76,7 @@ export function wireClearanceWarnings(document: CircuitDocument): TopologyIssue[
   const anchors = new Map(terminalAnchors(document).map((anchor) => [endpointKey(anchor.endpoint), anchor]));
   const routePoints = (wire: Wire) => {
     const from = anchors.get(endpointKey(wire.from)), to = anchors.get(endpointKey(wire.to));
-    return wire.points.length || wire.branchOfWireId || !from || !to ? wire.points : automaticWireBends(from, to, obstacles);
+    return wire.points.length || wire.branchOfWireId || !from || !to ? wire.points : automaticWireBends(from, to, obstacles, wire.autoRouteGrid);
   };
   return document.wires.flatMap((wire): TopologyIssue[] => {
     if (hiddenLayers.has(wire.layerId ?? "")) return [];
