@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridFinderRelayPins, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -334,17 +334,19 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     </g>;
   }
   if (symbolId === "relay" || symbolId.startsWith("relay-")) {
+    const onGrid = schematicLayout === "grid-finder-relay";
+    const relayPin = (id: string) => onGrid ? gridFinderRelayPins[id as keyof typeof gridFinderRelayPins] : controlTerminalOffset("catalog-interface-relay", id)!;
     const contacts = symbolId === "relay-finder-3851" ? 1 : Math.max(1, Math.min(3, Number(properties.changeoverContacts) || 1));
     const energized = properties.energized === true;
     return <g className={mark} aria-label={`Interface relay with ${contacts} changeover contact${contacts === 1 ? "" : "s"}, ${energized ? "energized" : "de-energized"}`} data-state={energized ? "energized" : "de-energized"}>
-      <rect x={x - 43} y={y - 15} width="9" height="30" rx="2" />
+      <rect x={x - 43} y={y - (onGrid ? 24 : 15)} width="9" height={onGrid ? 48 : 30} rx="2" />
       <path d={`M ${x - 40} ${y - 8} q 5 4 0 8 q -5 4 0 8`} />
       {["a1", "a2"].map((terminalId) => {
-        const offset = controlTerminalOffset("catalog-interface-relay", terminalId)!;
+        const offset = relayPin(terminalId);
         return <path key={terminalId} data-relay-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} H ${x - 43}`} />;
       })}
       {Array.from({ length: contacts }, (_, index) => {
-        const [common, nc, no] = [1, 2, 4].map(pin => controlTerminalOffset("catalog-interface-relay", `${index + 1}${pin}`)!);
+        const [common, nc, no] = [1, 2, 4].map(pin => relayPin(`${index + 1}${pin}`));
         const pivotX = x + common.x;
         const ncTip = x + nc.x + 5;
         const noTip = x + no.x - 5;
