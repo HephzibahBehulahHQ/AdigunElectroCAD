@@ -256,6 +256,17 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(markup).toContain('data-pneumatic-control-lead="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
         }
       }
+      if (layout === "grid-fuse") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        expect(placed).toHaveLength(6);
+        for (const pin of placed) {
+          expect(pin.x % 20 === 0 && Math.abs(pin.y) === 40).toBe(true);
+          expect(markup).toContain(pin.y < 0 ? "M " + pin.x + " -40 V -10" : "M " + pin.x + " 10 V 40");
+        }
+      }
       if (layout === "grid-sm1223") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
