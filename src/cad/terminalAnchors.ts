@@ -1,7 +1,8 @@
 import type { CircuitDocument, TerminalEndpoint } from "../types/electrical";
 import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
-import { controlTerminalOffset, maxSchematicSymbolSize, powerTerminalOffset, rotateOffset } from "./componentGeometry";
+import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
+import { controlTerminalOffset, defaultSchematicLayout, maxSchematicSymbolSize, powerTerminalOffset, rotateOffset } from "./componentGeometry";
 
 export const endpointKey = (endpoint: TerminalEndpoint) => `${endpoint.componentId}.${endpoint.terminalId}`;
 
@@ -53,7 +54,8 @@ export function initialSchematicSymbolSize(definitionId: string): number {
   if (!definition || definition.terminals.length < 2) return 1;
   const pins = terminalAnchors({
     id: "placement-size", name: "", description: "", revision: 1, wires: [],
-    components: [{ id: "sample", definitionId, reference: "", x: 0, y: 0, rotation: 0, properties: definition.propertiesSchema }],
+    components: [{ id: "sample", definitionId, reference: "", x: 0, y: 0, rotation: 0,
+      schematicLayout: defaultSchematicLayout(definition.symbolId), properties: definition.propertiesSchema }],
   });
   let pitch = Infinity;
   for (const [index, pin] of pins.entries()) {
@@ -84,7 +86,9 @@ export function terminalAnchors(document: CircuitDocument): TerminalAnchor[] {
       const control = power ?? controlTerminalOffset(definition.simulationModelId, terminal.id);
       const size = component.size ?? 1;
       const gridPosition = component.schematicLayout === "grid-breaker" && supportsGridBreakerLayout(definition.symbolId) && terminal.position;
-      const terminalOffset = component.customTerminalOffsets?.[terminal.id] ?? (gridPosition
+      const loadCellPosition = component.schematicLayout === "grid-load-cell" && definition.symbolId === "sensor-load-cell-bridge"
+        ? loadCellBridgeGridLeads.find(lead => lead.id === terminal.id)?.to : undefined;
+      const terminalOffset = component.customTerminalOffsets?.[terminal.id] ?? loadCellPosition ?? (gridPosition
         ? { x: gridPosition.x * gridBreakerPolePitch / 24, y: Math.sign(gridPosition.y) * gridBreakerLeadReach }
         : terminal.position ?? control ?? { x, y });
       const offset = rotateOffset(terminalOffset.x * size * (component.mirrored ? -1 : 1), terminalOffset.y * size, component.rotation);

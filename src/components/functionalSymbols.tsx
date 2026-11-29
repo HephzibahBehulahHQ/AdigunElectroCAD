@@ -1,3 +1,5 @@
+import { loadCellBridgeGridLeads } from "../catalog/hbkLoadCellCatalog";
+import type { ComponentInstance } from "../types/electrical";
 import { sm1223Connectors, sm1223SymbolId } from "../catalog/siemensSm1223";
 import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
@@ -18,7 +20,7 @@ export function hasDedicatedFunctionalSymbol(symbolId: string) {
   return ["pushbutton-no", "pushbutton-nc", "control-supply", "contactor-3p", "breaker", "breaker-3p", "overload", "overload-3p", "supply-ac", "supply-3p", "motor-3p", "motor-3phase", "power-supply", "power-supply-01", "starter", "relay", "fuse", "transformer", "plc-io", "vfd", "timer", "switch", "terminal", "actuator", "meter", "sensor"].includes(symbolId) || symbolId === "motor" || symbolId.startsWith("supply-ac-") || (symbolId.startsWith("motor-") && !symbolId.startsWith("motor-ac-")) || symbolId.startsWith("breaker-") || symbolId.startsWith("starter-") || symbolId.startsWith("relay-") || symbolId.startsWith("fuse-") || symbolId.startsWith("transformer-") || symbolId.startsWith("plc-io-") || symbolId.startsWith("vfd-") || symbolId.startsWith("timer-") || symbolId.startsWith("switch-") || symbolId.startsWith("terminal-") || symbolId.startsWith("actuator-") || symbolId.startsWith("meter-") || /^(logic|sensor|signal|pneumatic|hydraulic|hvac|solar|safety|panel|cable|user)-/.test(symbolId);
 }
 
-export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName, showIndicatorTerminalLabels = true, gridBreakerLayout = false }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string; showIndicatorTerminalLabels?: boolean; gridBreakerLayout?: boolean }) {
+export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentName, showIndicatorTerminalLabels = true, schematicLayout }: { symbolId: string; x: number; y: number; properties?: Record<string, string | number | boolean>; componentName?: string; showIndicatorTerminalLabels?: boolean; schematicLayout?: ComponentInstance["schematicLayout"] }) {
   const disconnector = /^switch-disconnector-([1-4])p$/.exec(symbolId);
   if (disconnector) {
     const poles = Number(disconnector[1]);
@@ -313,7 +315,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     const closed = properties.closed === true;
     const sourcedPoles = /^breaker-acti9-([1-4])p(n)?$/.exec(symbolId);
     const poles = sourcedPoles ? Number(sourcedPoles[1]) : Number(properties.poles) === 4 ? 4 : 3;
-    const offsets = sourcedPoles ? Array.from({ length: poles }, (_, index) => numberedBreakerPoleOffset(poles, index, gridBreakerLayout ? gridBreakerPolePitch : undefined)) : poles === 4 ? [-36, -12, 12, 36] : [-32, 0, 32];
+    const offsets = sourcedPoles ? Array.from({ length: poles }, (_, index) => numberedBreakerPoleOffset(poles, index, schematicLayout === "grid-breaker" ? gridBreakerPolePitch : undefined)) : poles === 4 ? [-36, -12, 12, 36] : [-32, 0, 32];
     const poleLabel = sourcedPoles?.[2] ? (poles - 1) + "-pole plus switched neutral" : (poles === 3 ? "Three" : poles) + "-pole";
     return <g className={mark} aria-label={`${poleLabel} circuit breaker, ${closed ? "closed" : "open"}`} data-state={closed ? "closed" : "open"}>
       {poles > 1 && <path d={`M ${x + offsets[0]} ${y - 7} H ${x + offsets.at(-1)!}`} strokeDasharray="3 4" data-mechanical-link="" />}
@@ -321,7 +323,7 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
         const poleX = x + offset;
         const neutral = Boolean(sourcedPoles?.[2]) && index === (properties.neutralSide === "left" ? 0 : poles - 1);
         return <g key={offset} data-pole={neutral ? "neutral" : "protected"}>
-          <path data-breaker-contact="" d={poleContactPath(poleX, y, closed, gridBreakerLayout ? gridBreakerLeadReach : undefined)} />
+          <path data-breaker-contact="" d={poleContactPath(poleX, y, closed, schematicLayout === "grid-breaker" ? gridBreakerLeadReach : undefined)} />
           {!neutral && <path d={`M ${poleX - 3} ${y - 22} l 6 6 m -6 0 l 6 -6`} />}
         </g>;
       })}
@@ -482,6 +484,10 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <path d={`M ${x - 10} ${y + 5} v -10 h 7 v 10 h 7 v -10 h 6`} />
   </g>;
   if (symbolId === "sensor-load-cell-bridge") return <g className={mark} aria-label="Six-wire load-cell bridge with separate housing shield">
+    {schematicLayout === "grid-load-cell" && loadCellBridgeGridLeads.map(({ id, from, to }) => {
+      const elbow = x + (from.x + to.x) / 2;
+      return <path key={id} data-load-cell-grid-lead={id} d={`M ${x + from.x} ${y + from.y} H ${elbow} V ${y + to.y} H ${x + to.x}`} />;
+    })}
     <path d={["M",x,y-20,"L",x+22,y,"L",x,y+20,"L",x-22,y,"Z",
       "M",x-47,y-26,"H",x,"V",y-20,"M",x-47,y+10,"H",x-34,"V",y-26,
       "M",x-47,y-8,"H",x-29,"V",y+28,"H",x,"V",y+20,"M",x-47,y+28,"H",x-29,

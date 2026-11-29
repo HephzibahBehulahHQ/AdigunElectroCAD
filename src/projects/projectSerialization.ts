@@ -1,8 +1,7 @@
 import { catalogById } from "../catalog/dolCatalog";
-import { supportsGridBreakerLayout } from "../catalog/numberedBreakerPoles";
 import { validateCircuit } from "../electrical/topology";
 import { validateProjectContinuations } from "./projectContinuations";
-import { maxSchematicSymbolSize } from "../cad/componentGeometry";
+import { defaultSchematicLayout, maxSchematicSymbolSize } from "../cad/componentGeometry";
 import { genericTopologyChoices, genericTopologyTerminalsForChange } from "../cad/componentTopology";
 import { endpointKey, terminalAnchorGridReference, terminalAnchorIndex } from "../cad/terminalAnchors";
 import { draftingLineTypes, MAX_DRAFTING_LAYERS, validLineWeight } from "../cad/draftingLayers";
@@ -326,8 +325,8 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
   const size = component.size === undefined ? undefined : finiteNumber(component.size, "component size");
   if (size !== undefined && (size < .5 || size > maxSchematicSymbolSize(definitionId))) throw new Error(`Component size must be between 0.5 and ${maxSchematicSymbolSize(definitionId)}.`);
   const componentProperties = properties(component.properties);
-  const schematicLayout = component.schematicLayout;
-  if (schematicLayout !== undefined && (schematicLayout !== "grid-breaker" || !supportsGridBreakerLayout(catalogById.get(definitionId)!.symbolId))) {
+  const schematicLayout = component.schematicLayout === undefined ? undefined : defaultSchematicLayout(catalogById.get(definitionId)!.symbolId);
+  if (component.schematicLayout !== schematicLayout) {
     throw new Error("Schematic layout is invalid for this component.");
   }
   const customTerminals = component.customTerminals === undefined ? undefined :
