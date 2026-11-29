@@ -292,3 +292,7 @@ The live Studio comparison uses a single test conductor from U/T1 on one drive t
 In production Studio release `ef23926`, a test conductor left the unrotated Festo VOVG coil horizontally and reached the coil on the valve rotated 90° vertically. The browser compared both SVG path endpoints to their X1.1 terminal markers in screen coordinates. Undo removed the wire and Redo restored the same path. [Rotated valve coil in Studio](evidence/engineering/engineering-festo-rotated-coil.png)
 
 The same temporary Studio drawing in release `3a4e5e9` shows a measured 8 CSS pixel gap between the V2 reference and the lower port labels at 100% zoom. The coil route and Undo/Redo checks still pass. [Before label spacing](evidence/engineering/engineering-festo-rotated-coil.png) · [After label spacing](evidence/engineering/engineering-festo-label-clearance-after.png)
+
+### Collapsed panel cutout repair
+
+In production Studio release `19d9fb3`, a local test copy of the faceplate drawing was imported with one collapsed control opening. Diagnostics flagged the opening and the schedule listed six other cutouts. **Open affected cutout** selected the shape. Restoring its width to 22 mm cleared the warning and returned the 22 × 22 mm opening to the schedule at X 480, Y 380. [Before repair](evidence/engineering/engineering-panel-zero-area-warning.png) · [After repair](evidence/engineering/engineering-panel-zero-area-repaired.png)
