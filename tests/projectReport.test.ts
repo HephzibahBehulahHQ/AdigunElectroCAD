@@ -293,6 +293,27 @@ it("reports overlapping openings independently of their enclosing faceplate", ()
   expect(projectCsv).toContain('"Sheet 1 · Sheet 1","Bore","ellipse","80","30","40","20"');
 });
 
+it("excludes zero-area panel openings from the schedule until their geometry is repaired", () => {
+  const { document } = createBlankProject().sheets[0];
+  document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };
+  const outline = { color: "#19324f", strokeWidth: 1, panelCutout: true };
+  const bore = { ...outline, id: "bore", name: "Bore", kind: "ellipse" as const, x1: 10, x2: 10, y1: 30, y2: 40 };
+  const slot = { ...outline, id: "slot", name: "Slot", kind: "polygon" as const, x1: 20, x2: 30, y1: 20, y2: 30, points: [{ x: 20, y: 20 }, { x: 25, y: 25 }, { x: 30, y: 30 }] };
+  document.graphics = [bore, slot];
+
+  const invalid = createProjectReport(document, catalogById);
+  expect(invalid.cutouts).toEqual([]);
+  expect(invalid.validation.filter(issue => issue.code.startsWith("panel-cutout-"))).toMatchObject([
+    { code: "panel-cutout-zero-area", drawingTarget: { graphicId: "bore" } },
+    { code: "panel-cutout-zero-area", drawingTarget: { graphicId: "slot" } },
+  ]);
+  bore.x2 = 18;
+  slot.points[1].y = 27;
+  const repaired = createProjectReport(document, catalogById);
+  expect(repaired.cutouts.map(({ name }) => name)).toEqual(["Bore", "Slot"]);
+  expect(repaired.validation.filter(issue => issue.code.startsWith("panel-cutout-"))).toEqual([]);
+});
+
 it("distinguishes real round-outline overlaps from bounding-box corner contacts", () => {
   const { document } = createBlankProject().sheets[0];
   document.drawingGrid = { units: "mm", displaySpacing: 10, snapSpacing: 1, snapEnabled: true };

@@ -288,6 +288,16 @@ function panelCutouts(document: CircuitDocument) {
   });
 }
 
+function hasOpeningArea({ bounds, kind, points }: PanelShape): boolean {
+  if (bounds.right <= bounds.left || bounds.bottom <= bounds.top) return false;
+  if (kind !== "polygon") return true;
+  if (!points || points.length < 3) return false;
+  const [origin] = points;
+  const next = points.find(point => point.x !== origin.x || point.y !== origin.y);
+  if (!next) return false;
+  return points.some(point => (next.x - origin.x) * (point.y - origin.y) !== (next.y - origin.y) * (point.x - origin.x));
+}
+
 function panelCutoutWarnings(document: CircuitDocument, cutouts: ReturnType<typeof panelCutouts>): ProjectReport["validation"] {
   if (document.drawingGrid?.units !== "mm") return [];
   const boundaries = (document.graphics ?? []).flatMap(graphic => {
@@ -347,7 +357,12 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
     return component && terminal ? `${component.reference}.${terminal.terminal}` : `${componentId}.${terminalId}`;
   };
 
-  const cutouts = panelCutouts(document);
+  const openings = panelCutouts(document);
+  const cutouts = openings.filter(hasOpeningArea);
+  const emptyOpeningWarnings: TopologyIssue[] = openings.filter(opening => !hasOpeningArea(opening)).map(opening => ({
+    severity: "warning", code: "panel-cutout-zero-area", drawingTarget: { graphicId: opening.id },
+    message: `${opening.name} has no opening area. Edit its geometry to include it in the cutout schedule.`,
+  }));
   return {
     bom: [...bomByDefinition.values()].sort((left, right) => left.category.localeCompare(right.category) || left.component.localeCompare(right.component)),
     wires: document.wires.map((wire) => ({
@@ -359,7 +374,7 @@ export function createProjectReport(document: CircuitDocument, definitions: Map<
     })),
     terminals: [...terminals.values()].sort((left, right) => left.reference.localeCompare(right.reference) || left.terminal.localeCompare(right.terminal)),
     cutouts,
-    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document), ...panelCutoutWarnings(document, cutouts)],
+    validation: [...validateCircuit(document, definitions), ...wireClearanceWarnings(document), ...componentClearanceWarnings(document), ...panelOutlineWarnings(document), ...emptyOpeningWarnings, ...panelCutoutWarnings(document, cutouts)],
   };
 }
 
