@@ -294,6 +294,18 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(markup).toContain(pin.y < 0 ? "M " + pin.x + " -40 V -10" : "M " + pin.x + " 10 V 40");
         }
       }
+      if (layout === "grid-pilz-relay") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed).toHaveLength(16);
+        expect(new Set(placed.map(pin => pin.x + "," + pin.y)).size).toBe(16);
+        const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
+        }));
+        for (const pin of placed) {
+          expect(pin.x % 20 === 0 && pin.y % 20 === 0).toBe(true);
+          expect(markup).toContain('data-safety-relay-lead="' + pin.endpoint.terminalId + '" d="M ' + pin.x + ' ' + pin.y + ' ');
+        }
+      }
       if (layout === "grid-motor-starter") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         expect(placed).toHaveLength(12);
