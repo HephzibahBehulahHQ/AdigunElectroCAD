@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridLogicControlPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridContactorTerminalPosition, gridLogicBlockPins, gridLogicControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -482,15 +482,18 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
   if (symbolId === "sensor-flow" || symbolId === "sensor-level" || symbolId === "sensor-vibration") {
     const modelId = symbolId === "sensor-level" ? "sensor-level-4-20" : symbolId;
     const label = symbolId === "sensor-flow" ? "Pulse-output flow sensor" : symbolId === "sensor-level" ? "4–20 mA level sensor" : "Vibration sensor";
+    const onGrid = schematicLayout === "grid-powered-sensor";
+    const center = onGrid ? y : cy;
+    const halfHeight = onGrid ? 26 : 20;
     return <g className={mark} aria-label={label}>
-      <rect x={x - 30} y={cy - 20} width="60" height="40" rx="3" />
-      {["supply", "signal", "common"].map(id => {
-        const offset = controlTerminalOffset(modelId, id)!;
+      <rect x={x - 30} y={center - halfHeight} width="60" height={halfHeight * 2} rx="3" />
+      {(["supply", "signal", "common"] as const).map(id => {
+        const offset = onGrid ? gridPoweredSensorPins[id] : controlTerminalOffset(modelId, id)!;
         return <path key={id} data-sensor-lead={id} d={`M ${x + offset.x} ${y + offset.y} H ${x + Math.sign(offset.x) * 30}`} />;
       })}
-      {symbolId === "sensor-flow" && <><circle cx={x} cy={cy} r="13" /><path d={`M ${x - 18} ${cy} H ${x + 18} m -7 -6 l 7 6 -7 6`} /></>}
-      {symbolId === "sensor-level" && <path d={`M ${x - 15} ${cy - 13} V ${cy + 13} H ${x + 15} V ${cy - 13} M ${x - 14} ${cy + 5} H ${x + 14}`} />}
-      {symbolId === "sensor-vibration" && <path d={`M ${x - 21} ${cy} h 6 l 7 -10 8 20 8 -20 8 20 5 -10`} />}
+      {symbolId === "sensor-flow" && <><circle cx={x} cy={center} r="13" /><path d={`M ${x - 18} ${center} H ${x + 18} m -7 -6 l 7 6 -7 6`} /></>}
+      {symbolId === "sensor-level" && <path d={`M ${x - 15} ${center - 13} V ${center + 13} H ${x + 15} V ${center - 13} M ${x - 14} ${center + 5} H ${x + 14}`} />}
+      {symbolId === "sensor-vibration" && <path d={`M ${x - 21} ${center} h 6 l 7 -10 8 20 8 -20 8 20 5 -10`} />}
     </g>;
   }
   if (symbolId === "sensor-encoder") return <g className={mark}><circle cx={x} cy={cy} r="14" />{[0, 90, 180, 270].map((angle) => <path key={angle} d={`M ${x} ${cy - 14} V ${cy - 8}`} transform={`rotate(${angle} ${x} ${cy})`} />)}<circle cx={x} cy={cy} r="3" /></g>;
