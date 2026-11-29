@@ -1,3 +1,5 @@
+import { snapDrawingCoordinate } from "./drawingGrid";
+
 interface Point { x: number; y: number; }
 export type WireBranchSource = "from" | "to";
 
@@ -21,12 +23,12 @@ export function orthogonalWireVertices(from: Point, to: Point, bends: readonly P
   return vertices;
 }
 
-export function appendWireRoutePoint(from: Point, to: Point, bends: readonly Point[] = [], fromVertical = false, toVertical = false): Point[] {
+export function appendWireRoutePoint(from: Point, to: Point, bends: readonly Point[] = [], fromVertical = false, toVertical = false, spacing: number | null = null): Point[] {
   const vertices = orthogonalWireVertices(from, to, bends, fromVertical, toVertical);
   if (vertices.length < 2) return [...bends];
   const end = vertices.at(-1)!; const start = vertices.at(-2)!;
-  const point = { x: Math.round((start.x + end.x) / 2), y: Math.round((start.y + end.y) / 2) };
-  if (bends.some((bend) => bend.x === point.x && bend.y === point.y)) return [...bends];
+  const point = { x: snapDrawingCoordinate((start.x + end.x) / 2, spacing), y: snapDrawingCoordinate((start.y + end.y) / 2, spacing) };
+  if ([from, ...bends, to].some((bend) => bend.x === point.x && bend.y === point.y)) return [...bends];
   return [...bends, point];
 }
 

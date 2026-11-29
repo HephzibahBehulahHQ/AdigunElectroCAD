@@ -135,6 +135,9 @@ it("adds a route waypoint on the final rendered segment", () => {
   const updated = appendWireRoutePoint(from, to, original);
   expect(updated).toHaveLength(2);
   expect(updated[1]).toEqual({ x: 370, y: 300 });
+  expect(appendWireRoutePoint(from, { x: 507, y: 293 }, original, false, false, 20)).toEqual([
+    ...original, { x: 380, y: 300 },
+  ]);
   expect(appendWireRoutePoint(from, from, [])).toEqual([]);
 });
 

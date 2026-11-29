@@ -1777,7 +1777,7 @@ export function App() {
     if (!from || !to) { setNotice("Could not find the selected wire's catalog terminal positions."); return; }
     const hidden = new Set(document.draftingLayers?.filter((layer) => layer.hidden).map((layer) => layer.id));
     const currentPoints = selectedWire.points.length ? selectedWire.points : automaticWireBends(from, to, wireRouteObstacles(document.components.filter(({ layerId }) => !hidden.has(layerId ?? "")), drawingGrid.units === "mm"), selectedWire.autoRouteGrid);
-    const points = appendWireRoutePoint(from, to, currentPoints, from.vertical ?? false, to.vertical ?? false);
+    const points = appendWireRoutePoint(from, to, currentPoints, from.vertical ?? false, to.vertical ?? false, snapSpacing);
     if (points.length === currentPoints.length) { setNotice("This route already has a point at the available position."); return; }
     updateWireRoute(selectedWire.id, points);
     setWireRouteEditId(selectedWire.id);
