@@ -1,5 +1,5 @@
 import type { CircuitDocument, ElectricalComponentDefinition } from "../types/electrical";
-import { isControlTransformerPrimary } from "../electrical/topology";
+import { isBusbarNeutral, isControlTransformerPrimary } from "../electrical/topology";
 
 export interface WiredCoilState { energized: boolean; voltageV: number; error?: string; }
 
@@ -44,11 +44,14 @@ export function evaluateWiredControl(document: CircuitDocument, catalog: Map<str
       const c = document.components.find(c => c.id === id);
       return (c?.customTerminals ?? catalog.get(c?.definitionId ?? "")?.terminals)?.some(t => t.id === terminal && t.kind === "control");
     };
-    const supportsControl = (id: string, terminal: string) => isControl(id, terminal) || isControlTransformerPrimary(model(id), terminal);
+    const supportsControl = (id: string, terminal: string) => isControl(id, terminal) ||
+      isControlTransformerPrimary(model(id), terminal) ||
+      isBusbarNeutral(document.components.find(component => component.id === id)?.definitionId, terminal);
     for (const wire of document.wires) if (supportsControl(wire.from.componentId, wire.from.terminalId) && supportsControl(wire.to.componentId, wire.to.terminalId)) {
       link(key(wire.from.componentId, wire.from.terminalId), key(wire.to.componentId, wire.to.terminalId));
     }
     for (const c of document.components) {
+      if (isBusbarNeutral(c.definitionId, "n-left")) link(key(c.id, "n-left"), key(c.id, "n-right"));
       const p = props(c.id);
       const m = model(c.id);
       if (m === "catalog-dc-control-supply" && isControl(c.id, "zero-out") && isControl(c.id, "zero-out-2")) {
