@@ -113,6 +113,16 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(gridMarkup).toContain('data-contactor-aux="13" data-state="open"');
         expect(gridMarkup.includes('data-contactor-aux="21" data-state="closed"')).toBe(anchors.some(pin => pin.endpoint.terminalId === "aux-21"));
       }
+      if (layout === "grid-overload") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.every(pin => pin.x % 20 === 0 && pin.y % 20 === 0)).toBe(true);
+        const gridMarkup = renderToStaticMarkup(createElement(FunctionalSymbol, {
+          symbolId: definition.symbolId, properties: { tripped: true }, x: 0, y: 0, schematicLayout: layout,
+        }));
+        expect(gridMarkup).toContain('data-overload-contact="95/96" data-state="open" d="M -60 -20');
+        expect(gridMarkup).toContain('data-overload-contact="97/98" data-state="closed" d="M 60 -20');
+        for (const x of [-40, 0, 40]) expect(gridMarkup).toContain(`M ${x} -40 V -12`);
+      }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });
         expect(gridPlaced.map(pin => pin.endpoint)).toEqual(placed.map(pin => pin.endpoint));
