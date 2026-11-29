@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, wiredMotorGridPin, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -107,6 +107,19 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     <circle r={21} fill="none" />
     <path d="M -47 -12 H -17 M -47 12 H -17 M 21 0 H 47 M -7 7 H 7 M -7 11 H -4 M -1 11 H 2 M 5 11 H 7" />
     <text x={0} y={1} textAnchor="middle" className={text}>M</text>
+  </g>;
+  if (schematicLayout === "grid-servo") return <g className={mark} aria-label="SureServo2 motor and absolute encoder" transform={`translate(${x} ${y})`}>
+    <circle cx={-13} r={19} fill="none" />
+    {Object.entries(gridServoMotorPins).map(([id, pinY], index) => <path key={id} data-servo-lead={id}
+      d={`M -60 ${pinY} H -43 V ${[-16, -8, 8, 16][index]} H ${index === 0 || index === 3 ? -24 : -30}`} />)}
+    <path d="M 6 0 H 18" />
+    <rect x={18} y={-66} width={17} height={132} rx={3} fill="none" />
+    {gridServoEncoderPins.map((id, index) => {
+      const pinY = (index - 3) * gridServoEncoderPitch;
+      return <path key={id} data-servo-lead={id} d={`M 60 ${pinY} H 35`} />;
+    })}
+    <text x={-13} y={4} textAnchor="middle" className={text}>M</text>
+    <text x={26} y={4} textAnchor="middle" className={text}>E</text>
   </g>;
   if (symbolId === "motor-sureservo2-absolute") return <g className={mark} aria-label="SureServo2 motor and absolute encoder" transform={`translate(${x} ${y})`}>
     <circle cx={-13} r={19} fill="none" />
