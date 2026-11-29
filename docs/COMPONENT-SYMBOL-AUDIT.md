@@ -276,3 +276,5 @@ In production Studio release `24e15e6`, a manually routed branch was attached to
 ### Three-phase and neutral busbar
 
 Production Studio release `391ebd5` aligned all eight lead endpoints with their named wiring anchors. The VFD feeder regression verifies that each phase conducts across its own rail and that disconnecting any one phase leaves the drive without complete input power. [Busbar lead alignment in Studio](evidence/engineering/engineering-busbar-lead-alignment.png)
+
+In production Studio release `5d49d39`, **Projects → Busbar neutral return and transformer pilot → Load into Free Sheet** opened the editable six-wire drawing. **Check active sheet** passed its built-in operating sequence. The separate wired-control regression confirms 24 V at the pilot with the neutral path complete and 0 V when either connection to the neutral rail is removed. [Busbar neutral pilot in Studio](evidence/engineering/engineering-busbar-neutral-pilot.png)
