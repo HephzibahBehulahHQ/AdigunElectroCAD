@@ -278,3 +278,11 @@ In production Studio release `24e15e6`, a manually routed branch was attached to
 Production Studio release `391ebd5` aligned all eight lead endpoints with their named wiring anchors. The VFD feeder regression verifies that each phase conducts across its own rail and that disconnecting any one phase leaves the drive without complete input power. [Busbar lead alignment in Studio](evidence/engineering/engineering-busbar-lead-alignment.png)
 
 In production Studio release `5d49d39`, **Projects → Busbar neutral return and transformer pilot → Load into Free Sheet** opened the editable six-wire drawing. **Check active sheet** passed its built-in operating sequence. The separate wired-control regression confirms 24 V at the pilot with the neutral path complete and 0 V when either connection to the neutral rail is removed. [Busbar neutral pilot in Studio](evidence/engineering/engineering-busbar-neutral-pilot.png)
+
+### Variable-frequency drive terminal approach
+
+The live Studio comparison uses a single test conductor from U/T1 on one drive to L1 on the other. In release `b4da7d2`, the route left U/T1 vertically through the neighboring output markers. In release `6e68469`, the route follows both side leads horizontally and bends clear of the markers. Moving the right drive shifted the vertical trunk from X 520 to X 560 while the conductor stayed attached.
+
+**File → Save locally**, a page reload and **File → Load local save** restored the route and the connected terminal coordinates. Moving the drive again shifted the trunk to X 600. The anchor regression checks that a 90° rotation swaps the side and PE routing axes while retaining terminal IDs.
+
+[Before](evidence/engineering/engineering-vfd-pin-approach-before.png) · [After](evidence/engineering/engineering-vfd-pin-approach-after.png) · [Reopened and moved](evidence/engineering/engineering-vfd-pin-approach-reopened.png)
