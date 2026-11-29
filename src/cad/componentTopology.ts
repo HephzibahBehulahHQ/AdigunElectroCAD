@@ -65,11 +65,17 @@ export function applyGenericTopologyTerminals(
   if (affected.length) {
     return { document, reason: `Reconnect or disconnect ${affected.map(pin => pin.label).join(", ")} before changing this terminal configuration.` };
   }
+  const retainedIds = new Set(nextTerminals.map(pin => pin.id));
   const components = document.components.map((component) => {
     if (component.id !== componentId) return component;
     const next = { ...component };
     if (sameTerminals(baseTerminals, nextTerminals)) delete next.customTerminals;
     else next.customTerminals = nextTerminals;
+    if (next.terminalLabels) {
+      const labels = Object.entries(next.terminalLabels).filter(([id]) => retainedIds.has(id));
+      if (labels.length) next.terminalLabels = Object.fromEntries(labels);
+      else delete next.terminalLabels;
+    }
     return next;
   });
   return { document: { ...document, components } };
