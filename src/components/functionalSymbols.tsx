@@ -912,9 +912,25 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     {[["red", "#d5242a"], ["yellow", "#d39700"], ["green", "#18865d"]].map(([channel, color], index) => <circle key={channel} cx={x} cy={y - 20 + index * 14} r="4" fill={color} fillOpacity={properties[channel] === true ? 1 : .22} />)}
   </g>;
 
-  if (symbolId === "cable-multicore") return <g className={mark}><path d={`M ${x - 28} ${cy - 8} H ${x + 28} M ${x - 28} ${cy} H ${x + 28} M ${x - 28} ${cy + 8} H ${x + 28}`} /></g>;
-  if (symbolId === "cable-armored") return <g className={mark}><path d={`M ${x - 28} ${cy - 11} H ${x + 28} M ${x - 28} ${cy + 11} H ${x + 28} M ${x - 24} ${cy - 5} L ${x - 16} ${cy + 5} L ${x - 8} ${cy - 5} L ${x} ${cy + 5} L ${x + 8} ${cy - 5} L ${x + 16} ${cy + 5} L ${x + 24} ${cy - 5}`} /></g>;
-  if (symbolId === "cable-shielded") return <g className={mark}><path d={`M ${x - 28} ${cy - 12} H ${x + 28} M ${x - 28} ${cy + 12} H ${x + 28} M ${x - 28} ${cy} H ${x + 18}`} /><path d={`M ${x + 18} ${cy - 6} L ${x + 27} ${cy} L ${x + 18} ${cy + 6}`} /></g>;
+  if (symbolId === "cable-multicore" || symbolId === "cable-armored" || symbolId === "cable-shielded") {
+    const power = schematicLayout === "grid-cable-power";
+    const shielded = schematicLayout === "grid-cable-shielded";
+    const center = power || shielded ? y : cy;
+    const symbol = symbolId === "cable-multicore" ? <g className={mark}><path d={`M ${x - 28} ${center - 8} H ${x + 28} M ${x - 28} ${center} H ${x + 28} M ${x - 28} ${center + 8} H ${x + 28}`} /></g>
+      : symbolId === "cable-armored" ? <g className={mark}><path d={`M ${x - 28} ${center - 11} H ${x + 28} M ${x - 28} ${center + 11} H ${x + 28} M ${x - 24} ${center - 5} L ${x - 16} ${center + 5} L ${x - 8} ${center - 5} L ${x} ${center + 5} L ${x + 8} ${center - 5} L ${x + 16} ${center + 5} L ${x + 24} ${center - 5}`} /></g>
+      : <g className={mark}><path d={`M ${x - 28} ${center - 12} H ${x + 28} M ${x - 28} ${center + 12} H ${x + 28} M ${x - 28} ${center} H ${x + 18}`} /><path d={`M ${x + 18} ${center - 6} L ${x + 27} ${center} L ${x + 18} ${center + 6}`} /></g>;
+    if (!power && !shielded) return symbol;
+    const halfWidth = power ? 48 : 36;
+    const pins = power ? gridThreePhaseLoadPins : gridPoweredSensorPins;
+    return <g aria-label={componentName}>
+      <rect className={mark} x={x - halfWidth} y={y - 26} width={halfWidth * 2} height={52} rx={3} />
+      {symbol}
+      {Object.entries(pins).map(([id, pin]) => {
+        const lead = power && id !== "pe" ? `V ${y - 26}` : `H ${x + Math.sign(pin.x) * halfWidth}`;
+        return <path key={id} className={mark} data-cable-model-lead={id} d={`M ${x + pin.x} ${y + pin.y} ${lead}`} />;
+      })}
+    </g>;
+  }
   if (symbolId === "cable-tray") return <g className={mark} aria-label="Cable tray route"><path d={`M ${x - 47} ${y - 18} H ${x + 47} M ${x - 36} ${y - 32} H ${x + 36} M ${x - 36} ${y - 4} H ${x + 36}`} />{[-24, -8, 8, 24].map((offset) => <path key={offset} d={`M ${x + offset} ${y - 32} V ${y - 4}`} />)}<path d={`M ${x - 47} ${y - 6} H ${x - 36}`} /></g>;
   return <g className={mark} data-symbol-fallback="true"><path d={`M ${x - 28} ${cy - 10} H ${x + 28} M ${x - 20} ${cy} H ${x + 20} M ${x - 28} ${cy + 10} H ${x + 28}`} /></g>;
 }
