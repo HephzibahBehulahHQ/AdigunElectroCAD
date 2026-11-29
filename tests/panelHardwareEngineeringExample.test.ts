@@ -40,4 +40,15 @@ it("reopens the millimetre panel hardware example without electrical terminals",
     ["Entry plate blank", "250", "70"],
   ]);
   expect(report.validation.filter(({ code }) => code.startsWith("panel-cutout-") || code === "unresolved-panel-device")).toEqual([]);
+
+  const [blank] = entryGraphics;
+  const secondPanel = { ...blank, id: "second-blank", name: "Second blank", x2: 485 };
+  const overlappingProject = { ...project, sheets: [cabinet, cutPlan,
+    { ...entryPlate, document: { ...entryPlate.document, graphics: [...entryGraphics, secondPanel] } }] };
+  const ambiguous = panelCutoutTable(createProjectWideReport(overlappingProject, catalogById));
+  expect(ambiguous.rows.map(row => row.slice(-3))).toEqual([
+    ["", "", ""],
+    ["Entry plate blank", "160", "70"],
+    ["Entry plate blank", "250", "70"],
+  ]);
 });

@@ -352,3 +352,5 @@ Production Studio release `4ac4f9f` downloaded both hardware-only Rittal sheets 
 ### Linked cable entry plate
 
 In production Studio release `8cdb013`, the incoming supply opening changed from Ø32 to Ø36 mm. Undo restored Ø32 mm and Redo restored Ø36 mm. Exporting and reimporting native JSON preserved the edited opening and its original enclosure link. The link returned to the selected 380 mm cabinet. The enclosure instance in the exported project matched the published example. [Before](evidence/engineering/engineering-cable-entry-before.png) · [After](evidence/engineering/engineering-cable-entry-after.png) · [Edited native project](evidence/engineering/engineering-cable-entry-reopened.json)
+
+Production release `186cd56` showed the panel-edge coordinates in **Reports → Entire project** and exported them to CSV. The three opening centres are 70, 160 and 250 mm from the left edge and 70 mm from the top. When more than one marked panel contains an opening, its panel-relative columns are blank. [Production cutout schedule](evidence/engineering/engineering-cable-entry-datums.csv)

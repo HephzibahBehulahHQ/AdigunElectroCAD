@@ -1,0 +1,4 @@
+"Sheet","Opening","Shape","Bounds centre X (mm)","Bounds centre Y (mm)","Width (mm)","Height (mm)","Panel datum","Centre from left (mm)","Centre from top (mm)"
+"Cable entry plate · Sheet 3","Incoming supply entry","ellipse","450","340","32","32","Entry plate blank","70","70"
+"Cable entry plate · Sheet 3","Motor cable entry","ellipse","540","340","24","24","Entry plate blank","160","70"
+"Cable entry plate · Sheet 3","Control cable entry","ellipse","630","340","18","18","Entry plate blank","250","70"
