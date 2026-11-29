@@ -7,7 +7,7 @@ import { catalogById } from "../catalog/dolCatalog";
 import { gridBreakerLeadReach, gridBreakerPolePitch, numberedBreakerPoleOffset } from "../catalog/numberedBreakerPoles";
 import { busbarTerminals, gridTieTerminals, inverterTerminals, renewableDcTerminals } from "../catalog/functionalCatalog";
 import { fusePoleClosed, gridTieClosed } from "../simulation/industrialDevices";
-import { controlTerminalOffset, gridStarterPoleXs, gridStarterMainReach, gridStarterCoilOffset, gridStarterCoilY, gridStarterAuxReach, gridStarterAuxPitch, gridDcSupplyPins, gridSolenoidPins, gridVfdPin, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
+import { controlTerminalOffset, gridPilzRelayPin, gridStarterPoleXs, gridStarterMainReach, gridStarterCoilOffset, gridStarterCoilY, gridStarterAuxReach, gridStarterAuxPitch, gridDcSupplyPins, gridSolenoidPins, gridVfdPin, gridFeedThroughReach, gridTimerPins, gridPlcDigitalIoPins, gridSelectorSwitchReach, gridInterfaceRelayPin, gridFourWireBridgePins, gridWindowCtTerminalOffset, gridM12PinOffset, gridDoubleLevelReach, gridDoubleLevelOffset, gridTemperatureProbeReach, gridTransformerReach, gridTransformerTerminalOffset, gridHydraulicPortReach, gridHydraulicCylinderPortY, wiredMotorGridPin, gridServoMotorPins, gridServoEncoderPins, gridServoEncoderPitch, gridBusbarPin, gridRenewableAcPins, gridRenewableDcPins, gridThreePhaseLoadPins, gridContactorTerminalPosition, gridControlSupplyPins, gridDualMonitoringPins, gridInductionMotorPins, gridLogicBlockPins, gridThreeTerminalControlPins, gridPneumaticControlPins, gridPoweredSensorPins, gridSupplyEarthX, gridSupplyPhasePitch, gridSupplyPhaseReach, panelMeterBodyRadius, powerTerminalOffset } from "../cad/componentGeometry";
 import { evaluateFunctionalSignal } from "../simulation/functionalModels";
 
 const mark = "generic-symbol-mark functional-symbol";
@@ -900,26 +900,31 @@ export function FunctionalSymbol({ symbolId, x, y, properties = {}, componentNam
     })}
     <text x={x} y={y - 5} textAnchor="middle" className={text}>2 CH</text>
   </g>;
-  if (symbolId === "safety-relay" || /^safety-relay-\d+$/.test(symbolId)) return <g className={mark} aria-label="Pilz PNOZ X2.7P safety relay, 24 volts AC/DC, three safety normally-open contacts and one auxiliary normally-closed contact">
-    <rect x={x - 54} y={y - 47} width="108" height="94" rx="4" />
-    {["a1", "a2", "s11", "s52", "s21", "s22", "s12", "s34", "13", "14", "23", "24", "33", "34", "41", "42"].map(terminalId => {
-      const offset = controlTerminalOffset("catalog-safety-relay", terminalId)!;
-      const lead = terminalId === "a1" || terminalId === "a2" ? `V ${y - 47}` : `H ${x + Math.sign(offset.x) * 54}`;
-      return <path key={terminalId} data-safety-relay-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
-    })}
-    <text x={x} y={y - 5} textAnchor="middle" className={text}>PILZ</text>
-    <text x={x} y={y + 15} textAnchor="middle" className={text}>PNOZ X2.7P</text>
-    {([["13", "14"], ["23", "24"], ["33", "34"], ["41", "42"]] as const).map(([common, output]) => {
-      const start = controlTerminalOffset("catalog-safety-relay", common)!;
-      const end = controlTerminalOffset("catalog-safety-relay", output)!;
-      const closed = evaluateFunctionalSignal("catalog-safety-relay", properties, output)?.value === true;
-      const bladeX = x + 33;
-      return <g key={common} data-safety-contact={`${common}-${output}`} data-state={closed ? "closed" : "open"}>
-        <path d={`M ${x + 54} ${y + start.y} H ${bladeX} M ${x + 54} ${y + end.y} H ${bladeX}`} />
-        <path d={`M ${bladeX} ${y + start.y} L ${closed ? bladeX : bladeX - 6} ${y + end.y}`} />
-      </g>;
-    })}
-  </g>;
+  if (symbolId === "safety-relay" || /^safety-relay-\d+$/.test(symbolId)) {
+    const onGrid = schematicLayout === "grid-pilz-relay";
+    const halfHeight = onGrid ? 86 : 47;
+    const pin = (id: string) => (onGrid ? gridPilzRelayPin(id) : controlTerminalOffset("catalog-safety-relay", id))!;
+    return <g className={mark} aria-label="Pilz PNOZ X2.7P safety relay, 24 volts AC/DC, three safety normally-open contacts and one auxiliary normally-closed contact">
+      <rect x={x - 54} y={y - halfHeight} width="108" height={2 * halfHeight} rx="4" />
+      {["a1", "a2", "s11", "s52", "s21", "s22", "s12", "s34", "13", "14", "23", "24", "33", "34", "41", "42"].map(terminalId => {
+        const offset = pin(terminalId);
+        const lead = terminalId === "a1" || terminalId === "a2" ? `V ${y - halfHeight}` : `H ${x + Math.sign(offset.x) * 54}`;
+        return <path key={terminalId} data-safety-relay-lead={terminalId} d={`M ${x + offset.x} ${y + offset.y} ${lead}`} />;
+      })}
+      <text x={x} y={y - 5} textAnchor="middle" className={text}>PILZ</text>
+      <text x={x} y={y + 15} textAnchor="middle" className={text}>PNOZ X2.7P</text>
+      {([["13", "14"], ["23", "24"], ["33", "34"], ["41", "42"]] as const).map(([common, output]) => {
+        const start = pin(common);
+        const end = pin(output);
+        const closed = evaluateFunctionalSignal("catalog-safety-relay", properties, output)?.value === true;
+        const bladeX = x + 33;
+        return <g key={common} data-safety-contact={`${common}-${output}`} data-state={closed ? "closed" : "open"}>
+          <path d={`M ${x + 54} ${y + start.y} H ${bladeX} M ${x + 54} ${y + end.y} H ${bladeX}`} />
+          <path d={`M ${bladeX} ${y + start.y} L ${closed ? bladeX : bladeX - 6} ${y + end.y}`} />
+        </g>;
+      })}
+    </g>;
+  }
   const monitoringOnGrid = schematicLayout === "grid-monitoring";
   const monitoringLeads = ["safety-light-curtain", "safety-pull-cord", "safety-zero-speed", "safety-earth-leakage"].includes(symbolId) && <>
     <rect x={x - 31} y={cy - 20} width="62" height="44" rx="2" />

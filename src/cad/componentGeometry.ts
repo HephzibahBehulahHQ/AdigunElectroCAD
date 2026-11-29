@@ -14,6 +14,14 @@ export function gridVfdPin(id: string) {
   return id === "pe" ? { x: 0, y: 40 } : { x: Math.sign(legacy.x) * 60, y: legacy.y };
 }
 
+export function gridPilzRelayPin(id: string) {
+  if (id === "a1" || id === "a2") return { x: id === "a1" ? -20 : 20, y: -100 };
+  const input = ["s11", "s52", "s21", "s22", "s12", "s34"].indexOf(id);
+  if (input >= 0) return { x: -80, y: [-60, -40, -20, 20, 40, 60][input] };
+  const output = ["13", "14", "23", "24", "33", "34", "41", "42"].indexOf(id);
+  if (output >= 0) return { x: 80, y: [-80, -60, -40, -20, 20, 40, 60, 80][output] };
+}
+
 export const gridStarterPoleXs = [-40, 0, 40] as const;
 export const gridStarterMainReach = 40;
 export const gridStarterCoilOffset = 20;
@@ -113,6 +121,7 @@ export function defaultSchematicLayout({ symbolId, simulationModelId }: Pick<Ele
   if (simulationModelId === "catalog-solenoid-actuator") return "grid-solenoid";
   if (simulationModelId === "catalog-dc-control-supply") return "grid-dc-supply";
   if (simulationModelId === "catalog-motor-starter") return "grid-motor-starter";
+  if (simulationModelId === "catalog-safety-relay") return "grid-pilz-relay";
   if (symbolId === "motor-3p" || simulationModelId === "catalog-induction-motor") return "grid-induction-motor";
   if (symbolId === "control-supply") return "grid-control-supply";
   if (simulationModelId === "six-terminal-windings") return "grid-six-lead-motor";
@@ -285,6 +294,7 @@ export function schematicLayoutTerminalPosition(layout: ComponentInstance["schem
   if (layout === "grid-encoder") return encoderGridTerminalPosition(symbolId === "sensor-encoder-differential", terminal.id);
   if (layout === "grid-vovg") return festoValveGridLeads(symbolId === "pneumatic-vovg-five-way").find(lead => lead.id === terminal.id)?.to;
   if (layout === "grid-sm1223" && terminal.position) return sm1223GridPosition(terminal.position);
+  if (layout === "grid-pilz-relay") return gridPilzRelayPin(terminal.id);
   if (layout === "grid-motor-starter") {
     const phase = /^l([123])-(in|out)$/.exec(terminal.id);
     if (phase) return { x: gridStarterPoleXs[Number(phase[1]) - 1], y: phase[2] === "in" ? -gridStarterMainReach : gridStarterMainReach };
@@ -513,6 +523,7 @@ export function componentLabelOffsets(rotation: ComponentInstance["rotation"], d
     return { reference: labelY, kind: labelY + 17 };
   }
   if (definitionId === "motor.six-terminal" || definitionId === "iec.induction-motor.41") return { reference: reference + 28, kind: reference + 45 };
+  if (layout === "grid-pilz-relay") return { reference: 105, kind: 122 };
   if (definitionId === "iec.safety-relay.01") return { reference: reference + 14, kind: reference + 31 };
   if (rotation !== 90 && catalogById.get(definitionId ?? "")?.symbolId.startsWith("pneumatic-vovg-")) {
     // Terminal text sits 17 drawing units below the lower vertical lead, independently of symbol scale.
