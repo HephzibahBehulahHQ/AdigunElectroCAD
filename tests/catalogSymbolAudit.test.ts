@@ -7,6 +7,7 @@ import { catalogById, componentCatalog, componentLibraryById, componentLibraryCa
 import { canConnectTerminals } from "../src/electrical/topology";
 import { initialSchematicSymbolSize, terminalAnchors } from "../src/cad/terminalAnchors";
 import { FunctionalSymbol } from "../src/components/functionalSymbols";
+import { SixTerminalWindings } from "../src/components/Schematic";
 import { isSinglePoleSwitchingSymbol, supportsGridBreakerLayout } from "../src/catalog/numberedBreakerPoles";
 import { defaultSchematicLayout } from "../src/cad/componentGeometry";
 import { encodeProject, parseProjectJson } from "../src/projects/projectSerialization";
@@ -63,7 +64,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
     else badAnchors.push(definition.id);
     const [component] = document.components;
     if (selectable.has(definition.id) && anchors.length >= 2) {
-      const layout = defaultSchematicLayout(definition.symbolId);
+      const layout = defaultSchematicLayout(definition);
       const placed = terminalAnchors({ ...document, components: [{ ...component, size: initialSchematicSymbolSize(definition.id), schematicLayout: layout }] });
       const pitch = Math.min(...placed.flatMap((pin, index) =>
         placed.slice(index + 1).map(other => Math.hypot(pin.x - other.x, pin.y - other.y))));
@@ -122,6 +123,13 @@ it("audits rendering and terminal identity across selectable and stored definiti
         expect(gridMarkup).toContain('data-overload-contact="95/96" data-state="open" d="M -60 -20');
         expect(gridMarkup).toContain('data-overload-contact="97/98" data-state="closed" d="M 60 -20');
         for (const x of [-40, 0, 40]) expect(gridMarkup).toContain(`M ${x} -40 V -12`);
+      }
+      if (layout === "grid-six-lead-motor") {
+        expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
+        expect(placed.every(pin => pin.x % 20 === 0 && pin.y % 20 === 0)).toBe(true);
+        const gridMarkup = renderToStaticMarkup(createElement(SixTerminalWindings, { x: 0, y: 0, grid: true }));
+        for (const x of [-40, 0, 40]) expect(gridMarkup).toContain(`M ${x} -40 V -21`);
+        expect(gridMarkup).toContain("M -60 0 H -54");
       }
       if (supportsGridBreakerLayout(definition.symbolId)) {
         const gridPlaced = terminalAnchors({ ...document, components: [{ ...component, schematicLayout: "grid-breaker" }] });

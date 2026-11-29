@@ -325,7 +325,7 @@ function parseComponent(value: unknown, sheetIndex: number, componentIndex: numb
   const size = component.size === undefined ? undefined : finiteNumber(component.size, "component size");
   if (size !== undefined && (size < .5 || size > maxSchematicSymbolSize(definitionId))) throw new Error(`Component size must be between 0.5 and ${maxSchematicSymbolSize(definitionId)}.`);
   const componentProperties = properties(component.properties);
-  const schematicLayout = component.schematicLayout === undefined ? undefined : defaultSchematicLayout(catalogById.get(definitionId)!.symbolId);
+  const schematicLayout = component.schematicLayout === undefined ? undefined : defaultSchematicLayout(catalogById.get(definitionId)!);
   if (component.schematicLayout !== schematicLayout) {
     throw new Error("Schematic layout is invalid for this component.");
   }
