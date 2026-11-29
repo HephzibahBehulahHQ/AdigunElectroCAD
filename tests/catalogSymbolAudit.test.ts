@@ -278,7 +278,7 @@ it("audits rendering and terminal identity across selectable and stored definiti
           expect(markup).toContain("M " + pin.x + " " + Math.sign(pin.y) * 35 + " V " + pin.y);
         }
       }
-      if (layout === "grid-finder-relay") {
+      if (layout === "grid-finder-relay" || layout === "grid-interface-relay") {
         expect(placed.map(pin => pin.endpoint)).toEqual(anchors.map(pin => pin.endpoint));
         const markup = renderToStaticMarkup(createElement(FunctionalSymbol, {
           symbolId: definition.symbolId, x: 0, y: 0, schematicLayout: layout,
