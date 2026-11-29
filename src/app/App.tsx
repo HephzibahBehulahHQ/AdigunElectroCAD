@@ -29,9 +29,9 @@ import type { DrawingGuide } from "../types/electrical";
 import { applyGenericTopologyTerminals, genericTopologyChoices, genericTopologyTerminalsForChange } from "../cad/componentTopology";
 import { toggleComponentSelection } from "../cad/componentSelection";
 import { appendWireRoutePoint, type WireBranchSource } from "../cad/wirePath";
-import { deleteGraphicPathVertex, graphicPathBounds, graphicPathLength, insertGraphicPathVertex, moveGraphicPathVertex } from "../cad/graphicPath";
+import { deleteGraphicPathVertex, graphicPathLength, insertGraphicPathVertex, moveGraphicPathVertex } from "../cad/graphicPath";
 import { componentsInStackOrder, reorderComponents } from "../cad/componentStack";
-import { circularMountingMarks, duplicateSchematicGraphic, canReorderSchematicGraphics, reorderSchematicGraphic, setSchematicGraphicBounds, type GraphicStackCapabilities, type GraphicStackOrder } from "../cad/graphicOps";
+import { circularMountingMarks, duplicateSchematicGraphic, canReorderSchematicGraphics, reorderSchematicGraphic, setSchematicGraphicBounds, setSchematicGraphicProfile, type GraphicStackCapabilities, type GraphicStackOrder } from "../cad/graphicOps";
 import { recordProjectEdit, redoProject, undoProject, type ProjectHistory } from "../cad/projectHistory";
 import { canConnectTerminals, connectionSignalIssue, validateCircuit } from "../electrical/topology";
 import type { EngineeringDrawingId } from "../projects/engineeringDrawings";
@@ -722,10 +722,8 @@ export function App() {
 
   const applyGraphicProfile = (points: SchematicGraphicPoint[]) => {
     if (!selectedGraphic || (selectedGraphic.kind !== "rectangle" && selectedGraphic.kind !== "polygon")) return;
-    const currentPoints = selectedGraphic.points;
-    if (currentPoints?.length === points.length && currentPoints.every(({ x, y }, index) =>
-      Math.abs(x - points[index].x) < 1e-8 && Math.abs(y - points[index].y) < 1e-8)) return;
-    const next: SchematicGraphic = { ...selectedGraphic, kind: "polygon", points, ...graphicPathBounds(points) };
+    const next = setSchematicGraphicProfile(selectedGraphic, points, "polygon");
+    if (next === selectedGraphic) return;
     updateDocument({ ...document, graphics: (document.graphics ?? []).map(graphic => graphic.id === next.id ? next : graphic), revision: document.revision + 1 });
   };
 
@@ -808,7 +806,8 @@ export function App() {
     const graphic = document.graphics?.find((item) => item.id === id);
     if (!graphic?.points || (graphic.kind !== "polyline" && graphic.kind !== "polygon")) return;
     const points = moveGraphicPathVertex(graphic.points, graphic.kind, index, x, y, snapSpacing); if (!points) return;
-    const next = { ...graphic, points, ...graphicPathBounds(points) };
+    const next = setSchematicGraphicProfile(graphic, points);
+    if (next === graphic) return;
     updateDocument({ ...document, graphics: (document.graphics ?? []).map((item) => item.id === id ? next : item), revision: document.revision + 1 });
   };
 
@@ -816,7 +815,7 @@ export function App() {
     const graphic = document.graphics?.find((item) => item.id === id);
     if (!graphic?.points || (graphic.kind !== "polyline" && graphic.kind !== "polygon")) return;
     const updated = insertGraphicPathVertex(graphic.points, graphic.kind, x, y, 28, snapSpacing); if (!updated) return;
-    const next = { ...graphic, points: updated, ...graphicPathBounds(updated) };
+    const next = setSchematicGraphicProfile(graphic, updated);
     updateDocument({ ...document, graphics: (document.graphics ?? []).map((item) => item.id === id ? next : item), revision: document.revision + 1 });
   };
 
@@ -827,7 +826,8 @@ export function App() {
     if (graphic.points.length <= minimum) { setNotice(`${graphic.kind} requires at least ${minimum} vertices.`); return; }
     const points = deleteGraphicPathVertex(graphic.points, graphic.kind, index);
     if (!points) { setNotice("That vertex cannot be removed because it would collapse the polygon."); return; }
-    const next = { ...graphic, points, ...graphicPathBounds(points) };
+    const next = setSchematicGraphicProfile(graphic, points);
+    if (next === graphic) return;
     updateDocument({ ...document, graphics: (document.graphics ?? []).map((item) => item.id === id ? next : item), revision: document.revision + 1 });
   };
 
