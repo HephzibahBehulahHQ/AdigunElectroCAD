@@ -6,7 +6,10 @@ export function setSchematicGraphicBounds(graphic: SchematicGraphic, bounds: Pic
   const { x1, y1, x2, y2 } = bounds;
   const span = graphic.kind === "line" ? Math.hypot(x2 - x1, y2 - y1) : Math.min(Math.abs(x2 - x1), Math.abs(y2 - y1));
   if (span < minimumSpan - 1e-8) return null;
-  if (!graphic.points) return { ...graphic, x1, y1, x2, y2 };
+  const sizeChanged = Math.abs(Math.abs(x2 - x1) - Math.abs(graphic.x2 - graphic.x1)) > 1e-8 ||
+    Math.abs(Math.abs(y2 - y1) - Math.abs(graphic.y2 - graphic.y1)) > 1e-8;
+  const next = { ...graphic, ...bounds, ...(graphic.deviceLink && sizeChanged && { footprintReviewRequired: true }) };
+  if (!graphic.points) return next;
   if (graphic.kind !== "polygon" || x1 >= x2 || y1 >= y2) return null;
   const original = graphicPathBounds(graphic.points);
   const points = graphic.points.map(({ x, y }) => ({
@@ -14,7 +17,7 @@ export function setSchematicGraphicBounds(graphic: SchematicGraphic, bounds: Pic
     y: y1 + (y - original.y1) / (original.y2 - original.y1) * (y2 - y1),
   }));
   if (!points.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y)) || !polygonHasArea(points)) return null;
-  return { ...graphic, ...bounds, points };
+  return { ...next, points };
 }
 
 export function duplicateSchematicGraphic(graphic: SchematicGraphic, id: string, offset = 20): SchematicGraphic {
