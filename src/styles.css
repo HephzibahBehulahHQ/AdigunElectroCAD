@@ -455,6 +455,10 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 .terminal-anchors g:not([data-wiring]):not(:hover):not(:focus-visible) .terminal-anchor { visibility: hidden; }
 .terminal-anchors g:is(:hover, :focus-visible) .terminal-anchor:not(.active) { visibility: visible; fill: #22d3ee; stroke: #075985; }
 .terminal-magnetic-ring { fill: none; stroke: #0891b2; stroke-width: 1.5; visibility: hidden; }
+.quick-component-inspector { position: fixed; z-index: 50; display: grid; gap: 8px; width: min(240px, calc(100vw - 16px)); padding: 12px; color: #f5f9ff; background: rgba(13, 29, 49, .95); border: 1px solid #547393; border-radius: 10px; box-shadow: 0 8px 24px #07101f66; backdrop-filter: blur(12px); }
+.quick-component-inspector label { display: grid; gap: 3px; }
+.quick-component-inspector input { width: 100%; min-width: 0; }
+.quick-component-inspector button { justify-self: end; }
 [data-wire-terminal]:is(:hover, :focus-visible) > .terminal-magnetic-ring { visibility: visible; }
 .free-drawing-viewport.pan-ready .schematic, .free-drawing-viewport.pan-ready .schematic * { cursor: grab !important; }
 .free-drawing-viewport.panning .schematic, .free-drawing-viewport.panning .schematic * { cursor: grabbing !important; }
