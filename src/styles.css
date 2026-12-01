@@ -771,7 +771,8 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
   .floating-studio .sheet-tabs-dock { position: absolute; z-index: 4; left: var(--studio-inset); bottom: 16px; max-width: min(35vw, 485px); background: var(--studio-glass); }
   .sheet-tabs-dock { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); min-width: 0; }
   .floating-studio .sheet-tabs-dock > .sheet-tabs { position: static; max-width: none; min-width: 0; border: 0; border-radius: 7px; background: transparent; box-shadow: none; }
-  .sheet-tabs-dock .sheet-tabs { flex: 1 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .sheet-tabs-dock .sheet-tabs { flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; }
+  .sheet-tabs-dock .sheet-tab:not(.active) { display: none; }
   .sheet-tabs-dock > :is(button,details) { flex-shrink: 0; }
   .sheet-picker { position: relative; }
   .sheet-picker summary, .studio-chrome-menu summary { list-style: none; padding: 8px; cursor: pointer; white-space: nowrap; }
