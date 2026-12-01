@@ -108,6 +108,8 @@ const fixedReferenceComponentIds = new Set(["supply", "breaker", "contactor", "o
 const isUserSymbolDefinition = (definitionId: string) => definitionId === "user.indicator-lamp" || definitionId === "user.drawn-symbol";
 
 
+const chromeControls = [["header", "Header"], ["menus", "Menus"], ["tools", "Toolbar"], ["library", "Component library"], ["properties", "Properties"], ["sheets", "Sheet tabs"], ["hud", "Canvas indicators"], ["dock", "Component and simulation dock"], ["overview", "Overview link"]] as const;
+
 const studioPanelsKey = "electrocad.studio.panels.v3";
 function readStudioPanels(): [boolean, boolean, boolean] {
   try {
@@ -176,6 +178,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [wireRouteEditId, setWireRouteEditId] = useState("");
   const [selectedAnnotationId, setSelectedAnnotationId] = useState("");
   const [annotationMode, setAnnotationMode] = useState(false);
+  const [textEditor, setTextEditor] = useState<{ annotation: SchematicAnnotation; sheetId: string; left: number; top: number } | null>(null);
+  const [hiddenChrome, setHiddenChrome] = useState<string[]>([]);
   const [selectedGraphicId, setSelectedGraphicId] = useState("");
   const [selectedGraphicIds, setSelectedGraphicIds] = useState<string[]>([]);
   const [graphicMode, setGraphicMode] = useState<SchematicGraphicKind | "freehand" | null>(null);
@@ -700,12 +704,16 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     setGraphicMode(null);
   };
 
-  const addAnnotationAt = (x: number, y: number) => {
+  const openTextEditor = (annotation: SchematicAnnotation, clientX: number, clientY: number) => {
+    setTextEditor({ annotation, sheetId: activeSheet.id,
+      left: Math.max(8, Math.min(clientX, window.innerWidth - 288)),
+      top: Math.max(8, Math.min(clientY, window.innerHeight - 190)) });
+  };
+
+  const addAnnotationAt = (x: number, y: number, clientX: number, clientY: number) => {
     if (isReferenceSheet || !annotationMode) return;
-    const annotation: SchematicAnnotation = { id: `annotation-${Date.now()}`, text: "New annotation", x, y, color: "#19324f" };
-    updateDocument({ ...document, annotations: [...(document.annotations ?? []), annotation], revision: document.revision + 1 });
-    selectAnnotation(annotation.id);
-    setNotice("Text annotation placed. Edit its text and color in Properties; drag it to reposition.");
+    setAnnotationMode(false);
+    openTextEditor({ id: crypto.randomUUID(), text: "", x, y, color: "#19324f" }, clientX, clientY);
   };
 
   const updateSelectedAnnotation = (patch: Partial<Pick<SchematicAnnotation, "text" | "color" | "x" | "y" | "fontSize" | "rotation" | "textAnchor" | "fontWeight" | "lineSpacing" | "fontStyle" | "backgroundColor">>) => {
@@ -2263,7 +2271,48 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
   return (
     <>
-    <main inert={locked} className={isLabPage ? ("app-shell lab-route-active" + (labChrome ? "" : " lab-chrome-hidden")) : isReferenceSheet ? "app-shell" : "app-shell floating-studio"}>
+    <main inert={locked} data-hidden-chrome={hiddenChrome.join(" ")} className={isLabPage ? ("app-shell lab-route-active" + (labChrome ? "" : " lab-chrome-hidden")) : isReferenceSheet ? "app-shell" : "app-shell floating-studio"}>
+      {textEditor?.sheetId === activeSheet.id && <form className="canvas-text-editor" aria-label="Canvas text box"
+        style={{ left: textEditor.left, top: textEditor.top }}
+        onSubmit={event => {
+          event.preventDefault();
+          const fields = new FormData(event.currentTarget);
+          const text = String(fields.get("text") ?? "").trim();
+          const lines = text.split(/\r?\n/);
+          if (!text || text.length > 500 || lines.length > 8 || lines.some(line => line.length > 160)) {
+            const field = event.currentTarget.elements.namedItem("text") as HTMLTextAreaElement;
+            field.setCustomValidity("Enter up to eight lines, each no longer than 160 characters.");
+            field.reportValidity();
+            return;
+          }
+          const existing = document.annotations ?? [];
+          const annotation = { ...textEditor.annotation, text };
+          const annotations = existing.some(item => item.id === annotation.id)
+            ? existing.map(item => item.id === annotation.id ? annotation : item) : [...existing, annotation];
+          if (!updateDocument({ ...document, annotations, revision: document.revision + 1 })) return;
+          selectAnnotation(annotation.id);
+          setTextEditor(null);
+        }}
+        onKeyDown={event => {
+          if (event.key === "Escape") { event.stopPropagation(); setTextEditor(null); }
+          if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); event.currentTarget.requestSubmit(); }
+        }}>
+        <label>Text<textarea autoFocus name="text" rows={3} maxLength={500} defaultValue={textEditor.annotation.text} onChange={event => event.currentTarget.setCustomValidity("")} /></label>
+        <div><button type="button" onClick={() => setTextEditor(null)}>Cancel</button><button type="submit" className="primary">Apply</button></div>
+      </form>}
+      {!isLabPage && <details className="studio-chrome-menu">
+        <summary>Canvas panels</summary>
+        <div>{chromeControls.map(([id, label]) => <label key={id}><input type="checkbox" checked={!hiddenChrome.includes(id)}
+          onChange={event => {
+            const visible = event.target.checked;
+            if (visible && id === "library") setComponentPanelOpen(true);
+            if (visible && id === "properties") setRightPanelOpen(true);
+            setHiddenChrome(current => visible ? current.filter(item => item !== id) : [...current, id]);
+          }} />{label}</label>)}
+          <button type="button" onClick={() => setHiddenChrome(chromeControls.map(([id]) => id))}>Hide all</button>
+          <button type="button" onClick={() => setHiddenChrome([])}>Restore all</button>
+        </div>
+      </details>}
       {componentContextMenu && contextComponent && <div className="component-context-menu" role="menu" aria-label={`Actions for ${contextComponent.reference}`} style={{ left: componentContextMenu.x, top: componentContextMenu.y }} onContextMenu={(event) => event.preventDefault()}>
         <strong>{contextComponent.reference} · {catalogById.get(contextComponent.definitionId)?.name ?? "Component"}</strong>
         <button role="menuitem" onClick={() => setComponentContextMenu(null)}>Properties and terminals</button>
@@ -2463,6 +2512,9 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
               })}
           </div>}
         <section ref={drawingAreaRef} className="drawing-area" aria-label={`${activeSheet.name} schematic canvas`} onDoubleClick={event => {
+          const annotationId = event.target instanceof Element ? event.target.closest("[data-annotation-id]")?.getAttribute("data-annotation-id") : null;
+          const annotation = (document.annotations ?? []).find(item => item.id === annotationId);
+          if (annotation && !isReferenceSheet) { event.stopPropagation(); openTextEditor(annotation, event.clientX, event.clientY); return; }
           if (!selectedComponent || isReferenceSheet || wireMode || graphicMode || annotationMode || placementDefinitionId ||
             !(event.target instanceof SVGElement && event.target.closest(".schematic-component.selected"))) return;
           setQuickInspector({ sheetId: activeSheet.id, componentId: selectedComponent.id,
@@ -2549,7 +2601,14 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
             nudgeSelectedComponent(dx, dy);
           }
         }}>
-          <div className="sheet-tabs" role="tablist" aria-label="Project sheets">{project.sheets.map((sheet, index) => <div key={sheet.id} className={`sheet-tab ${sheet.id === activeSheet.id ? "active" : ""} ${draggedSheetId === sheet.id ? "dragging" : ""}`} draggable onDragStart={(event) => { if ((event.target as HTMLElement).closest(".sheet-tab-remove")) { event.preventDefault(); return; } setDraggedSheetId(sheet.id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", sheet.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDrop={(event) => { event.preventDefault(); const sourceId = event.dataTransfer.getData("text/plain") || draggedSheetId; moveSheetTab(sourceId, sheet.id); }} onDragEnd={() => setDraggedSheetId("")} title="Drag to reorder sheet"><button type="button" role="tab" aria-selected={sheet.id === activeSheet.id} className="sheet-tab-select" onClick={() => selectSheet(sheet.id)} onKeyDown={(event) => { if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return; event.preventDefault(); const target = project.sheets[index + (event.key === "ArrowLeft" ? -1 : 1)]; if (target) moveSheetTab(sheet.id, target.id); }}>{sheet.name} · Sheet {index + 1}</button><button type="button" className="sheet-tab-remove" aria-label={`Remove ${sheet.name}`} title="Remove sheet (Undo restores it)" disabled={project.sheets.length <= 1} onClick={(event) => { event.stopPropagation(); removeSheetTab(sheet.id); }}>×</button></div>)}<button className="add-sheet-tab" onClick={addSheet} aria-label="Add free schematic sheet">＋ Sheet</button></div>
+          <div className="sheet-tabs-dock"><div className="sheet-tabs" role="tablist" aria-label="Project sheets">{project.sheets.map((sheet, index) => <div key={sheet.id} className={`sheet-tab ${sheet.id === activeSheet.id ? "active" : ""} ${draggedSheetId === sheet.id ? "dragging" : ""}`} draggable onDragStart={(event) => { if ((event.target as HTMLElement).closest(".sheet-tab-remove")) { event.preventDefault(); return; } setDraggedSheetId(sheet.id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", sheet.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDrop={(event) => { event.preventDefault(); const sourceId = event.dataTransfer.getData("text/plain") || draggedSheetId; moveSheetTab(sourceId, sheet.id); }} onDragEnd={() => setDraggedSheetId("")} title="Drag to reorder sheet"><button type="button" role="tab" aria-selected={sheet.id === activeSheet.id} className="sheet-tab-select" onClick={() => selectSheet(sheet.id)} onKeyDown={(event) => { if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return; event.preventDefault(); const target = project.sheets[index + (event.key === "ArrowLeft" ? -1 : 1)]; if (target) moveSheetTab(sheet.id, target.id); }}>{sheet.name} · Sheet {index + 1}</button><button type="button" className="sheet-tab-remove" aria-label={`Remove ${sheet.name}`} title="Remove sheet (Undo restores it)" disabled={project.sheets.length <= 1} onClick={(event) => { event.stopPropagation(); removeSheetTab(sheet.id); }}>×</button></div>)}</div>
+            <button type="button" className="add-sheet-tab" onClick={addSheet} aria-label="Add free schematic sheet">＋ Sheet</button>
+            <details className="sheet-picker">
+              <summary aria-label="Open sheet list" title="Open sheet list">▾</summary>
+              <div>{project.sheets.map((sheet, index) => <button key={sheet.id} type="button" aria-current={sheet.id === activeSheet.id ? "page" : undefined}
+                onClick={event => { selectSheet(sheet.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{index + 1}. {sheet.name}</button>)}</div>
+            </details>
+          </div>
           <Schematic document={document} placementPreviewInstance={customComponentsById.get(catalogDragId || placementDefinitionId)} placementPreviewDefinitionId={isReferenceSheet || wireMode || graphicMode || annotationMode ? undefined : catalogDragId || placementDefinitionId} placementDragging={Boolean(catalogDragId)} symbolStates={symbolStates} selectedComponentId={selectedComponentId} selectedComponentIds={selectedComponentIds} selectedWireId={selectedWireId} selectedWireIds={selectedWireIds} wireRouteEditId={wireRouteEditId} onWireRouteChange={updateWireRoute} simulation={simulation} wireMode={wireMode} wireStart={wireStart} wireNotice={notice} wireBends={wireBends} alternateWireElbow={alternateWireElbow} onWireBend={wireMode && wireStart && !wireBranchStart && !crossSheetContinuationMode && !reconnectingWireId ? (point) => setWireBends((bends) => { const last = bends.at(-1); return last?.x === point.x && last.y === point.y ? bends : [...bends, point]; }) : undefined} onSelect={selectComponent} onGroupSelect={selectComponents} onWireSelect={selectWire} onWireBranchStart={selectWireBranch} onTerminalSelect={selectWireTerminal} onMove={isReferenceSheet ? undefined : dragComponent} onPlaceComponent={placementDefinitionId && !isReferenceSheet && !wireMode && !graphicMode && !annotationMode ? (x, y) => insertCatalogComponentAt(placementDefinitionId, x, y) : undefined} litIndicatorIds={litIndicatorIds} onComponentTransform={isReferenceSheet || reconnectingWireId || crossSheetContinuationMode ? undefined : applyComponentTransform} onComponentDrop={insertCatalogComponentAt} zoom={currentZoom} freeView={freeView} onAddGuide={isReferenceSheet ? undefined : addDrawingGuide} showGrid={showGrid} annotationMode={annotationMode} selectedAnnotationId={selectedAnnotationId} onAnnotationSelect={selectAnnotation} onAnnotationPlace={addAnnotationAt} onAnnotationMove={(id, x, y) => { const item = document.annotations?.find((annotation) => annotation.id === id); if (item) { selectAnnotation(id); updateDocument({ ...document, annotations: (document.annotations ?? []).map((annotation) => annotation.id === id ? { ...annotation, x: snapDrawingCoordinate(x, snapSpacing), y: snapDrawingCoordinate(y, snapSpacing) } : annotation), revision: document.revision + 1 }); } }} graphicMode={graphicMode} selectedGraphicId={selectedGraphicId} selectedGraphicIds={selectedGraphicIds} onGraphicSelect={selectGraphic} onGraphicCreate={addGraphic} onGraphicMove={moveGraphic} onGraphicResize={resizeGraphic} onGraphicVertexMove={moveGraphicVertex} onGraphicVertexInsert={insertGraphicVertex} onGraphicVertexDelete={deleteGraphicVertex} onComponentContextMenu={openComponentContextMenu} continuations={project.continuations ?? []} projectSheets={project.sheets} activeSheetId={activeSheet.id} onContinuationNavigate={(sheetId) => { setCrossSheetContinuationMode(false); setCrossSheetContinuationStart(null); setCrossSheetContinuationExtendId(""); selectSheet(sheetId); setWireMode(false); setComponentSelection(""); }} selectedContinuationId={selectedContinuationId} onContinuationSelect={selectContinuation} />
           <div className="canvas-caption">{isReferenceSheet ? <><strong>Editable reference project:</strong> breaker, START/STOP, overload and contactor states drive the simplified motor model. <button onClick={() => setNotice("This is an educational simplified model, not a real-world installation or protection-coordination calculation.")}>{t.limitations}</button></> : <><strong>Free schematic sheet:</strong> insert catalog components, connect compatible terminals and drag placed symbols freely.</>}</div>
         </section>
