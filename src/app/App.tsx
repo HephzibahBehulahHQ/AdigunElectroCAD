@@ -116,7 +116,7 @@ function readStudioPanels(): [boolean, boolean, boolean] {
       return [value[0], value[1], value[2]];
     }
   } catch { /* Storage may be unavailable. */ }
-  return [true, true, true];
+  return [false, false, true];
 }
 
 export function App({ locale = "en", onLocale = () => undefined }: { locale?: Locale; onLocale?: (value: Locale) => void } = {}) {
@@ -2261,7 +2261,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
   return (
     <>
-    <main inert={locked} className={isLabPage ? "app-shell lab-route-active" : "app-shell"}>
+    <main inert={locked} className={isLabPage ? "app-shell lab-route-active" : isReferenceSheet ? "app-shell" : "app-shell floating-studio"}>
       {componentContextMenu && contextComponent && <div className="component-context-menu" role="menu" aria-label={`Actions for ${contextComponent.reference}`} style={{ left: componentContextMenu.x, top: componentContextMenu.y }} onContextMenu={(event) => event.preventDefault()}>
         <strong>{contextComponent.reference} · {catalogById.get(contextComponent.definitionId)?.name ?? "Component"}</strong>
         <button role="menuitem" onClick={() => setComponentContextMenu(null)}>Properties and terminals</button>
@@ -2388,8 +2388,22 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
         </div></div>
       </section>
 
+      {!isReferenceSheet && <div className="focus-canvas-top" aria-label="Canvas indicators and utilities">
+        <div className="focus-canvas-telemetry">
+          <span>{Math.round(currentZoom * 100)}% zoom</span>
+          <span>{document.components.length} components</span>
+          <span>{isRunning ? "Simulation running" : "Simulation stopped"}</span>
+        </div>
+        <div className="focus-canvas-utilities">
+          {(!componentPanelOpen || !rightPanelOpen) && <button type="button" aria-label="Show Studio panels" title="Show Studio panels" onClick={() => { setComponentPanelOpen(true); setRightPanelOpen(true); setConsoleCollapsed(true); }}>Studio panels</button>}
+          <button type="button" aria-label="Canvas help" title="Canvas help" onClick={() => setHelpOpen(true)}>?</button>
+          <button type="button" aria-label="Fit to Screen" title="Fit to Screen (F)" onClick={() => fitSchematicContent()}>⛶</button>
+          <button type="button" aria-label="Grid settings" title="Grid settings" onClick={() => { setShowGridEditor(true); setRightPanelOpen(true); setRightDockView("properties"); }}>⚙</button>
+        </div>
+      </div>}
+
       <section className={`workspace${componentPanelOpen ? "" : " component-panel-collapsed"}${rightPanelOpen ? "" : " properties-panel-collapsed"}`}>
-        {!componentPanelOpen && consoleCollapsed && !isReferenceSheet && <div className="focus-canvas-hud" aria-label="Focus Canvas controls">
+        {!isReferenceSheet && <div className="focus-canvas-hud" aria-label="Focus Canvas controls">
           <div className="focus-canvas-palette">
             <input aria-label="Search component dock" placeholder="Search components" value={search} onChange={event => setSearch(event.target.value)} />
             <select aria-label="Place catalog component" value="" onChange={event => {
@@ -2446,7 +2460,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
                   onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }} /></label>;
               })}
           </div>}
-        <section ref={drawingAreaRef} className={`drawing-area${!componentPanelOpen && !rightPanelOpen && consoleCollapsed && !isReferenceSheet ? " full-focus-canvas" : ""}`} aria-label={`${activeSheet.name} schematic canvas`} onDoubleClick={event => {
+        <section ref={drawingAreaRef} className="drawing-area" aria-label={`${activeSheet.name} schematic canvas`} onDoubleClick={event => {
           if (!selectedComponent || isReferenceSheet || wireMode || graphicMode || annotationMode || placementDefinitionId ||
             !(event.target instanceof SVGElement && event.target.closest(".schematic-component.selected"))) return;
           setQuickInspector({ sheetId: activeSheet.id, componentId: selectedComponent.id,
@@ -2534,21 +2548,6 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
           }
         }}>
           <div className="sheet-tabs" role="tablist" aria-label="Project sheets">{project.sheets.map((sheet, index) => <div key={sheet.id} className={`sheet-tab ${sheet.id === activeSheet.id ? "active" : ""} ${draggedSheetId === sheet.id ? "dragging" : ""}`} draggable onDragStart={(event) => { if ((event.target as HTMLElement).closest(".sheet-tab-remove")) { event.preventDefault(); return; } setDraggedSheetId(sheet.id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", sheet.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDrop={(event) => { event.preventDefault(); const sourceId = event.dataTransfer.getData("text/plain") || draggedSheetId; moveSheetTab(sourceId, sheet.id); }} onDragEnd={() => setDraggedSheetId("")} title="Drag to reorder sheet"><button type="button" role="tab" aria-selected={sheet.id === activeSheet.id} className="sheet-tab-select" onClick={() => selectSheet(sheet.id)} onKeyDown={(event) => { if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return; event.preventDefault(); const target = project.sheets[index + (event.key === "ArrowLeft" ? -1 : 1)]; if (target) moveSheetTab(sheet.id, target.id); }}>{sheet.name} · Sheet {index + 1}</button><button type="button" className="sheet-tab-remove" aria-label={`Remove ${sheet.name}`} title="Remove sheet (Undo restores it)" disabled={project.sheets.length <= 1} onClick={(event) => { event.stopPropagation(); removeSheetTab(sheet.id); }}>×</button></div>)}<button className="add-sheet-tab" onClick={addSheet} aria-label="Add free schematic sheet">＋ Sheet</button></div>
-          {!componentPanelOpen && consoleCollapsed && !isReferenceSheet && <div className="focus-canvas-top" aria-label="Canvas indicators and utilities">
-            <div className="focus-canvas-telemetry">
-              <span>{Math.round(currentZoom * 100)}% zoom</span>
-              <span>{document.components.length} components</span>
-              <span>{isRunning ? "Simulation running" : "Simulation stopped"}</span>
-            </div>
-            <div className="focus-canvas-utilities">
-              <button type="button" aria-label="Wire terminals" title="Wire terminals" aria-pressed={wireMode} onClick={toggleWireMode}>⌁</button>
-              <button type="button" aria-label="Show Studio panels" title="Show Studio panels" onClick={() => { setComponentPanelOpen(true); setRightPanelOpen(true); setConsoleCollapsed(true); }}>Studio panels</button>
-              <button type="button" aria-label="Canvas help" title="Canvas help" onClick={() => setHelpOpen(true)}>?</button>
-              <button type="button" aria-label="Open account" title="Account" onClick={() => setAuthOpen(true)}>♙</button>
-              <button type="button" aria-label="Fit to Screen" title="Fit to Screen (F)" onClick={() => fitSchematicContent()}>⛶</button>
-              <button type="button" aria-label="Grid settings" title="Grid settings" onClick={() => { setShowGridEditor(true); setRightPanelOpen(true); setRightDockView("properties"); }}>⚙</button>
-            </div>
-          </div>}
           <Schematic document={document} placementPreviewInstance={customComponentsById.get(catalogDragId || placementDefinitionId)} placementPreviewDefinitionId={isReferenceSheet || wireMode || graphicMode || annotationMode ? undefined : catalogDragId || placementDefinitionId} placementDragging={Boolean(catalogDragId)} symbolStates={symbolStates} selectedComponentId={selectedComponentId} selectedComponentIds={selectedComponentIds} selectedWireId={selectedWireId} selectedWireIds={selectedWireIds} wireRouteEditId={wireRouteEditId} onWireRouteChange={updateWireRoute} simulation={simulation} wireMode={wireMode} wireStart={wireStart} wireNotice={notice} wireBends={wireBends} alternateWireElbow={alternateWireElbow} onWireBend={wireMode && wireStart && !wireBranchStart && !crossSheetContinuationMode && !reconnectingWireId ? (point) => setWireBends((bends) => { const last = bends.at(-1); return last?.x === point.x && last.y === point.y ? bends : [...bends, point]; }) : undefined} onSelect={selectComponent} onGroupSelect={selectComponents} onWireSelect={selectWire} onWireBranchStart={selectWireBranch} onTerminalSelect={selectWireTerminal} onMove={isReferenceSheet ? undefined : dragComponent} onPlaceComponent={placementDefinitionId && !isReferenceSheet && !wireMode && !graphicMode && !annotationMode ? (x, y) => insertCatalogComponentAt(placementDefinitionId, x, y) : undefined} litIndicatorIds={litIndicatorIds} onComponentTransform={isReferenceSheet || reconnectingWireId || crossSheetContinuationMode ? undefined : applyComponentTransform} onComponentDrop={insertCatalogComponentAt} zoom={currentZoom} freeView={freeView} onAddGuide={isReferenceSheet ? undefined : addDrawingGuide} showGrid={showGrid} annotationMode={annotationMode} selectedAnnotationId={selectedAnnotationId} onAnnotationSelect={selectAnnotation} onAnnotationPlace={addAnnotationAt} onAnnotationMove={(id, x, y) => { const item = document.annotations?.find((annotation) => annotation.id === id); if (item) { selectAnnotation(id); updateDocument({ ...document, annotations: (document.annotations ?? []).map((annotation) => annotation.id === id ? { ...annotation, x: snapDrawingCoordinate(x, snapSpacing), y: snapDrawingCoordinate(y, snapSpacing) } : annotation), revision: document.revision + 1 }); } }} graphicMode={graphicMode} selectedGraphicId={selectedGraphicId} selectedGraphicIds={selectedGraphicIds} onGraphicSelect={selectGraphic} onGraphicCreate={addGraphic} onGraphicMove={moveGraphic} onGraphicResize={resizeGraphic} onGraphicVertexMove={moveGraphicVertex} onGraphicVertexInsert={insertGraphicVertex} onGraphicVertexDelete={deleteGraphicVertex} onComponentContextMenu={openComponentContextMenu} continuations={project.continuations ?? []} projectSheets={project.sheets} activeSheetId={activeSheet.id} onContinuationNavigate={(sheetId) => { setCrossSheetContinuationMode(false); setCrossSheetContinuationStart(null); setCrossSheetContinuationExtendId(""); selectSheet(sheetId); setWireMode(false); setComponentSelection(""); }} selectedContinuationId={selectedContinuationId} onContinuationSelect={selectContinuation} />
           <div className="canvas-caption">{isReferenceSheet ? <><strong>Editable reference project:</strong> breaker, START/STOP, overload and contactor states drive the simplified motor model. <button onClick={() => setNotice("This is an educational simplified model, not a real-world installation or protection-coordination calculation.")}>{t.limitations}</button></> : <><strong>Free schematic sheet:</strong> insert catalog components, connect compatible terminals and drag placed symbols freely.</>}</div>
         </section>
