@@ -330,9 +330,6 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 @media (max-width:800px), (max-height:530px) {
   .lab-pane-picker { display:grid; }
   .lab-starter-grid, .lab-instrument-grid { grid-template-columns:minmax(0,1fr); }
-  .laboratory-view[data-pane="controls"] :is(.lab-diagram-panel,.lab-results-panel),
-  .laboratory-view[data-pane="diagram"] :is(.lab-controls-panel,.lab-results-panel),
-  .laboratory-view[data-pane="results"] :is(.lab-controls-panel,.lab-diagram-panel) { display:none; }
   .lab-route-active > footer { display:none; }
 }
 @media (max-width:760px) { .lab-route-active .app-header { display:none; } .lab-route-nav { min-height:42px; } .project-menu-popover { right:auto; left:0; } }
@@ -702,4 +699,62 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
   }
   .studio-help::backdrop { background: #020a15a0; }
   .studio-help li + li { margin-top: 8px; }
+}
+
+@media screen {
+  .lab-route-active { --lab-glass: color-mix(in srgb, var(--surface) 93%, transparent); }
+  .lab-route-active .lab-route-console,
+  .lab-route-active .laboratory-view,
+  .lab-route-active .lab-experiment,
+  .lab-route-active .lab-starter-grid { position: absolute; inset: 0; border: 0; padding: 0; }
+  .lab-route-active .lab-route-console .console-view.laboratory-view {
+    display: block;
+    padding: 0;
+    background-color: var(--sheet);
+    background-image: radial-gradient(var(--grid) .85px, transparent .85px);
+    background-size: 20px 20px;
+  }
+  :root:not([data-theme="light"]) .lab-route-active .laboratory-view { --sheet: #070e1f; --grid: #2e6381; }
+  .lab-route-active .lab-route-nav,
+  .lab-route-active :is(.lab-experiment-picker, .lab-pane-picker, .lab-controls-panel, .lab-results-panel, .lab-camera-hud),
+  .lab-chrome-toggle {
+    position: absolute;
+    z-index: 4;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--lab-glass);
+    box-shadow: 0 4px 16px #0004;
+  }
+  .lab-route-active .lab-route-nav { z-index: 6; display: flex; top: 10px; left: 12px; }
+  .lab-chrome-toggle { z-index: 7; top: 10px; right: 12px; min-height: 38px; padding: 4px 10px; }
+  .lab-route-active .lab-experiment-picker { top: 58px; left: 12px; padding: 4px; max-width: calc(100% - 24px); }
+  .lab-route-active .lab-pane-picker { display: flex; top: 106px; left: 12px; padding: 4px; }
+  .lab-route-active :is(.lab-controls-panel, .lab-results-panel) {
+    inset-block: 156px 16px;
+    width: min(320px, calc(50% - 16px));
+    overflow: auto;
+  }
+  .lab-route-active .lab-controls-panel { left: 12px; }
+  .lab-route-active .lab-results-panel { right: 12px; }
+  .lab-route-active .laboratory-view:not([data-controls]) .lab-controls-panel,
+  .lab-route-active .laboratory-view:not([data-results]) .lab-results-panel,
+  .lab-chrome-hidden :is(.lab-route-nav,.lab-experiment-picker,.lab-pane-picker,.lab-controls-panel,.lab-results-panel,.lab-camera-hud) { display: none; }
+  .lab-route-active .lab-experiment { grid-area: auto; }
+  .lab-route-active .lab-diagram-panel { position: absolute; inset: 0; overflow: hidden; background: none; }
+  .lab-diagram-panel[data-panning] { cursor: grabbing; }
+  .lab-diagram-content { pointer-events: none; transform-origin: center; }
+  .lab-diagram-content > svg { display: block; width: 100%; height: 100%; }
+  .lab-camera-hud { top: 106px; right: 12px; display: flex; gap: 4px; padding: 4px; }
+  .lab-camera-hud button { min-width: 34px; min-height: 30px; }
+  :root:not([data-theme="light"]) .lab-diagram-content [fill="#102a43"] { fill: #f3f7ff; }
+  :root:not([data-theme="light"]) .lab-diagram-content [stroke="#24456b"] { stroke: #e8f1ff; }
+  :root:not([data-theme="light"]) .lab-diagram-content [stroke="#15803d"] { stroke: #09ed43; }
+  @media (max-width: 680px) {
+    .lab-route-active .lab-experiment-picker { grid-auto-columns: minmax(0, 1fr); }
+    .lab-route-active :is(.lab-controls-panel, .lab-results-panel) { width: calc(100% - 24px); max-width: 320px; }
+    .lab-route-active .lab-controls-panel { z-index: 5; }
+    .lab-route-active .lab-results-panel { left: 12px; right: auto; }
+    .lab-route-active .laboratory-view[data-controls][data-results] .lab-instrument-grid .lab-results-panel { left: auto; right: 12px; width: calc(50% - 16px); }
+    .lab-route-active .laboratory-view[data-controls][data-results] .lab-instrument-grid .lab-controls-panel { width: calc(50% - 16px); }
+  }
 }

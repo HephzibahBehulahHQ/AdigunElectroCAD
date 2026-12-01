@@ -1,3 +1,4 @@
+import { LabDiagramCanvas } from "./LabDiagramCanvas";
 import { useEffect, useState } from "react";
 import { initialReversingState, transitionReversing, type ReversingAction } from "../simulation/reversingStarter";
 import { applyReversingState, createReversingCircuit } from "../projects/reversingCircuit";
@@ -25,7 +26,7 @@ export function ReversingLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
       <button onClick={() => act("reset-overload")}>Reset overload</button>
     </div>
     </section>
-    <figure className="lab-panel lab-diagram-panel">
+    <LabDiagramCanvas width={640} height={280}>
     <svg viewBox="0 0 640 280" role="img" aria-label="Forward and reverse contactors with phase interchange feeding one motor" >
       <g fill="none" stroke="#24456b" strokeWidth="3">
         <path d="M100 55H540M200 55V90M440 55V90" />
@@ -42,7 +43,7 @@ export function ReversingLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
         <text x="320" y="174">Mutual interlock</text><text x="320" y="250">M</text>
       </g>
     </svg>
-    </figure>
+    </LabDiagramCanvas>
     <section className="lab-panel lab-results-panel"><h2>Live results</h2>
     <p aria-live="polite">{state.notice}</p>
     <p>The copied sheet is independent and includes Boolean commands through the overload NC permit. Physical coil-voltage, holding/interlock wiring and overload power poles remain incomplete.</p>
