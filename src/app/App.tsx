@@ -187,7 +187,9 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [rightDockView, setRightDockView] = useState<"properties" | "runtime" | "diagnostics">("properties");
   const [reportsOpen, setReportsOpen] = useState(false);
   const [experiment, setExperiment] = useState<"star" | "reverse" | "plc" | "industrial">("star");
-  const [labPane, setLabPane] = useState("controls");
+  const [labControls, setLabControls] = useState(false);
+  const [labResults, setLabResults] = useState(false);
+  const [labChrome, setLabChrome] = useState(true);
   const [consoleView, setConsoleView] = useState<"labs">("labs");
   const [consoleCollapsed, setConsoleCollapsed] = useState(initialPanels[2]);
   useEffect(() => {
@@ -2261,7 +2263,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
   return (
     <>
-    <main inert={locked} className={isLabPage ? "app-shell lab-route-active" : isReferenceSheet ? "app-shell" : "app-shell floating-studio"}>
+    <main inert={locked} className={isLabPage ? ("app-shell lab-route-active" + (labChrome ? "" : " lab-chrome-hidden")) : isReferenceSheet ? "app-shell" : "app-shell floating-studio"}>
       {componentContextMenu && contextComponent && <div className="component-context-menu" role="menu" aria-label={`Actions for ${contextComponent.reference}`} style={{ left: componentContextMenu.x, top: componentContextMenu.y }} onContextMenu={(event) => event.preventDefault()}>
         <strong>{contextComponent.reference} · {catalogById.get(contextComponent.definitionId)?.name ?? "Component"}</strong>
         <button role="menuitem" onClick={() => setComponentContextMenu(null)}>Properties and terminals</button>
@@ -2286,7 +2288,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
         <HeaderUtilities saved={!dirty && !botEditsUnsaved} signedIn={Boolean(authUser && !anonymousSession)} accountOpen={authOpen} locale={locale} theme={theme} search={search} grid={showGrid} onAccount={() => setAuthOpen((open) => !open)} onDismissAccount={() => setAuthOpen(false)} onLocale={onLocale} onTheme={(value) => setTheme(value as Theme)} onSearch={setSearch} onGrid={setShowGrid} onHelp={() => setHelpOpen(true)} />
       </header>
 
-      {isLabPage && <nav className="lab-route-nav" aria-label="Laboratory navigation"><a href="#studio">← {t.backStudio}</a><strong>AdigunElectroCAD / {t.laboratory}</strong></nav>}
+      {isLabPage && <><nav className="lab-route-nav" aria-label="Laboratory navigation"><a href="#studio">← {t.backStudio}</a><strong>{t.laboratory}</strong></nav><button type="button" className="lab-chrome-toggle" aria-expanded={labChrome} onClick={() => setLabChrome(value => !value)}>{labChrome ? "Hide lab panels" : "Show lab panels"}</button></>}
 
       {!isLabPage &&       <LiveCopilot canvas={document} projectId={project.id} catalog={catalogById} selectedId={selectedComponentId} simulationState={isRunning ? "running" : runtimeDocument ? "paused" : "stopped"} liveOutput={activeSheetModelRuns.find((run) => run.componentId === selectedComponentId)?.output} owner={authUser?.id ?? "guest"} cloudOwner={authUser && !anonymousSession ? authUser.id : null} activation={botActivation} onShow={() => setBotActivation((value) => value + 1)} onUnread={setBotUnread} onOpen={setBotOpen} editable={!isReferenceSheet} onApply={(next) => { if (isReferenceSheet) throw new Error("Reference-sheet wiring is fixed. Use a free sheet for Bot wire fixes."); if (!updateDocument(next)) throw new Error("The edit affects a locked drafting layer."); setBotEditsUnsaved(true); setNotice("Bot wire fix applied without saving. Undo reverses it. Sign in and explicitly save to preserve it."); }} />}
 
@@ -2647,15 +2649,14 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
           <button type="button" aria-pressed={consoleView === "labs"} onClick={() => setConsoleView("labs")}>Laboratories</button>
           <button type="button" className="console-collapse" aria-expanded={!consoleCollapsed} onClick={() => setConsoleCollapsed((collapsed) => !collapsed)}>{consoleCollapsed ? "Show console" : "Hide console"}</button>
         </nav>
-        {isLabPage && <div className="console-view laboratory-view" aria-label="Laboratory controls and results" data-pane={labPane}>
+        {isLabPage && <div className="console-view laboratory-view" aria-label="Laboratory controls and results" data-controls={labControls || undefined} data-results={labResults || undefined}>
           <nav className="lab-experiment-picker" aria-label="Experiments">
             {([["star", "Star–Delta"], ["reverse", "Forward / Reverse"], ["plc", "PLC & Analog"], ["industrial", "Industrial Devices"]] as const).map(([id, label]) =>
-              <button key={id} type="button" aria-pressed={experiment === id} onClick={() => { setExperiment(id); setLabPane("controls"); }}>{label}</button>)}
+              <button key={id} type="button" aria-pressed={experiment === id} onClick={() => { setExperiment(id); const instruments = id === "plc" || id === "industrial"; setLabControls(instruments); setLabResults(instruments); }}>{label}</button>)}
           </nav>
           <nav className="lab-pane-picker" aria-label="Experiment panels">
-            <button type="button" aria-pressed={labPane === "controls"} onClick={() => setLabPane("controls")}>{t.controls}</button>
-            {(experiment === "star" || experiment === "reverse") && <button type="button" aria-pressed={labPane === "diagram"} onClick={() => setLabPane("diagram")}>Diagram</button>}
-            <button type="button" aria-pressed={labPane === "results"} onClick={() => setLabPane("results")}>Results</button>
+            <button type="button" aria-pressed={labControls} onClick={() => setLabControls(value => !value)}>{t.controls}</button>
+            <button type="button" aria-pressed={labResults} onClick={() => setLabResults(value => !value)}>Results</button>
           </nav>
         <div className="lab-experiment" hidden={experiment !== "star"}><StarDeltaLab onLoadCircuit={(circuit) => {
           const extended = tryAddFreeSheet(project);

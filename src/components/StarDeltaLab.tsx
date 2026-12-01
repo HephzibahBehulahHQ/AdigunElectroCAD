@@ -1,3 +1,4 @@
+import { LabDiagramCanvas } from "./LabDiagramCanvas";
 import { useEffect, useState } from "react";
 import { createWiredStarDeltaCircuit } from "../projects/wiredStarDeltaCircuit";
 import type { CircuitDocument } from "../types/electrical";
@@ -77,14 +78,11 @@ export function StarDeltaLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
     <div className="auth-actions">
       <button onClick={() => act(state.breakerClosed ? "open-breaker" : "close-breaker")}>{state.breakerClosed ? "Open Q1" : "Close Q1"}</button>
       <button onClick={() => act("start")}>START Star–Delta</button>
-      <button onClick={() => act("stop")}>STOP Star–Delta</button>
-      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause sequence clock" : "Run sequence clock"}</button>
       <button onClick={() => act("trip-overload")}>Trip starter overload</button>
-      <button onClick={() => act("reset-overload")}>Reset starter overload</button>
     </div>
       </>}
     </section>
-    <figure className="lab-panel lab-diagram-panel">
+    <LabDiagramCanvas width={600} height={300}>
     <svg viewBox="0 0 600 300" role="img" aria-label={`Motor winding connections: ${state.stage}`} >
       <g stroke="#24456b" strokeWidth="3" fill="none">
         {[150, 300, 450].map((x) => <g key={x}>
@@ -100,7 +98,12 @@ export function StarDeltaLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
         <text x="300" y="283">{contacts.star ? "U2–V2–W2 joined" : contacts.delta ? "U2–W1 · V2–U1 · W2–V1" : "Star and delta connections open"}</text>
       </g>
     </svg>
-    </figure>
+    </LabDiagramCanvas>
+    <div className="lab-simulation-dock" aria-label="Experiment simulation">
+      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause sequence clock" : "Run sequence clock"}</button>
+      <button onClick={() => act("stop")}>STOP Star–Delta</button>
+      <button onClick={() => act("reset-overload")}>Reset starter overload</button>
+    </div>
     <section className="lab-panel lab-results-panel"><h2>Live results</h2>
     {winding ? <p>Winding voltage: {winding.windingVoltageV.toFixed(2)} V · Winding current: {winding.windingCurrentA.toFixed(2)} A · Line current: {winding.lineCurrentA.toFixed(2)} A · Real power: {(winding.realPowerW / 1000).toFixed(2)} kW</p> : <p role="alert">Enter finite values: voltage and reactance ≥ 0; winding resistance &gt; 0.</p>}
     <dl aria-live="polite">
