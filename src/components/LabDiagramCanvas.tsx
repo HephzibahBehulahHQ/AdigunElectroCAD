@@ -33,8 +33,14 @@ export function LabDiagramCanvas({ width, height, children }: { width: number; h
     return () => canvas.removeEventListener("wheel", zoomAtPointer);
   }, []);
 
+  const major = 20 * view.zoom * 2 ** Math.max(0, Math.ceil(Math.log2(.6 / view.zoom)));
+  const minor = major / 2;
+  const minorOpacity = Math.max(0, Math.min(1, (10 * view.zoom - 5) / 5));
   return <figure ref={surface} className="lab-diagram-panel" tabIndex={0} aria-label="Experiment canvas"
     data-panning={panning || undefined}
+    style={{ backgroundSize: major + "px " + major + "px, " + minor + "px " + minor + "px",
+      backgroundPosition: "calc(50% + " + view.x + "px) calc(50% + " + view.y + "px)",
+      backgroundImage: "radial-gradient(var(--grid) .85px, transparent .85px), radial-gradient(color-mix(in srgb, var(--grid) " + (minorOpacity * 45) + "%, transparent) .55px, transparent .55px)" }}
     onKeyDown={event => {
       if (event.target !== event.currentTarget) return;
       if (event.code === "Space") { event.preventDefault(); space.current = true; }

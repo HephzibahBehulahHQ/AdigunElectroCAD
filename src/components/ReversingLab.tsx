@@ -20,10 +20,7 @@ export function ReversingLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
       <button onClick={() => act(state.breakerClosed ? "open-breaker" : "close-breaker")}>{state.breakerClosed ? "Open Q1" : "Close Q1"}</button>
       <button onClick={() => act("start-forward")}>START Forward</button>
       <button onClick={() => act("start-reverse")}>START Reverse</button>
-      <button onClick={() => act("stop")}>STOP Motor</button>
-      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause clock" : "Run clock"}</button>
       <button onClick={() => act("trip-overload")}>Trip overload</button>
-      <button onClick={() => act("reset-overload")}>Reset overload</button>
     </div>
     </section>
     <LabDiagramCanvas width={640} height={280}>
@@ -44,6 +41,11 @@ export function ReversingLab({ onLoadCircuit }: { onLoadCircuit: (document: Circ
       </g>
     </svg>
     </LabDiagramCanvas>
+    <div className="lab-simulation-dock" aria-label="Experiment simulation">
+      <button onClick={() => setRunning((value) => !value)}>{running ? "Pause clock" : "Run clock"}</button>
+      <button onClick={() => act("stop")}>STOP Motor</button>
+      <button onClick={() => act("reset-overload")}>Reset overload</button>
+    </div>
     <section className="lab-panel lab-results-panel"><h2>Live results</h2>
     <p aria-live="polite">{state.notice}</p>
     <p>The copied sheet is independent and includes Boolean commands through the overload NC permit. Physical coil-voltage, holding/interlock wiring and overload power poles remain incomplete.</p>
