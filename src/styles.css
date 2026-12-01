@@ -576,53 +576,115 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 }
 @media print { .focus-canvas-top { display: none; } }
 
+.studio-grid-dot { display: none; }
 @media screen {
-  .studio-viewport .workspace > .drawing-area.full-focus-canvas {
-    position: fixed;
-    inset: 0;
-    z-index: 13;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
+  .studio-viewport .floating-studio {
+    --studio-glass: color-mix(in srgb, var(--surface) 92%, transparent);
+    --studio-inset: 16px;
+    --studio-panel-top: 216px;
     display: flex;
+    gap: 6px;
+    margin: 0;
+    height: 100%;
+  }
+  .floating-studio > .workspace {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    pointer-events: none;
+  }
+  .floating-studio .workspace > .drawing-area {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    z-index: 1;
     border: 0;
     border-radius: 0;
+    min-height: 0;
+    pointer-events: auto;
   }
-  .full-focus-canvas .schematic-wrap { width: 100%; height: 100%; }
-  .studio-viewport:has(.full-focus-canvas) > .studio-back { z-index: 14; }
-  .full-focus-canvas .focus-canvas-top { inset: 8px 8px auto 145px; }
-  .full-focus-canvas .sheet-tabs {
-    position: absolute;
-    z-index: 3;
-    top: 42px;
-    left: 8px;
-    max-width: calc(100% - 16px);
-    overflow-x: auto;
+  .floating-studio .drawing-area .schematic-wrap { width: 100%; height: 100%; }
+  .floating-studio :is(.app-header, .menu-row, .tool-row, .sheet-tabs, .workspace > .panel) {
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 10px;
+    background: var(--studio-glass);
+    box-shadow: 0 4px 16px #0004;
   }
-  .full-focus-canvas .canvas-caption { display: none; }
-}
-@media screen and (max-width: 600px) {
-  .full-focus-canvas .focus-canvas-top { left: 8px; }
-  .full-focus-canvas .focus-canvas-telemetry { position: absolute; top: 64px; left: 0; }
-  .full-focus-canvas .focus-canvas-telemetry span { padding: 2px 5px; }
-  .full-focus-canvas .focus-canvas-utilities { margin-left: auto; }
-  .full-focus-canvas .focus-canvas-utilities button { min-width: 26px; padding-inline: 4px; }
-  .studio-viewport:has(.full-focus-canvas) .focus-canvas-hud {
-    inset-inline: 8px;
-    grid-template-columns: minmax(0, 1fr) auto;
+  .floating-studio > .app-header {
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    width: auto;
+    margin: 10px var(--studio-inset) 0;
+    min-height: 54px;
   }
-  .studio-viewport:has(.full-focus-canvas) .focus-canvas-palette {
-    grid-column: 1;
-    justify-self: center;
-    width: min(185px, 100%);
-    padding: 3px;
+  .floating-studio > .menu-row {
+    position: relative;
+    margin-inline: var(--studio-inset);
+    width: max-content;
+    max-width: calc(100% - 2 * var(--studio-inset));
   }
-  .studio-viewport:has(.full-focus-canvas) .focus-canvas-simulation {
-    grid-column: 2;
-    white-space: nowrap;
-    padding: 3px;
+  .floating-studio > .tool-row {
+    position: relative;
+    flex: none;
+    margin-inline: var(--studio-inset);
+    z-index: 12;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--studio-inset));
+  }
+  .studio-viewport:has(.floating-studio) > .studio-back { z-index: 8; inset: auto auto 62px 16px; }
+  .floating-studio > .focus-canvas-top { position: relative; z-index: 5; inset: auto; margin-inline: var(--studio-inset); }
+  .floating-studio .workspace > .panel {
+    position: absolute;
+    z-index: 6;
+    inset-block: var(--studio-panel-top) 78px;
+    width: min(278px, calc(100vw - 46px));
+    max-height: none;
+    min-height: 0;
+    pointer-events: auto;
+  }
+  .floating-studio .component-panel { left: var(--studio-inset); }
+  .floating-studio .workspace-dock { right: var(--studio-inset); }
+  .floating-studio .component-panel-collapsed > .component-panel,
+  .floating-studio .properties-panel-collapsed > .workspace-dock {
+    inset-block: 48% auto;
+    width: max-content;
+  }
+  .floating-studio .properties-panel-collapsed .workspace-dock-tabs { grid-template-columns: auto; }
+  .floating-studio .focus-canvas-hud { inset: auto var(--studio-inset) 16px; }
+  .floating-studio .quick-component-inspector { pointer-events: auto; }
+  .floating-studio .focus-canvas-simulation > button:first-child { background: #0bd43d; color: #031407; font-weight: 750; }
+  .floating-studio .sheet-tabs {
+    position: absolute;
+    z-index: 4;
+    bottom: 16px;
+    left: var(--studio-inset);
+    max-width: min(30vw, 365px);
+  }
+  .floating-studio :is(.canvas-caption, .drawing-cursor-readout) { display: none; }
+  .floating-studio .drawing-rulers { opacity: 0; }
+  .floating-studio .drawing-rulers:is(:hover, :focus-within) { opacity: 1; }
+  .floating-studio .schematic pattern:is(#free-grid, #free-minor-grid) path { display: none; }
+  .floating-studio .studio-grid-dot { display: inline; fill: #668aa9; }
+  :root:not([data-theme="light"]) .floating-studio .free-drawing-viewport { background: #070e1f; --sheet: #070e1f; }
+  :root:not([data-theme="light"]) .floating-studio .studio-grid-dot { fill: #2e6381; }
+  :root:not([data-theme="light"]) .floating-studio .schematic :is(.reference-label,.terminal-label,.device-label,.extra-label,.functional-symbol-text,.sheet-note) { fill: #e8f1ff; }
+  :root:not([data-theme="light"]) .floating-studio .schematic .manual-wire:not(.selected-wire,.power-wire,.pneumatic-wire,.hydraulic-wire) { stroke: #09ed43; stroke-dasharray: none; }
+  @media (max-width: 1200px) {
+    .studio-viewport .floating-studio { --studio-panel-top: 250px; }
+  }
+  @media (max-width: 900px) {
+    .studio-viewport .floating-studio { --studio-inset: 8px; --studio-panel-top: 320px; }
+    .studio-viewport:has(.floating-studio) > .studio-back { left: 8px; bottom: 116px; }
+    .floating-studio .sheet-tabs { bottom: 72px; }
+  }
+  @media (max-width: 600px) {
+    .studio-viewport .floating-studio { --studio-panel-top: 420px; }
+    .floating-studio .focus-canvas-hud { grid-template-columns: minmax(0,1fr) auto; }
+    .floating-studio .focus-canvas-palette { grid-column: 1; width: 100%; }
+    .floating-studio .focus-canvas-simulation { grid-column: 2; white-space: nowrap; }
+    .floating-studio .sheet-tabs { max-width: calc(100% - 2 * var(--studio-inset)); }
   }
 }
 
@@ -633,7 +695,6 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
     grid-template-columns: minmax(0, 1fr); align-items: stretch;
     border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 12px 36px #0007;
   }
-  .studio-viewport:has(.full-focus-canvas) :is(.app-header, .menu-row, .tool-row) { visibility: hidden; }
   .studio-help {
     width: min(500px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
     color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px;

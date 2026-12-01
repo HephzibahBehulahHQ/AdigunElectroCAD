@@ -677,9 +677,10 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
     }}>
       <style>{componentDraftingStyles}</style>
       <defs>
-        <pattern id="free-grid" data-export-grid-spacing={settings.displaySpacing} width={displaySpacing} height={displaySpacing} patternUnits="userSpaceOnUse"><path d={`M ${displaySpacing} 0 L 0 0 0 ${displaySpacing}`} fill="none" stroke="currentColor" strokeOpacity=".075" strokeWidth="1" /></pattern>
+        <pattern id="free-grid" data-export-grid-spacing={settings.displaySpacing} width={displaySpacing} height={displaySpacing} patternUnits="userSpaceOnUse"><path d={`M ${displaySpacing} 0 L 0 0 0 ${displaySpacing}`} fill="none" stroke="currentColor" strokeOpacity=".075" strokeWidth="1" /><circle className="studio-grid-dot" data-export-exclude="" cx={displaySpacing - 1 / zoom} cy={displaySpacing - 1 / zoom} r={1 / zoom} /></pattern>
         <pattern id="free-minor-grid" data-export-exclude="" width={minorSpacing * 2} height={minorSpacing * 2} patternUnits="userSpaceOnUse">
           <path d={`M 0 ${minorSpacing} H ${minorSpacing * 2} M ${minorSpacing} 0 V ${minorSpacing * 2}`} fill="none" stroke="currentColor" strokeOpacity={minorOpacity} strokeWidth="1" />
+          {[[1, 0], [0, 1], [1, 1]].map(([x, y]) => <circle key={x + ":" + y} className="studio-grid-dot" cx={(x + 1) * minorSpacing - 1 / zoom} cy={(y + 1) * minorSpacing - 1 / zoom} r={0.65 / zoom} opacity={minorOpacity / 0.045} />)}
         </pattern>
       </defs>
       <rect {...drawingBounds} data-viewport-fill="" className="sheet-bg" onPointerDown={(event) => { if (onPlaceComponent) return; if (graphicMode) drawStart(event); else selectionStart(event); }} onPointerMove={(event) => graphicMode ? drawMove(event) : selectionMove(event)} onPointerUp={(event) => graphicMode ? drawEnd(event) : selectionEnd(event)} onPointerCancel={() => { graphicStart.current = null; pathVertices.current = []; setGraphicPreview(null); selectionGesture.current = null; setSelectionBox(null); }} />{showGrid && <><rect {...drawingBounds} data-viewport-fill="" fill="url(#free-grid)" pointerEvents="none" />{minorOpacity > 0 && <rect {...drawingBounds} data-export-exclude="" fill="url(#free-minor-grid)" pointerEvents="none" />}</>}
