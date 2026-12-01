@@ -78,7 +78,7 @@ interface Props {
   annotationMode?: boolean;
   selectedAnnotationId?: string;
   onAnnotationSelect?: (id: string) => void;
-  onAnnotationPlace?: (x: number, y: number) => void;
+  onAnnotationPlace?: (x: number, y: number, clientX: number, clientY: number) => void;
   onAnnotationMove?: (id: string, x: number, y: number) => void;
   graphicMode?: SchematicGraphicMode | null;
   selectedGraphicId?: string;
@@ -673,7 +673,7 @@ function FreeSchematic({ document, symbolStates, onPlaceComponent, placementPrev
       if (!onPlaceComponent) return; const matrix = event.currentTarget.getScreenCTM(); if (!matrix) return; event.stopPropagation(); const point = draftingPoint(new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()), true, true); onPlaceComponent(point.x, point.y); }} onPointerDownCapture={(event) => { if (onPlaceComponent && event.button === 0) { event.stopPropagation(); return; } if (isPathMode) { event.stopPropagation(); addPathVertex(event); event.currentTarget.focus(); } }} onPointerMoveCapture={(event) => { if (isPathMode) { event.stopPropagation(); previewPathVertex(event); } }} onDoubleClickCapture={(event) => { if (isPathMode) { event.stopPropagation(); finishPath(); } }} onKeyDown={(event) => { if (isPathMode && event.key === "Enter") { event.preventDefault(); finishPath(); } else if (isPathMode && event.key === "Escape") { event.preventDefault(); pathVertices.current = []; setGraphicPreview(null); } }} onClick={(event) => {
       if (!annotationMode) return;
       const matrix = event.currentTarget.getScreenCTM();
-      if (matrix) { const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()); const snapped = draftingPoint(point, true, true); onAnnotationPlace(snapped.x, snapped.y); }
+      if (matrix) { const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()); const snapped = draftingPoint(point, true, true); onAnnotationPlace(snapped.x, snapped.y, event.clientX, event.clientY); }
     }}>
       <style>{componentDraftingStyles}</style>
       <defs>

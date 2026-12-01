@@ -762,3 +762,36 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
     .lab-route-active .laboratory-view[data-controls][data-results] .lab-instrument-grid .lab-controls-panel { width: calc(50% - 16px); }
   }
 }
+
+@media screen {
+  .canvas-text-editor { position: fixed; z-index: 55; display: grid; gap: 8px; width: min(280px, calc(100vw - 16px)); padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 6px 16px #0007; }
+  .canvas-text-editor label, .canvas-text-editor textarea { display: block; width: 100%; }
+  .canvas-text-editor textarea { margin-top: 4px; resize: vertical; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+  .canvas-text-editor > div { display: flex; justify-content: flex-end; gap: 6px; }
+  .floating-studio .sheet-tabs-dock { position: absolute; z-index: 4; left: var(--studio-inset); bottom: 16px; max-width: min(35vw, 485px); background: var(--studio-glass); }
+  .sheet-tabs-dock { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); min-width: 0; }
+  .floating-studio .sheet-tabs-dock > .sheet-tabs { position: static; max-width: none; min-width: 0; border: 0; border-radius: 7px; background: transparent; box-shadow: none; }
+  .sheet-tabs-dock .sheet-tabs { flex: 1 1 auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .sheet-tabs-dock > :is(button,details) { flex-shrink: 0; }
+  .sheet-picker { position: relative; }
+  .sheet-picker summary, .studio-chrome-menu summary { list-style: none; padding: 8px; cursor: pointer; white-space: nowrap; }
+  .sheet-picker summary::-webkit-details-marker, .studio-chrome-menu summary::-webkit-details-marker { display: none; }
+  .sheet-picker > div, .studio-chrome-menu > div { position: absolute; z-index: 1; bottom: calc(100% + 6px); display: grid; gap: 4px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 16px #0007; }
+  .sheet-picker > div { right: 0; min-width: 165px; max-width: min(380px, 85vw); max-height: 48vh; overflow: auto; }
+  .sheet-picker button { text-align: left; }
+  .sheet-picker button[aria-current] { color: #22d3ee; }
+  .studio-chrome-menu { position: fixed; right: 16px; bottom: 65px; z-index: 38; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .studio-chrome-menu > div { right: 0; min-width: 215px; }
+  .studio-chrome-menu label { display: flex; gap: 6px; align-items: center; }
+  [data-hidden-chrome~="header"] > .app-header,
+  [data-hidden-chrome~="menus"] > .menu-row,
+  [data-hidden-chrome~="tools"] > .tool-row,
+  [data-hidden-chrome~="library"] .component-panel,
+  [data-hidden-chrome~="properties"] .workspace-dock,
+  [data-hidden-chrome~="sheets"] .sheet-tabs-dock,
+  [data-hidden-chrome~="hud"] > .focus-canvas-top,
+  [data-hidden-chrome~="dock"] .focus-canvas-hud,
+  .studio-viewport:has([data-hidden-chrome~="overview"]) > .studio-back { display: none; }
+  @media (max-width: 900px) { .floating-studio .sheet-tabs-dock { bottom: 72px; max-width: calc(100% - 135px); } }
+}
+@media print { .studio-chrome-menu, .canvas-text-editor, .sheet-tabs-dock { display: none; } }
