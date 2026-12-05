@@ -22,7 +22,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Verify public metadata before artifact upload
+        run: test -s dist/.well-known/hb-product.json
       - uses: actions/upload-artifact@v4
         with:
           name: electrocad-editor-build
           path: dist
+
+          include-hidden-files: true

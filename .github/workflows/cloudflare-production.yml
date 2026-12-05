@@ -24,10 +24,13 @@ jobs:
       - run: npm run build
       - name: Stamp the verified build
         run: node --input-type=module -e 'import {writeFileSync} from "node:fs"; writeFileSync("dist/release.json", JSON.stringify({sourceCommit:process.env.GITHUB_SHA}));'
+      - name: Verify public metadata before artifact upload
+        run: test -s dist/.well-known/hb-product.json
       - uses: actions/upload-artifact@v4
         with:
           name: verified-worker-assets
           path: dist
+          include-hidden-files: true
           if-no-files-found: error
   publish:
     if: github.ref == 'refs/heads/main'
@@ -47,6 +50,8 @@ jobs:
         with:
           name: verified-worker-assets
           path: dist
+      - name: Verify restored public metadata
+        run: test -s dist/.well-known/hb-product.json
       - name: Check that this release is still current
         id: revision
         env:
