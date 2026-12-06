@@ -289,3 +289,19 @@ body[data-hb-direct] #bot-launcher {
 
 .hb-company-bar{position:sticky;top:0}
 body.hb-studio-mode>#root{grid-row:2;height:100%;min-height:0;min-width:0}body.hb-studio-mode #root>.studio-viewport{position:relative;inset:auto;width:100%;height:100%;min-height:0}body.hb-studio-mode .studio-viewport .app-shell{height:calc(100% - 32px);min-height:0}body.hb-studio-mode .studio-back{top:calc(var(--hb-header-height,60px) + 5px)}body.hb-studio-mode .studio-chrome-menu{bottom:calc(var(--hb-footer-height,38px) + 12px)}body.hb-studio-mode .app-header .brand-lockup>img{display:none}.studio-product-controls{width:min(1320px,calc(100% - 40px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;color:#a8c8d6;font:700 11px system-ui;letter-spacing:.08em}.studio-product-controls select{max-width:145px;background:#102234;color:#edfaff;border:1px solid #48657e;border-radius:6px;padding:7px}.studio-overview main{padding-top:12px}
+/* The global masthead owns company identity; retain the native product and account controls. */
+body.hb-studio-mode .app-header .brand-identity{display:none}
+@media(max-width:640px){
+ body.hb-studio-mode .floating-studio>.app-header{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:7px 8px;min-height:0}
+ body.hb-studio-mode .app-header .product-brand{min-width:0}
+ body.hb-studio-mode .app-header .product-brand strong{font-size:13px}
+ body.hb-studio-mode .app-header .product-brand small{display:none}
+ body.hb-studio-mode .app-header .project-status strong{max-width:118px;font-size:10px}
+ body.hb-studio-mode .app-header .project-status .simulation-pill{font-size:9px;padding:3px 4px}
+ body.hb-studio-mode .app-header .header-utilities{grid-column:1/-1;justify-content:flex-end;gap:6px}
+ body.hb-studio-mode .floating-studio>.menu-row{gap:0;padding:2px 4px}
+ body.hb-studio-mode .menu-row summary{font-size:10px;min-height:30px;padding:5px 6px;gap:3px}
+ body.hb-studio-mode .menu-row .lab-route-link{font-size:10px;align-self:center}
+ body.hb-studio-mode .studio-viewport .floating-studio{--studio-panel-top:270px}
+}
+body.hb-studio-mode .studio-viewport .auth-panel:not(.electro-auth-lock){top:calc(var(--hb-header-height,60px) + 12px)}
