@@ -2,7 +2,7 @@ name: Notify company homepage
 on:
   # Match this name to the product's actual production deployment workflow.
   workflow_run:
-    workflows: ["Publish verified Cloudflare runtime", "Build editor artifact"]
+    workflows: ["Publish verified Cloudflare runtime"]
     types: [completed]
     branches: [main]
   release:
