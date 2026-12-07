@@ -29,13 +29,9 @@ export function StudioEntry() {
 
   return <>
     <div className="studio-overview" hidden={studio}>
-      <header className="studio-nav">
-        <a href="#" className="studio-brand">Adigun<span>ElectroCAD</span></a>
-        <div className="studio-nav-actions"><select aria-label={t.language} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>
+      <div className="studio-product-controls"><span>ADIGUNELECTROCAD · HB ELEKTRONIKER</span><select aria-label={t.language} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>
           {Object.entries(languages).map(([id, name]) => <option key={id} value={id} lang={id}>{name}</option>)}
-        </select>
-        <a className="studio-pill" href="#studio">{t.simulator} <span aria-hidden="true">→</span></a></div>
-      </header>
+        </select></div>
       <main>
         <section className="studio-hero">
           <div className="studio-copy">
