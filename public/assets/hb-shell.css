@@ -306,3 +306,6 @@ body.hb-studio-mode .app-header .brand-identity{display:none}
 }
 body.hb-studio-mode .studio-viewport .auth-panel:not(.electro-auth-lock){top:calc(var(--hb-header-height,60px) + 12px)}
 body.hb-studio-mode #root .studio-chrome-menu {position:fixed;bottom:calc(var(--hb-footer-height,38px) + 12px);max-height:calc(100dvh - var(--hb-header-height,60px) - var(--hb-footer-height,38px) - 24px);overflow:auto}
+/* This native popover belongs to the already bounded app, not the physical window. */
+body.hb-studio-mode #root .studio-chrome-menu{position:absolute!important;bottom:12px!important;overflow:visible;max-height:none}
+body.hb-studio-mode #root .studio-chrome-menu>div{max-height:calc(100dvh - var(--hb-header-height,60px) - var(--hb-footer-height,38px) - 100px);overflow:auto}
