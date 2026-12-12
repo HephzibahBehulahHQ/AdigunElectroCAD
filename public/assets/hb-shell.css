@@ -309,3 +309,63 @@ body.hb-studio-mode #root .studio-chrome-menu {position:fixed;bottom:calc(var(--
 /* This native popover belongs to the already bounded app, not the physical window. */
 body.hb-studio-mode #root .studio-chrome-menu{position:absolute!important;bottom:12px!important;overflow:visible;max-height:none}
 body.hb-studio-mode #root .studio-chrome-menu>div{max-height:calc(100dvh - var(--hb-header-height,60px) - var(--hb-footer-height,38px) - 100px);overflow:auto}
+/* Keep the educational landing fixed without changing the approved native Studio. */
+@media screen {
+  body:not([data-hb-direct]):has(#root > .studio-overview:not([hidden])) {
+    height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto;
+  }
+  body:not([data-hb-direct]):has(#root > .studio-overview:not([hidden])) > #hb-company-header { grid-row: 1; }
+  body:not([data-hb-direct]):has(#root > .studio-overview:not([hidden])) > #root { grid-row: 2; height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
+  body:not([data-hb-direct]):has(#root > .studio-overview:not([hidden])) > #hb-company-footer { grid-row: 3; }
+  #root > .studio-overview:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); height: 100%; min-height: 0; overflow: hidden; }
+  .studio-overview:not([hidden]) > main { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-block: 16px; }
+  .studio-overview:not([hidden]) .studio-product-controls { padding-block: 8px; flex-wrap: wrap; font-size: 10px; }
+  .studio-overview:not([hidden]) .studio-hero { min-height: 0; padding-block: 20px; align-items: start; gap: 25px; }
+  .studio-overview:not([hidden]) .studio-copy h1 { font-size: clamp(32px,4.6vw,64px); }
+  .studio-overview:not([hidden]) .studio-copy p { font-size: 14px; margin-block: 16px; }
+  .studio-overview:not([hidden]) .studio-guide { padding-bottom: 20px; }
+  .motor-study { padding: 18px; min-width: 0; overflow-wrap: anywhere; }
+  .motor-study h2.studio-preview-title { font-size: 16px; line-height: 1.4; margin: 0 0 12px; color: #e6f4ff; }
+  .motor-study .studio-diagram { padding: 14px 0 22px; }
+  .motor-study[data-motor-on="false"] .studio-diagram i::after { animation: none; opacity: 0; }
+  .motor-study .studio-node[data-active="true"] { background: #0a463f; border-color: #5decc5; color: #baffeb; box-shadow: 0 0 18px #42e7bd30; }
+  .motor-study-controls { display: grid; gap: 10px; }
+  .motor-study-buttons { display: flex; gap: 8px; }
+  .motor-study-controls button { border: 1px solid #50778b; border-radius: 6px; background: #122c3e; color: #e0f6ff; min-height: 36px; padding: 7px 12px; font: 600 12px system-ui,sans-serif; cursor: pointer; }
+  .motor-study-buttons button:first-child { background: #86eafb; color: #072337; border-color: #86eafb; }
+  .motor-study-buttons button:last-child { border-color: #da939d; color: #ffd1d5; }
+  .motor-study-controls label { display: flex; align-items: center; gap: 8px; color: #c1d5e6; font: 12px/1.5 system-ui,sans-serif; }
+  .motor-study-controls input { flex: none; width: 18px; height: 18px; accent-color: #75e7ed; }
+  .motor-study-controls output { display: grid; gap: 7px; border: 1px solid #496376; border-radius: 7px; padding: 10px; color: #c5d5e9; font: 12px/1.6 system-ui,sans-serif; }
+  .motor-study-controls output strong { color: #f3f5ff; font-size: 14px; }
+  .motor-study-controls output.motor-on strong { color: #88f7cf; }
+  .motor-study-controls :is(button,input):focus-visible, .motor-study summary:focus-visible { outline: 2px solid #7df2ec; outline-offset: 3px; }
+  .motor-study-explanation { margin-top: 12px; color: #c5d5e9; font-size: 12px; }
+  .motor-study-explanation summary { cursor: pointer; color: #9cecff; min-height: 28px; }
+  .motor-study > .studio-preview-note { font-size: 11px; line-height: 1.6; margin-bottom: 0; }
+}
+@media screen and (max-width:760px) {
+  .studio-overview:not([hidden]) > main { width: calc(100% - 24px); padding-top: 0; }
+  .studio-overview:not([hidden]) .studio-hero { gap: 14px; padding-block: 10px; }
+  .studio-overview:not([hidden]) .studio-copy h1 { font-size: 31px; }
+  .studio-overview:not([hidden]) .studio-copy p { font-size: 12px; margin-block: 12px; }
+  .studio-overview:not([hidden]) .studio-launch { padding: 8px 12px; font-size: 12px; }
+  .motor-study { display: grid; grid-template-columns: minmax(70px,.65fr) minmax(0,1.35fr); gap: 8px 12px; padding: 12px; }
+  .motor-study > h2 { grid-column: 1/-1; }
+  .motor-study .studio-diagram { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; padding: 0; position: sticky; top: 10px; align-self: start; }
+  .motor-study .studio-node { width: 100%; height: 52px; }
+  .motor-study .studio-diagram i { width: 2px; height: 20px; flex: none; }
+  .motor-study .studio-diagram i::after { display: none; }
+  .motor-study-controls { grid-column: 2; grid-row: 2; gap: 8px; }
+  .motor-study-buttons { gap: 5px; }
+  .motor-study-controls button { min-height: 34px; padding: 5px 7px; font-size: 10px; }
+  .motor-study-controls label { font-size: 10px; gap: 6px; }
+  .motor-study-controls output { font-size: 10px; padding: 8px; }
+  .motor-study-controls output strong { font-size: 12px; }
+  .motor-study-explanation, .motor-study > .studio-preview-note { grid-column: 1/-1; font-size: 10px; }
+}
+@media screen and (max-height:500px) and (min-width:760px) {
+  .studio-overview:not([hidden]) .studio-hero { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); }
+  .studio-overview:not([hidden]) .studio-copy h1 { font-size: 28px; }
+}
