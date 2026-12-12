@@ -47,8 +47,10 @@ async function main() {
         if (expanded) assert.equal(await page.locator('.hb-social-link:visible').count(),9);
       }
       await page.locator('.studio-guide-disclosure>summary').click();
+      await page.locator('.studio-overview>main').evaluate(e=>e.scrollTop=e.scrollHeight);
+      await page.waitForTimeout(100);
       const hit=await page.locator('.studio-guide article:last-child a').evaluate(e=>{
-        e.scrollIntoView({block:'nearest'});
+        e.scrollIntoView({block:'nearest',behavior:'instant'});
         const r=e.getBoundingClientRect(),footer=document.querySelector('#hb-company-footer').getBoundingClientRect();
         return {aboveFooter:r.bottom<=footer.top,clickable:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
       });
@@ -57,6 +59,9 @@ async function main() {
       if (width===1440) {
         await page.locator('.studio-native-preview>a').click();
         await page.locator('.projects-menu>summary').waitFor();
+        const nativeHud=await page.locator('.focus-canvas-simulation button').first().evaluate(e=>{const r=e.getBoundingClientRect(),f=document.querySelector('#hb-company-footer').getBoundingClientRect();return {aboveFooter:r.bottom<=f.top,locked:e.closest('main')?.inert,clickable:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};});
+        assert(nativeHud.aboveFooter,'Native Studio Run control must remain above the company footer');
+        if (!nativeHud.locked) assert(nativeHud.clickable,'An unlocked Studio Run control must remain clickable');
         await page.locator('#hb-company-header .hb-studio-link').click();
         await page.locator('.studio-native-preview img').waitFor();
       }
