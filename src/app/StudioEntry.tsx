@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { App } from "./App";
+import { MotorStarterStudy } from "./MotorStarterStudy";
 import { copy, languages, localeStorageKey, readLocale, type Locale } from "./localization";
 import "./studioEntry.css";
 
@@ -39,15 +40,7 @@ export function StudioEntry() {
             <p>{t.intro}</p>
             <a className="studio-launch" href="#studio">{t.launch} <span aria-hidden="true">→</span></a>
           </div>
-          <div className="studio-telemetry" aria-label={t.preview}>
-            <div className="studio-preview-title">{t.preview}</div>
-            <div className="studio-diagram" aria-hidden="true">
-              <div className="studio-node"><b>S1</b><span>START</span></div><i />
-              <div className="studio-node"><b>KM1</b><span>CONTACTOR</span></div><i />
-              <div className="studio-node"><b>M1</b><span>MOTOR</span></div>
-            </div>
-            <div className="studio-preview-note">{t.sequence}</div>
-          </div>
+          <MotorStarterStudy locale={locale} />
         </section>
         <section className="studio-guide" aria-label={t.simulator}>
           <article><h2>{t.draw}</h2><p>{t.drawText}</p><a href="#studio">{t.launch} →</a></article>
