@@ -1,9 +1,11 @@
-# Educational motor-starter landing study
+# Native Studio landing
 
-The landing stays inside the viewport with the company header and contact footer visible. Its central panel handles longer content. Native Studio layout, document state, simulation models, accounts and routing retain their existing implementation.
+The landing shows an authentic full-viewport capture of the actual native Studio after using Projects → Load into Free Sheet and manually fitting the complete drawing into the captured view. It links directly to the real Studio. It is an image, not a simulator. The separate conceptual motor-control lesson has been removed. Native project state, engine, controls and startup remain unchanged.
 
-The new lesson is an ideal Boolean seal-in control study. Press Start to latch KM1 and the motor indication. Press Stop, open the normally-closed Stop contact or remove control supply to release the latch. Restoring Stop or power does not automatically restart the indication; a new Start command is required. Reset clears only this lesson's state. The conceptual three-node signal path is not a wiring drawing or a physical motor model.
+The company contact footer expands and collapses with a keyboard-accessible button. It occupies a real grid row, and its ResizeObserver updates native layout offsets. The central landing panel has an explicit bounded height and reserved footer space; scroll only for the existing substantive guide content.
 
-The lesson does not calculate voltage, current, mechanical acceleration or protection-device behaviour. It has no hardware output and no connection to the Studio document or account backend. Its state is local to the mounted introductory view. Four existing interface languages are supported; switching language preserves the lesson state.
+Acceptance must inspect the last guide content and clickable links after scrolling, footer expansion/collapse, resize, zoom and completed animations. Merely checking document dimensions is insufficient.
 
-`motorStarterLogic.test.ts` covers valid start conditions, momentary stop, interlock loss/restoration, power loss/restoration, reset, immutable inputs and invalid energised input states. The focused browser acceptance also checks keyboard controls, responsive company chrome, explanatory disclosure and language retention. Full native Studio regression and production identity checks stay in the existing repository workflows.
+The native drawing capture is illustrative product media, not a second application and not a live simulation. The real Studio remains the place to edit and run projects. Optional help is collapsed by default; the landing image and all primary navigation fit without scrolling.
+
+`npm run verify:landing` exercises the built product at six viewport sizes, footer expansion/collapse, preserved brand navigation, native image loading, zero default scrolling, native Studio entry/return, and hit testing of the final help link. The PR workflow runs it after the build with pinned Playwright. Updated shell URLs carry content fingerprints so returning browsers request the changed local CSS/JavaScript.

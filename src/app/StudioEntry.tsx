@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { App } from "./App";
-import { MotorStarterStudy } from "./MotorStarterStudy";
 import { copy, languages, localeStorageKey, readLocale, type Locale } from "./localization";
 import "./studioEntry.css";
 
@@ -40,13 +39,16 @@ export function StudioEntry() {
             <p>{t.intro}</p>
             <a className="studio-launch" href="#studio">{t.launch} <span aria-hidden="true">→</span></a>
           </div>
-          <MotorStarterStudy locale={locale} />
+          <figure className="studio-native-preview">
+            <a href="#studio" aria-label={t.launch}><img src="/assets/studio-native-example.jpg" alt={`AdigunElectroCAD Studio — ${t.example}`} width="1600" height="1000" /></a>
+            <figcaption>AdigunElectroCAD Studio · <a href="#studio">{t.launch} →</a></figcaption>
+          </figure>
         </section>
-        <section className="studio-guide" aria-label={t.simulator}>
+        <details className="studio-guide-disclosure"><summary>{t.help} · {t.draw} · {t.runTitle}</summary><section className="studio-guide" aria-label={t.simulator}>
           <article><h2>{t.draw}</h2><p>{t.drawText}</p><a href="#studio">{t.launch} →</a></article>
           <article><h2>{t.runTitle}</h2><p>{t.runText}</p><a href="#studio">{t.launch} →</a></article>
           <article><h2>{t.example}</h2><p>{t.exampleText}</p><a href="#studio">{t.launch} →</a></article>
-        </section>
+        </section></details>
       </main>
     </div>
     {started && <div className="studio-viewport" hidden={!studio}>
