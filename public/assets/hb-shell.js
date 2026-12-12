@@ -65,7 +65,20 @@
   footer.id = "hb-company-footer";
   const footerIdentity = make("a", "hb-footer-identity", "HB · ADIGUNELECTROCAD");
   footerIdentity.href = company + "/";
-  footer.append(footerIdentity, brandNav());
+  const footerToggle = make("button", "hb-footer-toggle", "Contact & social ▾");
+  footerToggle.type = "button";
+  footerToggle.setAttribute("aria-expanded", "false");
+  footerToggle.setAttribute("aria-controls", "hb-footer-content");
+  const footerContent = make("div", "hb-footer-content");
+  footerContent.id = "hb-footer-content";
+  footerContent.hidden = true;
+  footerToggle.addEventListener("click", () => {
+    const expanded = footerToggle.getAttribute("aria-expanded") !== "true";
+    footerToggle.setAttribute("aria-expanded", String(expanded));
+    footerToggle.textContent = expanded ? "Contact & social ▴" : "Contact & social ▾";
+    footerContent.hidden = !expanded;
+  });
+  footer.append(footerIdentity, brandNav(), footerToggle, footerContent);
   const socials = make("nav", "hb-social-links");
   socials.setAttribute("aria-label", "Company contact and social links");
   for (const [label, href, icon] of links) {
@@ -78,7 +91,7 @@
     a.append(mark, make("span", "hb-social-label", label));
     socials.append(a);
   }
-  footer.append(socials);
+  footerContent.append(socials);
   document.body.prepend(header);
   document.body.append(footer);
   function route() {
