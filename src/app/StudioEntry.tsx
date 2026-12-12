@@ -1,3 +1,4 @@
+import { useInterfaceTheme } from "./useInterfaceTheme";
 import { useEffect, useState } from "react";
 import { App } from "./App";
 import { NativeStudioPreview } from "./NativeStudioPreview";
@@ -9,6 +10,7 @@ const inStudio = () => /^(#studio|#lab|#cad)$/i.test(window.location.hash);
 export function StudioEntry() {
   const [locale, setLocale] = useState(readLocale);
   const t = copy[locale];
+  const [theme, setTheme] = useInterfaceTheme();
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -32,7 +34,7 @@ export function StudioEntry() {
     <div className="studio-overview" hidden={studio}>
       <div className="studio-product-controls"><span>ADIGUNELECTROCAD · HB ELEKTRONIKER</span><select aria-label={t.language} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>
           {Object.entries(languages).map(([id, name]) => <option key={id} value={id} lang={id}>{name}</option>)}
-        </select></div>
+        </select><button className="studio-theme-toggle" type="button" aria-label={t.theme + ": " + (theme === "dark" ? t.light : t.dark)} title={t.theme} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "☀" : "☾"}</button></div>
       <main>
         <section className="studio-hero">
           <div className="studio-copy">

@@ -58,6 +58,7 @@ export const copy = {
     close: "Close",
     properties: "Properties",
     component: "Component",
+    languageCoverage: "Four navigation languages; detailed catalogue, models and some account steps retain their original wording.",
     save: "Save locally",
     export: "Export JSON",
     restore: "Restore DOL starter",
@@ -122,6 +123,7 @@ export const copy = {
     close: "Schließen",
     properties: "Eigenschaften",
     component: "Bauteil",
+    languageCoverage: "Vier Navigationssprachen; Katalog, Modelle und einige Kontoschritte behalten ihre ursprüngliche Sprache.",
     save: "Lokal speichern",
     export: "JSON exportieren",
     restore: "DOL-Starter wiederherstellen",
@@ -140,6 +142,7 @@ export const copy = {
     liveResults: "Live-Ergebnisse",
   },
   yo: {
+    languageCoverage: "Èdè mẹ́rin fún lílo ojú-ewé; kátàlọ́ọ̀gù, àwọn awoṣe àti díẹ̀ lára ìgbésẹ̀ àkọọ́lẹ̀ wà ní èdè ìpilẹ̀ṣẹ̀ wọn.",
     helpDraw: "Yan ẹ̀yà kan, kí o tẹ ibi tí o fẹ́ gbé e sí lórí àwòrán, tàbí ṣí àpẹẹrẹ láti inú Àwọn iṣẹ́. Fa ẹ̀yà láti gbé e.",
     helpWire: "Tẹ ibi ìsopọ̀ méjì láti so wọn pọ̀. Tẹ àárín wọn lórí àwòrán láti fi igun kún wáyà. Bẹ̀rẹ̀ ìfarawé tàbí ṣí Adigun BOT fún ìrànlọ́wọ́.",
     file: "Fáìlì",
@@ -204,6 +207,7 @@ export const copy = {
     liveResults: "Àbájáde lójú ẹsẹ̀",
   },
   pcm: {
+    languageCoverage: "Four languages dey for navigation; detailed catalogue, models and some account steps still use original wording.",
     helpDraw: "Pick component for dock and click drawing to put am there, or open example for Projects. Drag any part to move am and scroll to zoom.",
     helpWire: "Click two terminals to join dem. Click drawing between dem to add bend. Use Run to try the simulation or open Adigun BOT for help.",
     file: "File",

@@ -1,0 +1,39 @@
+{
+  "product": "AdigunElectroCAD",
+  "sourceRepository": "HephzibahBehulahHQ/AdigunElectroCAD",
+  "recordedSourceCommit": "ef24217809dcef3cb11a19a09ac6188d4010633d",
+  "sourceURL": "https://adigunelectrocad.hephzibahbehulah.com/#studio",
+  "template": "Siemens DOL starter \u00b7 7.5 kW",
+  "viewport": {
+    "width": 1600,
+    "height": 1000,
+    "completeViewport": true
+  },
+  "durationSeconds": 22.72,
+  "actions": "Native Projects > Load into Free Sheet; show Studio panels; fit and explicitly zoom to show all9 connected components; native Run; actual START runtime input press/release; select M1 nominal output; Pause/Stop; native local save, JSON and SVG export.",
+  "verifiedResult": "1470 rpm / 7.5 kW from the connected nominal motor model",
+  "modelBoundary": "Source-backed nominal operating-point abstraction, not electromechanical transient simulation, protection coordination, installation or safety certification.",
+  "cursor": "Event-driven visible pointer follows actual browser pointer interactions; no fabricated scene/results or stock media.",
+  "encoding": "System ffmpeg H264 yuv420p; full viewport, no crop, no stock content or fabricated scene/results; silent with English captions aligned to recorded action times.",
+  "artifacts": {
+    "video": {
+      "path": "assets/media/electrocad-native-studio-dd8589c513dd.mp4",
+      "sha256": "dd8589c513dd4259bb3c35c3e53279026db78c247000c86203a7c574fa2631ea",
+      "bytes": 1966911
+    },
+    "poster": {
+      "path": "assets/media/electrocad-native-studio-fba34f671c96.jpg",
+      "sha256": "fba34f671c96e0f5a3106327a080de586120f070ad40b8a8cc8ee5db9edd6490",
+      "bytes": 205820
+    },
+    "captions": {
+      "path": "assets/media/electrocad-native-studio-2e3452a8d933.en.vtt",
+      "sha256": "2e3452a8d9335f8e99c2a4a8005feac978bea6760cdc787a9ffc7dfaf3ff48f0",
+      "bytes": 711
+    }
+  },
+  "exportEvidence": {
+    "projectSha256": "92718639f623e1c3cd01113ae908f81c7a1807e9f38eecfdb1c15241225a5872",
+    "svgSha256": "b7d87c743660e61d9aa3172daa09e919eb46fda867feb6d9c1179f887e61b5df"
+  }
+}
