@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { App } from "./App";
+import { NativeStudioPreview } from "./NativeStudioPreview";
 import { copy, languages, localeStorageKey, readLocale, type Locale } from "./localization";
 import "./studioEntry.css";
 
@@ -35,14 +36,11 @@ export function StudioEntry() {
       <main>
         <section className="studio-hero">
           <div className="studio-copy">
-            <h1>{t.hero}<br /><span>{t.response}</span></h1>
+            <h1>{t.hero}<br />{" "}<span>{t.response}</span></h1>
             <p>{t.intro}</p>
             <a className="studio-launch" href="#studio">{t.launch} <span aria-hidden="true">→</span></a>
           </div>
-          <figure className="studio-native-preview">
-            <a href="#studio" aria-label={t.launch}><img src="/assets/studio-native-example.jpg" alt={`AdigunElectroCAD Studio — ${t.example}`} width="1600" height="1000" /></a>
-            <figcaption>AdigunElectroCAD Studio · <a href="#studio">{t.launch} →</a></figcaption>
-          </figure>
+          <NativeStudioPreview locale={locale} active={!studio} />
         </section>
         <details className="studio-guide-disclosure"><summary>{t.help} · {t.draw} · {t.runTitle}</summary><section className="studio-guide" aria-label={t.simulator}>
           <article><h2>{t.draw}</h2><p>{t.drawText}</p><a href="#studio">{t.launch} →</a></article>
