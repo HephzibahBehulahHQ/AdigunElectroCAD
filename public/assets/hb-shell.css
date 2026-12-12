@@ -445,3 +445,43 @@ body.hb-studio-mode #root .studio-chrome-menu>div{max-height:calc(100dvh - var(-
     .studio-overview:not([hidden]) .studio-copy { display:none; }
   }
 }
+
+/* Shared operating palette; native renderer/models and geometry stay intact. */
+.studio-product-controls .studio-theme-toggle{min-width:32px;min-height:32px;padding:4px 8px;border:1px solid #48657e;border-radius:6px;color:#edfaff;background:#102234;font-size:16px;flex:none}
+:root[data-theme="light"] .studio-overview{color:#13233b;background:radial-gradient(ellipse at 75% 18%,#e0e9fb,transparent 48%),#f4f8fc}
+:root[data-theme="light"] .studio-copy h1 span{color:#086a80}
+:root[data-theme="light"] .studio-copy p,:root[data-theme="light"] .studio-guide p,:root[data-theme="light"] .studio-product-controls{color:#40536b}
+:root[data-theme="light"] .studio-product-controls :is(select,.studio-theme-toggle){background:#fff;color:#13233b;border-color:#96adbe}
+:root[data-theme="light"] .native-studio-preview{background:#edf4fa;border-color:#96adbe}
+:root[data-theme="light"] .native-studio-preview>header,:root[data-theme="light"] .native-preview-results{color:#075b70}
+:root[data-theme="light"] .native-studio-preview>small{color:#40536b}
+:root[data-theme="light"] .native-preview-canvas{background:#f9fbff}
+:root[data-theme="light"] .studio-guide-disclosure{color:#23435e}
+:root[data-theme="light"] .studio-guide article{background:#fff;border-color:#96adbe}
+:root[data-theme="light"] .studio-guide h2,:root[data-theme="light"] .studio-guide a{color:#075b70}
+
+/* Bound the existing native chrome in short landscape; retain all commands and panel state. */
+@media(max-height:450px) and (max-width:1000px){
+ body.hb-studio-mode #root>.studio-viewport{overflow:clip}
+ body.hb-studio-mode .studio-viewport .app-shell.floating-studio{height:100%;min-height:0;gap:2px;overflow:clip;--studio-panel-top:154px}
+ body.hb-studio-mode .floating-studio>.app-header{display:flex;align-items:center;gap:6px;min-height:38px;margin-top:3px;padding:3px 6px}
+ body.hb-studio-mode .app-header .brand-lockup{min-width:0;flex:1}
+ body.hb-studio-mode .app-header .project-status,body.hb-studio-mode .app-header .header-saved{display:none}
+ body.hb-studio-mode .app-header .product-brand strong{font-size:11px}
+ body.hb-studio-mode .app-header .product-brand small{display:none}
+ body.hb-studio-mode .app-header .header-utilities{gap:4px;flex:none;justify-content:flex-end}
+ body.hb-studio-mode .header-utilities .utility-icon{width:32px;height:32px;min-height:32px;flex-basis:32px;padding:4px}
+ body.hb-studio-mode .floating-studio>.menu-row{gap:0;padding:0 2px}
+ body.hb-studio-mode .menu-row summary{font-size:9px;min-height:26px;padding:3px}
+ body.hb-studio-mode .menu-row .lab-route-link{font-size:9px;padding:3px}
+ body.hb-studio-mode .floating-studio>.tool-row{gap:3px;padding:2px}
+ body.hb-studio-mode .tool-row button{font-size:9px;min-width:26px;min-height:28px;padding:3px 4px}
+ body.hb-studio-mode .floating-studio>.focus-canvas-top{min-height:30px;flex:none}
+ body.hb-studio-mode .focus-canvas-telemetry span{font-size:9px;padding:2px 4px}
+ body.hb-studio-mode .floating-studio>.workspace>.panel{bottom:8px;min-height:0;overflow:hidden}
+ body.hb-studio-mode .floating-studio>footer{max-height:24px;min-height:0;overflow:auto;display:block;flex:none;padding:2px 4px}
+ body.hb-studio-mode .floating-studio>footer span{margin-right:8px}
+}
+@media(max-height:450px) and (max-width:1000px){
+ body.hb-studio-mode .floating-studio>.menu-row>details>.menu-popover{max-height:max(64px,calc(100dvh - var(--hb-header-height,49px) - var(--hb-footer-height,39px) - 96px));overflow:auto}
+}

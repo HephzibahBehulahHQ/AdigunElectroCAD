@@ -1,3 +1,4 @@
+import { useInterfaceTheme } from "./useInterfaceTheme";
 import { automaticWireBends, newWireRoute, wireRouteObstacles } from "../cad/automaticWireRoute";
 import { copyComponentSelection, pasteComponentSelection, type ComponentClipboard } from "../cad/documentOps";
 import { displayTerminalLabel } from "../electrical/terminalLabels";
@@ -146,7 +147,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [componentPanelOpen, setComponentPanelOpen] = useState(initialPanels[0]);
   const [rightPanelOpen, setRightPanelOpen] = useState(initialPanels[1]);
   const [search, setSearch] = useState("");
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useInterfaceTheme();
 
   const [dirty, setDirty] = useState(false);
   const [botOpen, setBotOpen] = useState(false);
@@ -2762,7 +2763,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
       {reportsOpen && <ProjectReports projectName={project.name} sheetName={activeSheet.name} sheetReport={report} projectReport={projectReport} simulationReportFor={simulationReportFor} onExport={exportReport} onClose={() => setReportsOpen(false)} />}
 
-      <footer><span>© {new Date().getFullYear()} Hephzibah Behulah</span><span>HB Elektroniker · AdigunElectroCAD</span><span role="status" aria-atomic="true">{notice}</span><span>Languages in this foundation: English, German. Yoruba and Nigerian Pidgin await reviewed translations.</span></footer>
+      <footer><span>© {new Date().getFullYear()} Hephzibah Behulah</span><span>HB Elektroniker · AdigunElectroCAD</span><span role="status" aria-atomic="true">{notice}</span><span>{t.languageCoverage}</span></footer>
     </main>
     {helpOpen && <dialog ref={helpDialog} className="studio-help" aria-labelledby="studio-help-title" onClose={() => setHelpOpen(false)}>
       <h2 id="studio-help-title">AdigunElectroCAD · {t.help}</h2>
