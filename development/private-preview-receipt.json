@@ -1,0 +1,45 @@
+{
+  "product": "AdigunElectroCAD",
+  "repository": "HephzibahBehulahHQ/AdigunElectroCAD",
+  "productionChanged": false,
+  "draftPR": "https://github.com/HephzibahBehulahHQ/AdigunElectroCAD/pull/985",
+  "sourceCommit": "c5ff793de051fd0daafd00e034825f48220fbcb3",
+  "packageCommit": "c63eb0ec0e36dcaf23846c2e741829d45fbd5595",
+  "projectId": "appgprj_6b246ab491ac819183a997cedce57679",
+  "deploymentId": "appgdep_6b246f1a4b808191bced5c89d2b78aec",
+  "status": "succeeded",
+  "url": "https://adigunelectrocad-native-preview-20261217.balancedgnat256.chatgpt.site",
+  "publishedAt": "2026-12-17T23:24:22.728911+00:00",
+  "access": "owner-only; confirmed via Sites current role/policy",
+  "localChecks": {
+    "fullTests": "110files/11442tests passed",
+    "build": "passed",
+    "nativeBrowser": "four languages on desktop and phone, landscape layout/reduced motion",
+    "externalOriginsBlocked": true
+  },
+  "remoteVerification": "Actual owner-authorized Site responses fetched with normal-CA curl; UI actions/browser proof, no native account/session injected.",
+  "remoteEvidence": "electrocad-private-verification.json",
+  "independence": "All runtime source/media/font/licences live in product repo; optional outbound navigation only.",
+  "limitations": [
+    "Real-account save/reopen and cross-user cloud privacy not certified",
+    "Original Studio auth guard unchanged and verified inert when unauthenticated",
+    "Nominal motor model, no installation/protection/transient certification"
+  ],
+  "ci": {
+    "sourceCommit": "c5ff793de051fd0daafd00e034825f48220fbcb3",
+    "verify": [
+      {
+        "run": 50182493947,
+        "status": "success"
+      },
+      {
+        "run": 50182507962,
+        "status": "success"
+      }
+    ],
+    "codeql": {
+      "run": 50182494053,
+      "status": "success"
+    }
+  }
+}
