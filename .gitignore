@@ -21,3 +21,6 @@ dist/
 
 .DS_Store
 Thumbs.db
+
+# Owner-only Site packaging is isolated from the production feature branch.
+.openai/
