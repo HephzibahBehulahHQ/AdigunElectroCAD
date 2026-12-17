@@ -1,0 +1,114 @@
+{
+  "checkedAt": "2026-12-17T23:38:47.678Z",
+  "scope": "Additive licensed automation movie; approved default, previous scene assets, layout and native engine preserved",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "de",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "yo",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "pcm",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "lang": "en",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "lang": "de",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "lang": "yo",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "lang": "pcm",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "lang": "en",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "lang": "de",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "lang": "yo",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "lang": "pcm",
+      "actual1920x1080Playback": true,
+      "framesAdvance": true,
+      "attribution": true,
+      "existingControls": true
+    }
+  ]
+}

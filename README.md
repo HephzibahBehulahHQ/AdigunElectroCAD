@@ -2,9 +2,9 @@
 
 Electrical CAD and industrial circuit simulation by HB Elektroniker. [Open the overview](https://adigunelectrocad.hephzibahbehulah.com/) or [launch Studio](https://adigunelectrocad.hephzibahbehulah.com/#studio).
 
-## Cinematic landing candidate
+## Cinematic entrance
 
-The draft cinematic entrance follows the approved clean layout with all details behind icon controls. Its real motor-starter experiment and footage belong to this repository; it has no runtime dependency on another product. Production remains unchanged until review and merge. See [preview scope and verification](development/cinematic-preview.md).
+The cinematic entrance follows the approved clean layout with all details behind icon controls. Its real motor-starter experiment and footage belong to this repository; it has no runtime dependency on another product. The deployed `/release.json` identifies the actual public revision. See [preview scope and verification](development/cinematic-preview.md).
 
 ## Production baseline
 

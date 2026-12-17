@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "product": "AdigunElectroCAD",
+  "instruction": "Canonical13gate record remains strict. Owner authorizes only the separately fingerprinted frontend/media increment; pending scopes are not certified or silently passed.",
+  "gates": [
+    {
+      "id": "cinematic-clean",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "educational-product-truth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "native-learning",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "functional-controls",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "native-studio-data",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "four-languages-themes",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "standalone-files-build",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "backend-ownership",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "privacy-auth",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "licensed-media",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "responsive-accessibility-motion",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "free-services",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    },
+    {
+      "id": "interactive-owner-review",
+      "status": "pending",
+      "verification": "mixed",
+      "note": "Pending complete gate certification. Scoped frontend checks and owner preview review are recorded in development/cinematic-preview.md; they do not establish live-account, backend or cross-user service outcomes.",
+      "evidence": [
+        "development/cinematic-preview.md",
+        "development/cinematic-native-evidence.json",
+        "development/additive-scenes-evidence.json"
+      ]
+    }
+  ],
+  "postRelease": {
+    "status": "pending",
+    "requiredEvidence": "Exact deployed source revision, existing publisher result and actual public route/core behavior; record only after release."
+  }
+}

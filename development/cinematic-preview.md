@@ -24,3 +24,15 @@ Aerial footage is licensed CC BY3.0 by Life with Neil, with attribution/source/m
 - Layout and native study captures are actual browser screenshots, not generated visual evidence.
 
 This review does not certify real-account save/reopen, cross-user cloud privacy, provider routing, installation safety, protection coordination or electromechanical transients. The original account lifecycle and editor access guard are unchanged. No SPs release exception has been copied.
+
+## Additional automation movie
+
+The industrial pick-and-place scene is an extra selectable background, not a replacement. The approved city default, existing city/native videos and all layout/style bytes are retained. The source is actual1920×1080 Stäubli TP80 documentary footage by no_kids_for_dads, CC BY3.0; a silent14-second excerpt from2–16s is independently bundled in both formats with a local poster. Source/licence/modifications are recorded in the existing info panel and media provenance. It does not imply this product controls that actual equipment or any manufacturer endorsement. Scene selection and attribution are translated in all four landing languages.
+
+`verify-additive-scenes.mjs` verifies preserved asset/style hashes, fresh city default, new scene playback dimensions and advancing time, pause/play, existing action hit targets, explicit preference persistence, original scene re-selection, and attribution across four languages and three viewports with outside runtime origins blocked.
+
+## Owner-reviewed frontend release scope
+
+The owner approved this ElectroCAD entrance/features and expressly authorized additional related movies while preserving the approved defaults and all existing films. The canonical product13gate validator remains unchanged and pending gates remain pending. A separate ElectroCAD-only owner-reviewed record permits only the exact fingerprinted frontend/media candidate, with an exact source inventory and exact pending set. It rejects another product, source drift, nonlocal paths or changed/unexpected pending outcomes. No SPs authorization is reused. The production publisher validates both the strict records and the specifically reviewed frontend scope; it does not claim the canonical gate passed.
+
+Original account/API/service, schemas, Studio, native engineering engine and save behavior are unchanged by this increment. Existing account-worker tests run separately and are source-level tests, not live service certification. Real-account save/reopen, cross-user cloud privacy and provider lifecycle review remain unexecuted and are explicitly pending.

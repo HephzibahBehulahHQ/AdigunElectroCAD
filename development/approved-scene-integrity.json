@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "c5ff793de051fd0daafd00e034825f48220fbcb3",
+  "defaultScene": "city",
+  "files": [
+    {
+      "path": "public/assets/cinema/chicago-aerial.mp4",
+      "sha256": "c3a20e4d212650a80eb6d07a8c740cd037aaf5fe9f14d5aaa6063af7e785aeef"
+    },
+    {
+      "path": "public/assets/cinema/chicago-aerial.webm",
+      "sha256": "6879d17b4c9fabfe4449eee8135c4e9ee0a826dec5d426222eaa9fd08ccb0f72"
+    },
+    {
+      "path": "public/assets/cinema/chicago-aerial.jpg",
+      "sha256": "393e51569a3900c7aabd7dfdde6c6ed126315ae87a91631cf5decc804e633326"
+    },
+    {
+      "path": "public/assets/cinema/electrocad-native-studio.webm",
+      "sha256": "cd47e0d53a94add9a4017b3cad062c6b2c54c951fda730a3f5357545d50edb1a"
+    },
+    {
+      "path": "public/assets/media/electrocad-native-studio-dd8589c513dd.mp4",
+      "sha256": "dd8589c513dd4259bb3c35c3e53279026db78c247000c86203a7c574fa2631ea"
+    },
+    {
+      "path": "public/assets/media/electrocad-native-studio-fba34f671c96.jpg",
+      "sha256": "fba34f671c96e0f5a3106327a080de586120f070ad40b8a8cc8ee5db9edd6490"
+    },
+    {
+      "path": "public/assets/media/electrocad-native-studio-2e3452a8d933.en.vtt",
+      "sha256": "2e3452a8d9335f8e99c2a4a8005feac978bea6760cdc787a9ffc7dfaf3ff48f0"
+    },
+    {
+      "path": "src/app/cinematicLanding.css",
+      "sha256": "ad1ffc8eaafa3321e03754242faef5552ee898f5dfbc93318c686a3047939607"
+    }
+  ]
+}
