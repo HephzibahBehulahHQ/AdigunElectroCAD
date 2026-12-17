@@ -1,0 +1,164 @@
+{
+  "checkedAt": "2026-12-17T23:47:48.186Z",
+  "source": "cde848119037f58058e954420d081ed71294b174",
+  "approvedPrivatePackage": "c63eb0ec0e36dcaf23846c2e741829d45fbd5595",
+  "allApprovedBuildBytesEqual": true,
+  "files": [
+    {
+      "path": "dist/.well-known/hb-product.json",
+      "sha256": "e72772578d3b47e2928cba77361c5d077a28814e87c09ec8372e0f675fa55469"
+    },
+    {
+      "path": "dist/CNAME",
+      "sha256": "c25fbd9d3da74e0f4fb12230414fa4e146434a2e85b48e2749c5d4d69b3f3b0f"
+    },
+    {
+      "path": "dist/assets/cinema/chicago-aerial.jpg",
+      "sha256": "393e51569a3900c7aabd7dfdde6c6ed126315ae87a91631cf5decc804e633326"
+    },
+    {
+      "path": "dist/assets/cinema/chicago-aerial.mp4",
+      "sha256": "c3a20e4d212650a80eb6d07a8c740cd037aaf5fe9f14d5aaa6063af7e785aeef"
+    },
+    {
+      "path": "dist/assets/cinema/chicago-aerial.webm",
+      "sha256": "6879d17b4c9fabfe4449eee8135c4e9ee0a826dec5d426222eaa9fd08ccb0f72"
+    },
+    {
+      "path": "dist/assets/cinema/electrocad-native-studio.webm",
+      "sha256": "cd47e0d53a94add9a4017b3cad062c6b2c54c951fda730a3f5357545d50edb1a"
+    },
+    {
+      "path": "dist/assets/cinema/provenance.json",
+      "sha256": "efad94d890f61ff894e8231f3b9f07fe68c3dfebdf333d3c180c0165f4217789"
+    },
+    {
+      "path": "dist/assets/fonts/Rajdhani-OFL.txt",
+      "sha256": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f"
+    },
+    {
+      "path": "dist/assets/fonts/Rajdhani-SemiBold.ttf",
+      "sha256": "94bbd25a18ca665999feb05a537de9fd2b860dcfb78bbe9ca00270825bf235da"
+    },
+    {
+      "path": "dist/assets/hb-official.jpg",
+      "sha256": "409c401be5189b80593797cbaf00a3a42a91ab8c0645e3648ff91205b47d4c95"
+    },
+    {
+      "path": "dist/assets/hb-shell.css",
+      "sha256": "2860debcbc7dc4bdc19dacb78b884f18ec4ae43ba51aa68be5f80e11d8ccbae3"
+    },
+    {
+      "path": "dist/assets/hb-shell.js",
+      "sha256": "76cd130290a8a00bcb0bde28849dc548cc687b5c188ecce55b3d6047ae537cf1"
+    },
+    {
+      "path": "dist/assets/hephzibah-behulah-official.jpg",
+      "sha256": "409c401be5189b80593797cbaf00a3a42a91ab8c0645e3648ff91205b47d4c95"
+    },
+    {
+      "path": "dist/assets/index-BfWdfSP1.css",
+      "sha256": "1405ade00e248686678d7e32fec59a0fe3965400cf166c3873d6f096f92e23cd"
+    },
+    {
+      "path": "dist/assets/index-D0IBu_I7.js",
+      "sha256": "2d598b0891f6c1181b67c9542abec7efbe96f56341e88e18370020086eaa89ca"
+    },
+    {
+      "path": "dist/assets/media/electrocad-native-studio-2e3452a8d933.en.vtt",
+      "sha256": "2e3452a8d9335f8e99c2a4a8005feac978bea6760cdc787a9ffc7dfaf3ff48f0"
+    },
+    {
+      "path": "dist/assets/media/electrocad-native-studio-dd8589c513dd.mp4",
+      "sha256": "dd8589c513dd4259bb3c35c3e53279026db78c247000c86203a7c574fa2631ea"
+    },
+    {
+      "path": "dist/assets/media/electrocad-native-studio-fba34f671c96.jpg",
+      "sha256": "fba34f671c96e0f5a3106327a080de586120f070ad40b8a8cc8ee5db9edd6490"
+    },
+    {
+      "path": "dist/assets/media/electrocad-native-studio-provenance.json",
+      "sha256": "743cf554de6a625972afb4c215e165d369f3285d8f6c1102c5756e86b72bccfc"
+    },
+    {
+      "path": "dist/assets/studio-native-example.jpg",
+      "sha256": "c065ad8b71309aaa1925253d01d7bbd1c61f27f295746f4b99cd1d6570b39679"
+    },
+    {
+      "path": "dist/examples/bodine-0044-mounting-face.json",
+      "sha256": "184064e3e6bca7c2bc2f5e922a395dee914b3f93bed7c0af53a19c3ccb77b590"
+    },
+    {
+      "path": "dist/examples/control-panel-faceplate-cut-plan.json",
+      "sha256": "23a0515e697b3d27bb0398c07fbf100493767eb401a72923bdbf48cbdec3a070"
+    },
+    {
+      "path": "dist/examples/festo-vovg-coil-test.json",
+      "sha256": "53f6951f8c6c2839585e04c7a589cadb8126d567ad7324ae1b30459646d88c85"
+    },
+    {
+      "path": "dist/examples/finder-3851-changeover-panel.json",
+      "sha256": "512e1310cbe3442f69b59ac3b7b2cd4c8ced5d25795311e63ceec522c3a7d35f"
+    },
+    {
+      "path": "dist/examples/hbk-z6-mounting-comparison.json",
+      "sha256": "9f61bcf1a93fc6204ffe6db97ba0db8611ce2062dcec12a5bfb4256000e9d63f"
+    },
+    {
+      "path": "dist/examples/hydraulic-pump-cylinder-relief.json",
+      "sha256": "554c45c4db60fb1fa040cf3ca4d8cbe727ded0dcd60a71eaa979a610aaf9176f"
+    },
+    {
+      "path": "dist/examples/omron-e2e-detection.json",
+      "sha256": "9dc12aa8d70fa239f6a20e91ad9ac86b32e2e2eee25aee8df564e23d8b10f29e"
+    },
+    {
+      "path": "dist/examples/omron-e6b2-engineering-drawing.json",
+      "sha256": "eebb56ac9268ab0aa212815e9de325dc3c2d3e8d8d0c54a8dac818eae3b1cde1"
+    },
+    {
+      "path": "dist/examples/phoenix-m12-housing-and-pinout.json",
+      "sha256": "f826de124baa5a310aa336203f59d357f6b910b1edb9590a133c5303bc5c1a06"
+    },
+    {
+      "path": "dist/examples/phoenix-pttb-two-level-pilot.json",
+      "sha256": "39c631e33d7e601f1e0ccb6ab526990a2df65b828ddff8e096f7e53c08869099"
+    },
+    {
+      "path": "dist/examples/pnoz-cross-sheet-reset.json",
+      "sha256": "db41e0a8f4b8793ca76679a10e3b19361135833be4682920d02d1c98de14b5c6"
+    },
+    {
+      "path": "dist/examples/rittal-ax-panel-hardware.json",
+      "sha256": "d80b79aed65c50e1e15ae20a2a730c88f06328eba27856c5edd545d24abccef0"
+    },
+    {
+      "path": "dist/examples/sentron-4ac3716-pilot-panel.json",
+      "sha256": "9d3f9e8fdf6f5fa0a5d4b4ed3cc9efc6f4c7df03352505622f5f8494fddf1e71"
+    },
+    {
+      "path": "dist/examples/siemens-dol-starter-panel.json",
+      "sha256": "b1b7c63d6fc3eec1bb7268e0b20a801f1b6a86652111ffa4dd98f8c33dce0438"
+    },
+    {
+      "path": "dist/examples/siemens-six-lead-winding-connections.json",
+      "sha256": "66901dcd654144c3ab0f55f16e7837b90070e612b1e308426088e6b3384697a7"
+    },
+    {
+      "path": "dist/examples/siemens-sm1223-input-wiring.json",
+      "sha256": "f7e51107cf9368b34ed093ea35c7d9fd011dfa10be921603f51c8db8f84554ec"
+    },
+    {
+      "path": "dist/examples/sitop-psu100c-pilot-panel.json",
+      "sha256": "f24adf9f78fe881e6483d8b8b36d665679a04950c68627b5997132e1f80124a7"
+    },
+    {
+      "path": "dist/index.html",
+      "sha256": "2ec69d12dd6689e56684a07e4e3720a5dfbf2f960bf2f5f9b0555ec882b84936"
+    },
+    {
+      "path": "dist/runtime-config.js",
+      "sha256": "6f7099e4ec66af7b1f063647ed9e3903a9912153da9ceea02af14873409f612b"
+    }
+  ]
+}

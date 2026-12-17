@@ -1,0 +1,53 @@
+{
+  "product": "AdigunElectroCAD",
+  "repository": "HephzibahBehulahHQ/AdigunElectroCAD",
+  "url": "https://adigunelectrocad.hephzibahbehulah.com/",
+  "pullRequest": "https://github.com/HephzibahBehulahHQ/AdigunElectroCAD/pull/985",
+  "testedSourceCommit": "cde848119037f58058e954420d081ed71294b174",
+  "mergeCommit": "7fa886c1c7217ff70374d2ce7bcee2bc6c377f5b",
+  "publisher": {
+    "run": 50186766416,
+    "conclusion": "success",
+    "liveWorkerIdentityAndAccountRoutingCheck": "passed"
+  },
+  "requiredChecks": {
+    "verify": [
+      50186273455,
+      50186279076
+    ],
+    "codeql": 50186274400,
+    "all": "success"
+  },
+  "approvedPrivatePackage": "c63eb0ec0e36dcaf23846c2e741829d45fbd5595",
+  "publicVerification": {
+    "files": 39,
+    "allApprovedBuildBytesMatch": true,
+    "desktop": "1440x900 passed",
+    "phone": "320x568 passed",
+    "native": "Actual source-backed motor sequence/search/media/brand links/native Studio and return passed",
+    "transport": "Actual HTTPS with normal CA validation; no fixtures, native account/session injection, or TLS bypass"
+  },
+  "preservation": {
+    "default": "city",
+    "scenes": [
+      "city",
+      "native"
+    ],
+    "allApprovedRuntimeAndMediaBytesUnchanged": true,
+    "newFilmsIncluded": false,
+    "originalStudioAuthBackendUnchanged": true
+  },
+  "canonicalReleaseGatePassed": false,
+  "ownerReviewedFrontendOnlyRelease": true,
+  "pendingScopesRemainUncertified": [
+    "Real-account save/reopen",
+    "Cross-user cloud privacy",
+    "Backend/provider lifecycle",
+    "Other pending canonical manual/account/hardware outcomes"
+  ],
+  "evidence": [
+    "public-live-files.json",
+    "public-live-ui.json",
+    "public-approved-build-equivalence.json"
+  ]
+}
