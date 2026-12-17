@@ -6,6 +6,8 @@ This is a draft landing change in this product's repository. Production is uncha
 
 The learning icon mounts this product's existing `NativeStudioPreview`, `Schematic`, source-backed DOL template and native circuit engine. It does not imitate another product. Start/stop, separate motor/control supplies, overload trip/reset, drawing pan/zoom and fit remain real native operations. The practice runtime is isolated from saved Studio projects. The existing native Studio film and captions are available through the film icon. Search opens the appropriate native learning study. Original guidance is retained in the info panel.
 
+Both city and native recordings include locally bundled VP9/WebM playback, with MP4 fallback. This supports browsers whose bundled Chromium build lacks H264 decoding.
+
 The settings icon selects English, German, Yorùbá or Nigerian Pidgin, the original interface theme, and either locally bundled aerial footage or this product's existing native Studio recording. Background movement pauses on Studio entry, hidden documents or an explicit pause action; reduced-motion users begin paused. Dialogs use native focus containment, Escape and a close button, returning focus to the opener.
 
 ## Repository independence

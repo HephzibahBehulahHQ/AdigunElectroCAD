@@ -1,1 +1,53 @@
-{"product":"AdigunElectroCAD","bundledLocally":true,"media":[{"files":["chicago-aerial.mp4","chicago-aerial.jpg"],"creator":"Life with Neil","source":"https://commons.wikimedia.org/wiki/File:EVERY_ANGLE_OF_DOWNTOWN_CHICAGO_CAPTURED_BY_DRONE!.webm","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0/","changes":"11.98-second excerpt resized to1920x1080, audio excluded; local poster extracted.","purpose":"Cinematic scenery, not a representation of a circuit or simulation."}],"font":{"file":"../fonts/Rajdhani-SemiBold.ttf","license":"SIL OFL 1.1","licenseFile":"../fonts/Rajdhani-OFL.txt"},"nativeFilm":"../media/electrocad-native-studio-provenance.json","independence":"All code and asset bytes live in this product repository. No runtime requests to another owned product supply this landing or native experiment."}
+{
+  "product": "AdigunElectroCAD",
+  "bundledLocally": true,
+  "media": [
+    {
+      "files": [
+        "chicago-aerial.mp4",
+        "chicago-aerial.jpg",
+        "chicago-aerial.webm"
+      ],
+      "creator": "Life with Neil",
+      "source": "https://commons.wikimedia.org/wiki/File:EVERY_ANGLE_OF_DOWNTOWN_CHICAGO_CAPTURED_BY_DRONE!.webm",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "changes": "11.98-second excerpt resized to1920x1080, audio excluded; local poster extracted. Browser-compatible VP9/WebM transcode bundled locally.",
+      "purpose": "Cinematic scenery, not a representation of a circuit or simulation."
+    }
+  ],
+  "font": {
+    "file": "../fonts/Rajdhani-SemiBold.ttf",
+    "license": "SIL OFL 1.1",
+    "licenseFile": "../fonts/Rajdhani-OFL.txt"
+  },
+  "nativeFilm": "../media/electrocad-native-studio-provenance.json",
+  "independence": "All code and asset bytes live in this product repository. No runtime requests to another owned product supply this landing or native experiment.",
+  "nativeWebM": {
+    "file": "electrocad-native-studio.webm",
+    "source": "../media/electrocad-native-studio-dd8589c513dd.mp4",
+    "changes": "Browser-compatible VP9/WebM transcode, original dimensions and timeline retained; no fabricated output."
+  },
+  "integrity": [
+    {
+      "file": "chicago-aerial.mp4",
+      "bytes": 5083318,
+      "sha256": "c3a20e4d212650a80eb6d07a8c740cd037aaf5fe9f14d5aaa6063af7e785aeef"
+    },
+    {
+      "file": "chicago-aerial.webm",
+      "bytes": 7262407,
+      "sha256": "6879d17b4c9fabfe4449eee8135c4e9ee0a826dec5d426222eaa9fd08ccb0f72"
+    },
+    {
+      "file": "chicago-aerial.jpg",
+      "bytes": 227202,
+      "sha256": "393e51569a3900c7aabd7dfdde6c6ed126315ae87a91631cf5decc804e633326"
+    },
+    {
+      "file": "electrocad-native-studio.webm",
+      "bytes": 3420442,
+      "sha256": "cd47e0d53a94add9a4017b3cad062c6b2c54c951fda730a3f5357545d50edb1a"
+    }
+  ]
+}
