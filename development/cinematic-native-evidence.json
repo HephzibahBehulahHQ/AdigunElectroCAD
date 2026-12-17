@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-12-17T23:22:06.374Z",
+  "scope": "Actual native product experiment, cinematic landing controls and unchanged original Studio entry; no real-account/backend or cross-user certification",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "layout": true,
+      "topEntryAndReturn": true,
+      "errors": [],
+      "outsideRuntimeRequests": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "layout": true,
+      "topEntryAndReturn": true,
+      "errors": [],
+      "outsideRuntimeRequests": []
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "layout": true,
+      "topEntryAndReturn": true,
+      "errors": [],
+      "outsideRuntimeRequests": []
+    }
+  ],
+  "languages": [
+    {
+      "viewport": "1440x900",
+      "lang": "en",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    },
+    {
+      "viewport": "1440x900",
+      "lang": "de",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    },
+    {
+      "viewport": "1440x900",
+      "lang": "yo",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    },
+    {
+      "viewport": "1440x900",
+      "lang": "pcm",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    },
+    {
+      "viewport": "320x568",
+      "lang": "en",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    },
+    {
+      "viewport": "320x568",
+      "lang": "de",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    },
+    {
+      "viewport": "320x568",
+      "lang": "yo",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    },
+    {
+      "viewport": "320x568",
+      "lang": "pcm",
+      "nativeMotorSequence": true,
+      "search": true,
+      "closeAndFocus": true
+    }
+  ]
+}

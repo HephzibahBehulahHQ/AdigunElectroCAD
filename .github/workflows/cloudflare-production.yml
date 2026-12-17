@@ -20,6 +20,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Validate strict gate records and exact owner-reviewed frontend scope
+        run: |
+          node scripts/product-release-gate.mjs --report
+          node scripts/owner-reviewed-frontend-release.mjs
+      - run: node --test tests/product-account-worker.test.mjs tests/owner-reviewed-frontend-release.test.mjs
       - run: npm test
       - run: npm run build
       - name: Stamp the verified build
