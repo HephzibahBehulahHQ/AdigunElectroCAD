@@ -25,6 +25,16 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Verify native account and workspace using controlled services
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 3108 --strictPort > "$RUNNER_TEMP/electrocad-account-server.log" 2>&1 &
+          account_server_pid=$!
+          trap 'kill "$account_server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3108/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/test-account-workspace.cjs
       - run: npm run verify:landing
       # Keep the exact-source gate mandatory while collecting native review evidence first.
       - run: node scripts/owner-reviewed-frontend-release.mjs

@@ -295,7 +295,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [offerGuestDraft,setOfferGuestDraft]=useState(false);
   const [authReady,setAuthReady]=useState(false);
   useEffect(() => {
-    if(!authReady || authUser)return;
+    if(!authReady || authUser || authSubmitting.current || codeSent)return;
     let current = true;
     const version=authRequestVersion.current;
     void accountRequest({step:"status"}).then(result => {
@@ -304,7 +304,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       }
     }).catch(() => { /* An unavailable service grants no access. */ });
     return () => {current = false;};
-  }, [authReady]);
+  }, [authReady, authOpen, locked]);
 
   const retryVerified=useRef<null|(()=>void)>(null);
   const cloudProjectId = selectedCloudProjectId(cloudSelection, authUser?.id);
