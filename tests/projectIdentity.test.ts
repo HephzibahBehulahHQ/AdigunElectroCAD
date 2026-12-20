@@ -1,0 +1,5 @@
+import{describe,it,expect}from'vitest';import{newProjectInstance}from'../src/projects/projectIdentity';import{createBlankProject,createMotorStarterWorkbook}from'../src/projects/starterProject';import{encodeProject,parseProjectJson}from'../src/projects/projectSerialization';
+describe('native workspace project identity',()=>{
+ it('independently created blank projects never share the factory fixture ID',()=>{let n=0;const blank=createBlankProject(),next=()=>`native-${++n}`,a=newProjectInstance(blank,next),b=newProjectInstance(blank,next);expect(a.id).not.toBe(b.id);expect(a.id).not.toBe(blank.id);expect(a.sheets).toEqual(blank.sheets);expect(blank.id).toBe('untitled-electrical-project');});
+ it('new workbook instances retain all native topology and round-trip their own stable identity',()=>{const source=createMotorStarterWorkbook(),created=newProjectInstance(source,()=> 'new-workbook');expect(created.sheets).toEqual(source.sheets);expect(created.continuations).toEqual(source.continuations);expect(parseProjectJson(JSON.stringify(encodeProject(created))).id).toBe('new-workbook');});
+});

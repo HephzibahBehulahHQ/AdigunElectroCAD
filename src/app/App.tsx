@@ -1,3 +1,5 @@
+import {ForegroundWorkspace} from "../services/foregroundWorkspace";
+import {newProjectInstance} from "../projects/projectIdentity";
 import {verifiedAccount,revokeCapturedSession,type VerifiedSessionAuthority} from "../services/productAccount";
 import {ownedProjectStore} from "../projects/ownedProjectStore";
 import {OwnedProjects} from "../components/OwnedProjects";
@@ -133,7 +135,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [restoration]=useState(()=>new AccountRestoration({getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value),removeItem:key=>window.localStorage.removeItem(key)}));
   const renderAuthority=workspace.capture();
   const [initialPanels] = useState(readStudioPanels);
-  const [project, setProject] = useState<ElectricalProject>(() => createBlankProject());
+  const [project, setProject] = useState<ElectricalProject>(() => newProjectInstance(createBlankProject()));
   const latestProject = useRef(project);
   latestProject.current = project;
   const [activeSheetId, setActiveSheetId] = useState("sheet-1");
@@ -272,6 +274,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [codeSent, setCodeSent] = useState(false);
   const [emailCode, setEmailCode] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const accountChallenge=useRef(false);accountChallenge.current=authBusy||codeSent;
   const [guestState, setGuestState] = useState<"checking" | "active" | "expired" | "unavailable">("checking");
   const [guestRetry, setGuestRetry] = useState(0);
   const locked = !authUser && guestState !== "active";
@@ -289,6 +292,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const guestConsent=useRef<GuestTransferConsent|null>(null);
   const [offerGuestDraft,setOfferGuestDraft]=useState(false);
   const [authReady,setAuthReady]=useState(false);
+  const retryVerified=useRef<null|(()=>void)>(null);
   const cloudProjectId = selectedCloudProjectId(cloudSelection, authUser?.id);
   const t = copy[locale],a=accountWords[locale];
   const anonymousSession = isAnonymousUser(authUser);
@@ -463,8 +467,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
   function clearOwnedWorkspace(nextOwner: string | null, consent: GuestTransferConsent | null = null, force=false) {
     if(!workspace.transition(nextOwner,JSON.stringify(encodeProject(latestProject.current)),consent,force))return;
-    accessLocked.current=true;activeAuthority.current=null;authorityDeadline.current=0;window.clearTimeout(authorityTimer.current);
-    const blank=createBlankProject();latestProject.current=blank;latestActiveSheetId.current=blank.sheets[0].id;
+    accessLocked.current=true;window.document.querySelectorAll("iframe[data-electro-owned-print]").forEach(frame=>frame.remove());activeAuthority.current=null;authorityDeadline.current=0;window.clearTimeout(authorityTimer.current);
+    const blank=newProjectInstance(createBlankProject());latestProject.current=blank;latestActiveSheetId.current=blank.sheets[0].id;
     setProject(blank);setActiveSheetId(blank.sheets[0].id);setHistory({undo:[],redo:[]});componentClipboard.current=null;
     setComponentSelection("");setSelectedWireId("");setSelectedContinuationId("");setSelectedAnnotationId("");setSelectedGraphicId("");setSelectedGraphicIds([]);
     setComponentContextMenu(null);setQuickInspector(null);setReplacement(null);setPlacementDefinitionId("");setCatalogDragId("");setSearch("");setFavorites([]);setSelectedDefinitionId("supply.three-phase");setDraggedSheetId("");setAlternateWireElbow(false);canToggleWireElbow.current=false;
@@ -535,29 +539,32 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     window.addEventListener("storage",changed);return()=>{window.removeEventListener("storage",changed);channel?.close();denialChannel.current=null;};
   },[]);
 
-  // Suspend BFCache/background documents before revalidating their actual server session.
+  // Keep failed revalidation locked in RAM; never install a response while hidden.
   useEffect(()=>{
-    let pending:{project:ElectricalProject;owner:string;epoch:string;permit:string|null;sheet:string;dirty:boolean;confirmed:boolean;valid:()=>boolean}|null=null;
-    let checking=false;
-    const suspend=()=>{const authority=activeAuthority.current;if(!authority||pending)return;
+    type Snapshot={project:ElectricalProject;owner:string;epoch:string;permit:string|null;sheet:string;dirty:boolean;confirmed:boolean;valid:()=>boolean};
+    const gate=new ForegroundWorkspace<Snapshot>();
+    const suspend=()=>{const authority=activeAuthority.current;
+      if(!authority){gate.hide();return;}
       const snapshot=structuredClone(latestProject.current),sheet=latestActiveSheetId.current,permit=restoration.permit(),saveState=savedStateRef.current;
       authEventVersion.current++;authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);
       activeAuthUserId.current=null;mayStartGuest.current=false;clearOwnedWorkspace(authority.userId,null,true);setAuthUser(null);setGuestState("checking");
-      pending={project:snapshot,owner:authority.userId,epoch:authority.sessionEpoch,permit,sheet,dirty:saveState.dirty,confirmed:saveState.lastSaveConfirmed,valid:workspace.capture()};
+      gate.hide({project:snapshot,owner:authority.userId,epoch:authority.sessionEpoch,permit,sheet,dirty:saveState.dirty,confirmed:saveState.lastSaveConfirmed,valid:workspace.capture()});
     };
-    const resume=async()=>{if(!pending||checking)return;const saved=pending;checking=true;
-      const account=await verifiedAccount().catch(()=>null);checking=false;
-      if(pending!==saved)return;if(!saved.valid()){pending=null;return;}pending=null;
-      if(!account||account.user.id!==saved.owner||account.authority.sessionEpoch!==saved.epoch||!restoration.resumeVerified(saved.owner,saved.permit)){
-        clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("unavailable");return;
-      }
-      if(!activateVerifiedUser(account.user,account.authority))return;
-      latestProject.current=saved.project;setProject(saved.project);setActiveSheetId(saved.sheet);setDirty(saved.dirty);setLastSaveConfirmed(saved.confirmed);
+    const resume=async()=>{if(window.document.visibilityState!=="visible"||accountChallenge.current)return;const ticket=gate.show();if(!ticket)return;const saved=ticket.snapshot,request=authRequestVersion.current;
+      if(!saved.valid()||restoration.permit()!==saved.permit){gate.discard(saved);return;}
+      const account=await verifiedAccount().catch(()=>null);
+      if(!ticket.isCurrent()||window.document.visibilityState!=="visible"||request!==authRequestVersion.current)return;
+      if(!saved.valid()||restoration.permit()!==saved.permit){gate.discard(saved);return;}
+      if(!account){setGuestState("unavailable");return;}
+      if(account.user.id!==saved.owner||account.authority.sessionEpoch!==saved.epoch){gate.discard(saved);clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("unavailable");return;}
+      if(!restoration.resumeVerified(saved.owner,saved.permit)||!activateVerifiedUser(account.user,account.authority)){setGuestState("unavailable");return;}
+      gate.discard(saved);latestProject.current=saved.project;setProject(saved.project);setActiveSheetId(saved.sheet);setDirty(saved.dirty);setLastSaveConfirmed(saved.confirmed);
     };
+    retryVerified.current=()=>{void resume();};
     const visibility=()=>{if(window.document.visibilityState==="hidden")suspend();else void resume();};
     const shown=(event:PageTransitionEvent)=>{if(event.persisted){suspend();void resume();}};
     window.document.addEventListener("visibilitychange",visibility);window.addEventListener("pagehide",suspend);window.addEventListener("pageshow",shown);
-    return()=>{pending=null;window.document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",suspend);window.removeEventListener("pageshow",shown);};
+    return()=>{retryVerified.current=null;window.document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",suspend);window.removeEventListener("pageshow",shown);};
   },[]);
 
   useEffect(() => {
@@ -605,7 +612,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
   useEffect(() => bindProjectExitPrompt(window, () => dirty || botEditsUnsaved, () => {
     workspace.checkpoint(JSON.stringify(encodeProject(latestProject.current)));
-    const blank = createBlankProject();
+    const blank = newProjectInstance(createBlankProject());
     latestProject.current = blank;
     setProject(blank);
     setActiveSheetId(blank.sheets[0].id);
@@ -633,7 +640,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     setIsRunning(false);
     setDirty(false);
     setBotEditsUnsaved(false);
-    setNotice("Blank canvas ready. Saved projects remain available in Projects.");
+    setLastSaveConfirmed(false);setNotice("Blank canvas ready. Saved projects remain available in Projects.");
   }), [dirty, botEditsUnsaved]);
 
   useEffect(()=>{if((dirty||botEditsUnsaved)&&latestProject.current===project)workspace.checkpoint(JSON.stringify(encodeProject(project)));},[project,dirty,botEditsUnsaved]);
@@ -1150,7 +1157,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     if (!file || isReferenceSheet) return;
     try {
       const source = parseCustomComponentJson(await file.text());
-      if (!isCurrent() || latestProject.current !== project || latestActiveSheetId.current !== activeSheetId || accessLocked.current) {
+      if(!isCurrent())return;
+      if (latestProject.current !== project || latestActiveSheetId.current !== activeSheetId || accessLocked.current) {
         setNotice("The editor changed while reading the file. Import the component again on the target sheet.");
         return;
       }
@@ -1165,7 +1173,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       const added = saveCustomComponentToBank(source);
       setNotice(instance.reference + (added ? " imported and saved in My Components." : " imported. The browser could not save it to My Components."));
     } catch (error) {
-      setNotice("Component import rejected: " + (error instanceof Error ? error.message : "Unable to read component."));
+      if(!isCurrent())return;setNotice("Component import rejected: " + (error instanceof Error ? error.message : "Unable to read component."));
     }
   };
 
@@ -1211,6 +1219,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const exportSchematicPng = () => {
+    const isCurrent=captureAuthority();
     try {
       const capture = captureSchematicSvg();
       if (!capture) return;
@@ -1218,6 +1227,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       const sourceUrl = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
       const image = new Image();
       image.onload = () => {
+        if(!isCurrent()){URL.revokeObjectURL(sourceUrl);return;}
         const canvas = window.document.createElement("canvas");
         const scale = Math.min(1, 4096 / Math.max(width, height));
         canvas.width = Math.max(1, Math.ceil(width * scale));
@@ -1231,6 +1241,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((blob) => {
           URL.revokeObjectURL(sourceUrl);
+          if(!isCurrent())return;
           if (!blob) {
             setNotice("PNG export could not be completed.");
             return;
@@ -1240,21 +1251,23 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
         }, "image/png");
       };
       image.onerror = () => {
-        URL.revokeObjectURL(sourceUrl);
+        URL.revokeObjectURL(sourceUrl);if(!isCurrent())return;
         setNotice("PNG export could not render the schematic.");
       };
       image.src = sourceUrl;
     } catch {
-      setNotice("Schematic PNG export could not be completed.");
+      if(isCurrent())setNotice("Schematic PNG export could not be completed.");
     }
   };
 
   const openSchematicPrint = (markup: string) => {
+    const isCurrent=captureAuthority();
     const frame = window.document.createElement("iframe");
-    frame.title = "Schematic print document";
+    frame.dataset.electroOwnedPrint="true";frame.title = "Schematic print document";
     frame.setAttribute("sandbox", "allow-same-origin allow-modals");
     frame.style.cssText = "position:fixed; left:0; top:0; width:1px; height:1px; border:0; opacity:0; pointer-events:none";
     frame.addEventListener("load", () => {
+      if(!isCurrent()){frame.remove();return;}
       const view = frame.contentWindow;
       if (!view) { frame.remove(); setNotice("The schematic print document could not be opened."); return; }
       view.addEventListener("afterprint", () => frame.remove(), { once: true });
@@ -1314,16 +1327,19 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     event.currentTarget.value = "";
     if (!file) return;
     try {
-      const imported = parseProjectJson(await file.text());if(!isCurrent()||accessLocked.current)return;
+      let imported = parseProjectJson(await file.text());if(!isCurrent()||accessLocked.current)return;
+      if(authUser&&await ownedProjectStore(authUser.id,isCurrent).get(imported.id))imported=newProjectInstance(imported);
+      if(!isCurrent())return;
       const hasOverlap = imported.sheets.some(({ document }) => componentClearanceWarnings(document).length > 0);
       const guidance = hasOverlap ? "Component clearance overlaps found. See Reports → Entire project." : "Save to keep this project copy.";
-      loadProjectIntoEditor(imported, `${imported.name} imported locally. ${guidance}`);
+      loadProjectIntoEditor(imported, `${imported.name} imported locally. ${guidance}`,false);
     } catch (error) {
-      setNotice(`Import rejected: ${error instanceof Error ? error.message : "Unable to read project."}`);
+      if(!isCurrent())return;setNotice(`Import rejected: ${error instanceof Error ? error.message : "Unable to read project."}`);
     }
   };
 
-  const loadProjectIntoEditor = (starter: ElectricalProject, noticeText: string) => {
+  const loadProjectIntoEditor = (source: ElectricalProject, noticeText: string, newInstance=true) => {
+    const starter=newInstance?newProjectInstance(source):source;
     setCloudSelection(null);setLastSaveConfirmed(false);
     recordEdit(starter);
     const firstSheet = starter.sheets[0];
@@ -1362,7 +1378,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       loadProjectIntoEditor(drawing, `${drawing.name} opened. Undo restores the previous project.`);
       closeProjectsMenu();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Unable to open the engineering drawing.");
+      if(isCurrent())setNotice(error instanceof Error ? error.message : "Unable to open the engineering drawing.");
     }
   };
 
@@ -2867,7 +2883,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       <div><strong>{a.title}</strong><p>{locked ? guestState === "checking" ? a.checking : guestState === "unavailable" ? a.unavailable : a.expired : a.intro}</p></div>
       {!locked && <button type="button" onClick={dismissAccount}>{a.close}</button>}
       {locked&&<div className="auth-actions"><label>{t.language}<select value={locale} onChange={event=>onLocale(event.target.value as Locale)}>{Object.entries(languages).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><button type="button" onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{t.theme}</button><button type="button" onClick={()=>setHelpOpen(true)}>{t.help}</button></div>}
-      {guestState === "unavailable" && <button type="button" onClick={() => setGuestRetry((n) => n + 1)}>{a.retry}</button>}
+      {guestState === "unavailable" && <button type="button" onClick={() => {if(workspace.owner)retryVerified.current?.();else setGuestRetry((n) => n + 1);}}>{workspace.owner?a.retrySession:a.retry}</button>}
       {(!authUser || anonymousSession) && <form className="auth-fields" onSubmit={(event) => {
         event.preventDefault();
         const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
