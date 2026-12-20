@@ -805,3 +805,9 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 .auth-panel label { overflow-wrap:anywhere; }
 .auth-panel input[type=checkbox] { width:auto; }
 .auth-panel button { min-height:36px; }
+
+/* Compact account form, shared by guest, verification and member screens. */
+.studio-viewport dialog.auth-panel[open], dialog.auth-panel.electro-auth-lock[open] { inset:0; margin:auto; width:min(400px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); height:fit-content; padding:20px; background:var(--surface-2,#102238); }
+.auth-panel .auth-fields > .auth-actions > button:first-child { background:#e9bb57; color:#102238; border-color:#e9bb57; font-weight:800; }
+.auth-panel .auth-fields input { min-height:40px; font-size:16px; }
+.auth-panel strong { font-size:1rem; }

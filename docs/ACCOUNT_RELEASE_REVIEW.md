@@ -1,0 +1,25 @@
+# ElectroCAD account release review proposal
+
+This is an inactive review packet, not an approval or a release receipt. Review the exact PR head named in GitHub before authorizing any account release path. The earlier `development/owner-reviewed-frontend-release.json` and its validator remain unchanged and continue to reject this source.
+
+## Product and source scope
+
+Repository: HephzibahBehulahHQ/AdigunElectroCAD. Candidate: PR #986, account/workspace isolation. Compare its exact head against main; do not copy any other product's exception or replace the 17 December cinematic receipt.
+
+The account increment covers native owner namespaces and generation fences, acknowledged named browser/native-file/cloud saving, preserved native identities, session suspension/revalidation and product-session revocation. The follow-up adds a separate registration screen, password visibility in four languages, compact centered account UI with a gold primary action, a reachable Close returning locked users to the free landing, duplicate submission fencing, My browser projects from the member dialog, and resumable server-cookie challenges without persisting passwords or codes in browser state. Explicit challenge cancellation waits for the server acknowledgement before allowing a new request. Status does not send mail or grant verified access.
+
+Existing native Studio, project serialization/models, terminal topology, company shell, cinematic scenes, four languages/themes, canonical release gates, and serial Cloudflare publisher stay in place. PR verification collects native tests/build/browser evidence before its still-mandatory cinematic exact-source check; the production publisher retains its early exact-source gate. No provider migration is repeated. Known independently installed schema migrations are documented in ACCOUNT_ROLLOUT.md.
+
+## Required independent decision
+
+The owner has authorized account work and progressive publication. A reviewer must independently review this product's exact source before a distinct account receipt and validator can be activated. The old cinematic-only receipt must retain its old meaning. Any future account-specific release path must require the exact reviewed inventory/digest, preserve the canonical pending gate set, run the current native tests/build/browser checks, preserve serial publication and its pre-publication main-SHA guard, and verify the resulting served release marker.
+
+No release-gate status is certified by this proposal. Private capability flags remain off. Publication does not establish real-provider privacy acceptance.
+
+## Evidence boundaries and remaining acceptance
+
+Worker tests use controlled provider responses. The browser native journey exercises actual native editor, IndexedDB and downloaded native bytes, with controlled account/cloud transport and a test Save As picker. Local SQL checks use isolated PGlite. These do not establish hosted two-account access isolation or an actual operating-system folder write.
+
+Still required: hosted controlled A/B registration, fresh sign-in and recovery, direct object CRUD denial, cross-tab expiry/revocation and delayed-operation adverse cases, actual native-file chooser acceptance, and profile/avatar backend support. Existing authenticated profile display and owner-scoped project access do not represent profile editing or avatar service acceptance. Full four-language/theme/small-screen native account/save verification must be recorded with current-source evidence. Do not request or print account passwords or verification codes.
+
+At intake PR #986 was e52029567bca3d47b1ddb6e5407721f235480254. Its Verify checks failed precisely at the cinematic-only exact-source validator; CodeQL passed. The served production marker was 7fa886c1c7217ff70374d2ce7bcee2bc6c377f5b at https://adigunelectrocad.hephzibahbehulah.com/release.json. Fetch again before any publication claim.

@@ -22,8 +22,9 @@ jobs:
       - run: npm ci
       - run: node --test tests/product-account-worker.test.mjs tests/owner-reviewed-frontend-release.test.mjs
       - run: node scripts/product-release-gate.mjs --report
-      - run: node scripts/owner-reviewed-frontend-release.mjs
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run verify:landing
+      # Keep the exact-source gate mandatory while collecting native review evidence first.
+      - run: node scripts/owner-reviewed-frontend-release.mjs

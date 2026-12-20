@@ -274,6 +274,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [codeSent, setCodeSent] = useState(false);
   const [emailCode, setEmailCode] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const [showAccountPassword, setShowAccountPassword] = useState(false);
+  const authSubmitting = useRef(false);
   const accountChallenge=useRef(false);accountChallenge.current=authBusy||codeSent;
   const [guestState, setGuestState] = useState<"checking" | "active" | "expired" | "unavailable">("checking");
   const [guestRetry, setGuestRetry] = useState(0);
@@ -292,6 +294,18 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const guestConsent=useRef<GuestTransferConsent|null>(null);
   const [offerGuestDraft,setOfferGuestDraft]=useState(false);
   const [authReady,setAuthReady]=useState(false);
+  useEffect(() => {
+    if(!authReady || authUser)return;
+    let current = true;
+    const version=authRequestVersion.current;
+    void accountRequest({step:"status"}).then(result => {
+      if(current && version===authRequestVersion.current && result.step === "verify" && result.mode) {
+        setAuthMode(result.mode); setCodeSent(true);
+      }
+    }).catch(() => { /* An unavailable service grants no access. */ });
+    return () => {current = false;};
+  }, [authReady]);
+
   const retryVerified=useRef<null|(()=>void)>(null);
   const cloudProjectId = selectedCloudProjectId(cloudSelection, authUser?.id);
   const t = copy[locale],a=accountWords[locale];
@@ -481,7 +495,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     setNotice(({en:"Workspace cleared. Open your own saved project or choose a file.",de:"Arbeitsbereich geleert. Eigenes Projekt oder eine Datei öffnen.",yo:"A ti ṣàlàfo ibi iṣẹ́. Ṣí iṣẹ́ tirẹ tàbí yan fáìlì.",pcm:"Workspace clear. Open your own saved project or choose file."})[locale]);
     setCustomComponents(nextOwner?readCustomComponents(workspace.key("components")):[]);
   }
-  function dismissAccount(){authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);setAuthPassword("");setAuthOpen(false);}
+  function dismissAccount(){setEmailCode("");setShowAccountPassword(false);workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);setAuthPassword("");setAuthOpen(false);}
   function captureAuthority(){const ticket=workspace.capture(),owner=workspace.owner,epoch=activeAuthority.current?.sessionEpoch;return()=>ticket()&&(owner===null||activeAuthority.current?.userId===owner&&activeAuthority.current.sessionEpoch===epoch&&performance.now()<authorityDeadline.current);}
   function activateVerifiedUser(user: User, authority:VerifiedSessionAuthority, consent: GuestTransferConsent | null = null){
     if(authority.userId!==user.id||!restoration.canRestore(user.id)){setAuthMessage(a.browserUnavailable);return false;}
@@ -496,7 +510,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     const denial=restoration.deny();lastDenial.current=denial.previous;try{denialChannel.current?.postMessage({kind:"deny",previous:denial.previous});}catch{}
     activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("expired");setAuthOpen(true);setAuthPassword("");setEmailCode("");
     const request=authRequestVersion.current,ticket=workspace.capture();let confirmed=true;
-    try{if(closing)await revokeCapturedSession(closing);}catch{confirmed=false;}
+    try{await accountRequest({step:"cancel"});if(closing)await revokeCapturedSession(closing);}catch{confirmed=false;}
     if(request!==authRequestVersion.current||!ticket()||restoration.permit()!=="0")return;
     try{await supabaseClient().auth.stopAutoRefresh();signingOut.current=true;await signOut();}catch{confirmed=false;}finally{signingOut.current=false;if(request===authRequestVersion.current&&ticket()&&restoration.permit()==="0")restoration.clearCredential();}
     if(request===authRequestVersion.current&&ticket())setAuthMessage(confirmed?({en:"Signed out.",de:"Abgemeldet.",yo:"O ti jáde.",pcm:"You don sign out."})[locale]:({en:"Remote sign-out could not be confirmed. This browser remains locked; sign in again to continue.",de:"Remote-Abmeldung nicht bestätigt. Browser bleibt gesperrt; erneut anmelden.",yo:"A kò lè jẹ́rìí ìjáde lórí ẹ̀rọ ìpamọ́. Aṣàwákiri ṣì ti pa; tún wọlé.",pcm:"We no fit confirm remote sign-out. This browser stay locked; sign in again."})[locale]);
@@ -1067,6 +1081,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const authenticate = async (mode: typeof authMode) => {
+    if(authSubmitting.current)return;authSubmitting.current=true;
     const request=++authRequestVersion.current;
     setAuthBusy(true);
     try {
@@ -1109,7 +1124,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       if(request!==authRequestVersion.current)return;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);
       setAuthMessage(error instanceof Error ? error.message : a.error);
     } finally {
-      installingSession.current=null;
+      installingSession.current=null;authSubmitting.current=false;
       if(request===authRequestVersion.current){setAuthPassword("");setEmailCode("");setAuthBusy(false);}
     }
   };
@@ -2879,32 +2894,37 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       saveBrowser={async(candidate,valid)=>{if(!valid()||!manualSave.owner)throw Error("Account changed.");return ownedProjectStore(manualSave.owner.id,valid).save(candidate);}}
       saveCloud={async(candidate,valid)=>{if(!valid()||!manualSave.owner)throw Error("Account changed.");const authority=await verifiedAccount();if(!valid()||!authority||authority.user.id!==manualSave.owner.id||authority.authority.sessionEpoch!==activeAuthority.current?.sessionEpoch)throw Error("Account session changed.");const saved=await saveCloudProject(manualSave.owner.id,candidate,cloudProjectId||undefined,valid,authority.authority.accessToken);if(!valid()||saved.document.id!==candidate.id||saved.document.name!==candidate.name)throw Error("Save unconfirmed.");const selection={userId:manualSave.owner.id,projectId:saved.id};setCloudSelection(selection);rememberCloudProjectSelection(window.localStorage,selection);return{durable:true};}}
       onComplete={(candidate,_destination,durable)=>{if(!manualSave.valid()||manualSave.expiredGuest||latestProject.current!==manualSave.reference)return;latestProject.current=candidate;setProject(candidate);setDirty(!durable);setLastSaveConfirmed(durable);setBotEditsUnsaved(false);workspace.checkpoint(JSON.stringify(encodeProject(candidate)));if(candidate.id!==manualSave.snapshot.id)setCloudSelection(null);}}/>}
-    {(authOpen || locked) && <dialog ref={authDialog} className={locked ? "auth-panel electro-auth-lock" : "auth-panel"} aria-label={a.title} onCancel={event=>{if(locked)event.preventDefault();else dismissAccount();}}>
-      <div><strong>{a.title}</strong><p>{locked ? guestState === "checking" ? a.checking : guestState === "unavailable" ? a.unavailable : a.expired : a.intro}</p></div>
-      {!locked && <button type="button" onClick={dismissAccount}>{a.close}</button>}
+    {(authOpen || locked) && <dialog ref={authDialog} className={locked ? "auth-panel electro-auth-lock" : "auth-panel"} aria-label={a.title} onCancel={event=>{if(locked){event.preventDefault();window.location.hash="";}dismissAccount();}}>
+      <div><strong>{authUser ? a.title : codeSent ? a.code : authMode === "register" ? a.create : authMode === "reset-password" ? a.forgot : a.signIn}</strong><p>{locked ? guestState === "checking" ? a.checking : guestState === "unavailable" ? a.unavailable : a.expired : a.intro}</p></div>
+      <button type="button" onClick={()=>{if(locked)window.location.hash="";dismissAccount();}}>{a.close}</button>
       {locked&&<a data-account-home href="#" onClick={()=>{authDialog.current?.close();dismissAccount();}}>{t.overview}</a>}
       {locked&&<div className="auth-actions"><label>{t.language}<select value={locale} onChange={event=>onLocale(event.target.value as Locale)}>{Object.entries(languages).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><button type="button" onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{t.theme}</button><button type="button" onClick={()=>setHelpOpen(true)}>{t.help}</button></div>}
       {guestState === "unavailable" && <button type="button" onClick={() => {if(workspace.owner)retryVerified.current?.();else setGuestRetry((n) => n + 1);}}>{workspace.owner?a.retrySession:a.retry}</button>}
       {(!authUser || anonymousSession) && <form className="auth-fields" onSubmit={(event) => {
         event.preventDefault();
-        const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-        void authenticate(submitter?.value === "register" ? "register" : authMode === "register" && !codeSent ? "sign-in" : authMode);
+        void authenticate(authMode);
       }}>
         {codeSent ? <label>{a.code}<input value={emailCode} onChange={(event) => setEmailCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6,10}" maxLength={10} /></label> : <>
           <label>{a.email}<input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="username" required /></label>
-          <label>{authMode === "reset-password" ? a.newPassword : a.password}<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === "reset-password" ? "new-password" : "current-password"} minLength={12} maxLength={256} required /></label>
+          <label>{authMode === "reset-password" ? a.newPassword : a.password}<input type={showAccountPassword ? "text" : "password"} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode !== "sign-in" ? "new-password" : "current-password"} minLength={12} maxLength={256} required /></label>
+          <button type="button" aria-pressed={showAccountPassword} onClick={()=>setShowAccountPassword(value=>!value)}>{showAccountPassword ? a.hidePassword : a.showPassword}</button>
         </>}
         <div className="auth-actions">
-          <button disabled={authBusy}>{codeSent ? a.verify : authMode === "reset-password" ? a.sendReset : a.signIn}</button>
-          {!codeSent && authMode !== "reset-password" && <button value="register" disabled={authBusy}>{a.create}</button>}
-          <button type="button" disabled={authBusy} onClick={() => {
+          <button disabled={authBusy}>{codeSent ? a.verify : authMode === "reset-password" ? a.sendReset : authMode === "register" ? a.create : a.signIn}</button>
+          {!codeSent && authMode === "sign-in" && <button type="button" disabled={authBusy} onClick={()=>{setAuthMode("register");setAuthMessage("");}}>{a.create}</button>}
+          <button type="button" disabled={authBusy} onClick={async () => {
+            if(authSubmitting.current)return;
+            if(codeSent){
+              authSubmitting.current=true;setAuthBusy(true);
+              try{await accountRequest({step:"cancel"});}catch{setAuthMessage(a.error);return;}finally{authSubmitting.current=false;setAuthBusy(false);}
+            }
             workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);authRequestVersion.current++;
-            setAuthMode(codeSent || authMode === "reset-password" ? "sign-in" : "reset-password");
+            setAuthMode(codeSent || authMode !== "sign-in" ? "sign-in" : "reset-password");
             setCodeSent(false); setEmailCode(""); setAuthPassword(""); setAuthMessage("");
-          }}>{codeSent ? a.startAgain : authMode === "reset-password" ? a.back : a.forgot}</button>
+          }}>{codeSent ? a.startAgain : authMode !== "sign-in" ? a.back : a.forgot}</button>
         </div>
       </form>}
-      {authUser && !anonymousSession && <div className="auth-actions"><span>{authUser.email}</span><button onClick={() => void signOutAccount()}>{a.signOut}</button></div>}
+      {authUser && !anonymousSession && <div className="auth-actions"><span>{authUser.email}</span><button type="button" onClick={()=>{dismissAccount();void loadLocalSave();}}>{a.myProjects}</button><button onClick={() => void signOutAccount()}>{a.signOut}</button></div>}
       {!authUser&&<><p>{a.guestWarning}</p>{!codeSent&&<label><input type="checkbox" checked={offerGuestDraft} onChange={event=>setOfferGuestDraft(event.target.checked)}/>{a.guestChoice}</label>}<button type="button" onClick={exportProject}>{a.guestExport}</button></>}
       {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
     </dialog>}

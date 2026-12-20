@@ -1,7 +1,7 @@
 
 import { supabaseClient } from "./supabase";
 
-type AccountResult = { step: string; error?: string; remainingMs?: number; session?: {access_token: string; refresh_token: string} };
+type AccountResult = { step: string; mode?: "sign-in" | "register" | "reset-password"; error?: string; remainingMs?: number; session?: {access_token: string; refresh_token: string} };
 
 export async function accountRequest(body: object): Promise<AccountResult> {
   const response = await fetch("/api/account", {
