@@ -15,9 +15,6 @@ jobs:
   disposable-provider:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      ELECTROCAD_DISPOSABLE_RUNNER: ${{ runner.environment }}
-      ELECTROCAD_PROVIDER_RESULT: ${{ runner.temp }}/electrocad-disposable-provider-result.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,11 +25,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --test tests/mailpit/local-boundary.test.mjs
-      - name: Confirm pinned disposable CLI
-        run: npx --yes supabase@3.7.0 --version
+      - name: Install pinned disposable CLI
+        run: npm install --prefix "$RUNNER_TEMP/electrocad-local-cli" --no-fund --no-audit supabase@3.7.0
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Run native accounts against disposable Supabase Auth and Mailpit
+        env:
+          ELECTROCAD_DISPOSABLE_RUNNER: ${{ runner.environment }}
+          ELECTROCAD_PROVIDER_RESULT: ${{ runner.temp }}/electrocad-disposable-provider-result.json
+          ELECTROCAD_SUPABASE_CLI: ${{ runner.temp }}/electrocad-local-cli/node_modules/.bin/supabase
         run: node tests/mailpit/run-isolated-provider.mjs
       - name: Retain safe acceptance metadata
         if: always()
