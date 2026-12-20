@@ -4,9 +4,11 @@
   "authorization": "electrocad-account-rollout-2026-12-20",
   "scope": "ElectroCAD account/workspace/save increment only; pending hosted privacy, profile/avatar and real-provider acceptance remain unverified.",
   "approval": {
-    "status": "pending-root-review",
-    "reviewer": null,
-    "decision": null
+    "status": "approved",
+    "reviewer": "/root",
+    "decision": "Current owner explicitly authorizes the ElectroCAD account rollout/publication. Root independently reviewed and approved this exact product source; the historical cinematic receipt is not reused.",
+    "reviewedAt": "2026-12-20T22:27:36.801Z",
+    "limits": "PR 986 source only. All CI required. Private features remain disabled. Hosted account and OS picker evidence pending."
   },
   "reviewedSourceCommit": "b3f5efbfc92187dcf689e7888a2e5bd507c7bf8c",
   "sourceDigest": "587cec94bc5e3eac1d8cda3226db35cd3687329586e94f3f556d192e7c08df99",
