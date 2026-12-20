@@ -510,7 +510,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     const denial=restoration.deny();lastDenial.current=denial.previous;try{denialChannel.current?.postMessage({kind:"deny",previous:denial.previous});}catch{}
     activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("expired");setAuthOpen(true);setAuthPassword("");setEmailCode("");
     const request=authRequestVersion.current,ticket=workspace.capture();let confirmed=true;
-    try{await accountRequest({step:"cancel"});if(closing)await revokeCapturedSession(closing);}catch{confirmed=false;}
+    try{await accountRequest({step:"cancel"});}catch{confirmed=false;}
+    try{if(closing)await revokeCapturedSession(closing);}catch{confirmed=false;}
     if(request!==authRequestVersion.current||!ticket()||restoration.permit()!=="0")return;
     try{await supabaseClient().auth.stopAutoRefresh();signingOut.current=true;await signOut();}catch{confirmed=false;}finally{signingOut.current=false;if(request===authRequestVersion.current&&ticket()&&restoration.permit()==="0")restoration.clearCredential();}
     if(request===authRequestVersion.current&&ticket())setAuthMessage(confirmed?({en:"Signed out.",de:"Abgemeldet.",yo:"O ti jáde.",pcm:"You don sign out."})[locale]:({en:"Remote sign-out could not be confirmed. This browser remains locked; sign in again to continue.",de:"Remote-Abmeldung nicht bestätigt. Browser bleibt gesperrt; erneut anmelden.",yo:"A kò lè jẹ́rìí ìjáde lórí ẹ̀rọ ìpamọ́. Aṣàwákiri ṣì ti pa; tún wọlé.",pcm:"We no fit confirm remote sign-out. This browser stay locked; sign in again."})[locale]);
