@@ -31,6 +31,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Run native accounts against disposable Supabase Auth and Mailpit
         env:
+          NO_PROXY: 127.0.0.1,localhost
           ELECTROCAD_DISPOSABLE_RUNNER: ${{ runner.environment }}
           ELECTROCAD_PROVIDER_RESULT: ${{ runner.temp }}/electrocad-disposable-provider-result.json
           ELECTROCAD_SUPABASE_CLI: ${{ runner.temp }}/electrocad-local-cli/node_modules/.bin/supabase

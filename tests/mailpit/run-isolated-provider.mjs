@@ -13,7 +13,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const migrations=Object.freeze(['202611020001_adigunelectrocad_cloud_projects.sql','202611220001_adigunelectrocad_product_accounts.sql','202611220002_adigunelectrocad_require_verified_session.sql','20261220000500_adigunelectrocad_minimal_table_privileges.sql','20261220125633_adigunelectrocad_session_lifecycle.sql']);
 const excluded='realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.webm':'video/webm','.vtt':'text/vtt','.ttf':'font/ttf','.txt':'text/plain'};
-function childEnv(){const env={...process.env};for(const key of Object.keys(env))if(key.startsWith('SUPABASE_')||['DATABASE_URL','PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE'].includes(key))delete env[key];return env;}
+function childEnv(){const env={...process.env};for(const key of Object.keys(env))if(key.startsWith('SUPABASE_')||key.startsWith('PG')||key==='DATABASE_URL')delete env[key];return env;}
 function command(bin,args,{env=childEnv(),input,timeout=600000}={}){const result=spawnSync(bin,args,{cwd:root,env,input,encoding:'utf8',timeout,maxBuffer:16*1024*1024,stdio:['pipe','pipe','pipe']});if(result.error||result.status!==0)throw Error('Disposable command failed');return result.stdout;}
 function supabase(temp,args){const cli=process.env.ELECTROCAD_SUPABASE_CLI,runnerTemp=process.env.RUNNER_TEMP;if(!cli||!runnerTemp||!resolve(cli).startsWith(resolve(runnerTemp)+sep))throw Error('Pinned disposable CLI path required');return command(cli,['--workdir',temp,...args]);}
 async function application(config,proof){
@@ -53,11 +53,11 @@ export async function run(){
   command('psql',['--no-psqlrc','--quiet','--set','ON_ERROR_STOP=1'],{env:dbEnv,input:`insert into adigunelectrocad_private.account_worker_key(singleton,proof_hash) values(true,decode('${proofHash}','hex')); notify pgrst,'reload schema';`});
   stage='start-loopback-native-product';server=await application(local,proof);
   journey=await nativeJourney({key:local.key,setStage:value=>{stage=value;}});passed=true;
- }catch(error){failure={stage,errorType:error?.name==='AssertionError'?'assertion':'isolated-provider-failure'};}
+ }catch(error){const safe=new Map([['Secure product challenge cookie was not retained','CHALLENGE_COOKIE'],['Disposable email contained no verification code','MAIL_TEMPLATE_TOKEN'],['Disposable mailbox list unavailable','MAILPIT_LIST'],['Disposable mailbox message unavailable','MAILPIT_MESSAGE']]);failure={stage,errorType:error?.name==='AssertionError'?'assertion':'isolated-provider-failure',reason:safe.get(error?.message)};}
  finally{
   if(server)await new Promise(ok=>server.close(ok));
   if(started&&temp){try{supabase(temp,['stop','--no-backup']);cleanup=true;}catch{passed=false;failure={stage:'stop-disposable-stack',errorType:'cleanup-failure'};}}
-  if(network){try{command('docker',['network','rm',network]);}catch{passed=false;cleanup=false;failure={stage:'remove-disposable-loopback-network',errorType:'cleanup-failure'};}}
+  if(network){try{if(command('docker',['network','ls','--filter','id='+network,'--format','{{.ID}}']).trim())command('docker',['network','rm',network]);}catch{passed=false;cleanup=false;failure={stage:'remove-disposable-loopback-network',errorType:'cleanup-failure'};}}
   if(temp)await rm(temp,{recursive:true,force:true});
  }
  const evidence={passed,engine:'Disposable Supabase Auth/PostgreSQL and Mailpit SMTP',product:'AdigunElectroCAD',...journey,cleanup,productionAcceptance:false,hostedHqQueries:0,hostedHqWrites:0,cloudflareLimiter:'controlled test binding; production abuse controls unchanged',unsupportedAcceptance:['Production SMTP','Hosted HQ accounts','OS file-picker destination','Profile/avatar service'],migrationAllowlist:migrations,failure};

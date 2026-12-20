@@ -7,7 +7,7 @@ import {origins} from './local-boundary.mjs';
 // No account/REST response fixtures, screenshots, traces, mail bodies or credentials in logs.
 export async function nativeJourney({key,setStage}){
  const {chromium}=await import('playwright');
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--no-proxy-server']});
  const context=await browser.newContext({viewport:{width:1440,height:1000}});
  const forbidden=[],pageErrors=[];
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(!['http:','https:'].includes(url.protocol)||[origins.app,origins.supabase].includes(url.origin))return route.continue();forbidden.push(url.origin);return route.abort();});
@@ -19,6 +19,7 @@ export async function nativeJourney({key,setStage}){
  async function freshCode(email,existing){for(let attempt=0;attempt<60;attempt++){const found=(await mails()).find(m=>!existing.has(mailId(m))&&(m.To||[]).some(to=>(to.Address||to.address)===email));if(found){const r=await fetch(origins.mailpit+'/api/v1/message/'+encodeURIComponent(mailId(found)),{redirect:'error',signal:AbortSignal.timeout(8000)});assert.ok(r.ok,'Disposable mailbox message unavailable');const body=await r.json(),html=body.HTML||body.Html||'',text=body.Text||body.text||'';const code=/<strong>\s*([0-9]{6,10})\s*<\/strong>/i.exec(html)?.[1]||/([0-9]{6,10})/.exec(text)?.[1];assert.ok(code,'Disposable email contained no verification code');return code;}await delay(500);}throw Error('Disposable email delivery deadline exceeded');}
  async function panel(){const d=page.locator('dialog.auth-panel');if(!await d.isVisible())await page.locator('.account-button').click();await d.waitFor();return d;}
  async function challenge(mode,email,secret){
+  const prefix=mode+'-'+(email===accounts.A?'a':'b');setStage(prefix+'-request');
   const d=await panel();
   if(mode==='register')await d.getByRole('button',{name:'Create account',exact:true}).click();
   if(mode==='reset-password')await d.getByRole('button',{name:'Forgot password?',exact:true}).click();
@@ -26,11 +27,12 @@ export async function nativeJourney({key,setStage}){
   await delay(1100);const existing=new Set((await mails()).map(mailId));
   await d.getByRole('button',{name:mode==='register'?'Create account':mode==='reset-password'?'Send reset code':'Sign in',exact:true}).click();
   await d.locator('input[autocomplete=one-time-code]').waitFor();
-  assert.ok((await context.cookies(origins.app)).some(c=>c.name==='__Host-adigunelectrocad-account'&&c.secure&&c.httpOnly),'Secure product challenge cookie was not retained');
-  const code=await freshCode(email,existing);
+  setStage(prefix+'-challenge-cookie');
+  assert.ok((await context.cookies()).some(c=>c.name==='__Host-adigunelectrocad-account'&&c.domain==='127.0.0.1'&&c.path==='/'&&c.secure&&c.httpOnly),'Secure product challenge cookie was not retained');
+  setStage(prefix+'-mailpit-token');const code=await freshCode(email,existing);
   // evaluate avoids Playwright failure logs echoing a verification code argument.
   await d.locator('input[autocomplete=one-time-code]').evaluate((input,value)=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));},code);
-  await d.getByRole('button',{name:'Verify code',exact:true}).click();
+  setStage(prefix+'-verify-result');await d.getByRole('button',{name:'Verify code',exact:true}).click();
   if(mode==='register'){await d.getByRole('status').filter({hasText:'Account verified.'}).waitFor();assert.equal(await page.locator('.account-button').getAttribute('data-login-status'),'guest');}
   else if(mode==='reset-password'){await d.getByRole('status').filter({hasText:'Password reset.'}).waitFor();assert.equal(await page.locator('.account-button').getAttribute('data-login-status'),'guest');}
   else{await page.locator('.account-button[data-login-status=signed-in]').waitFor();await d.getByRole('button',{name:'Close',exact:true}).click();}
@@ -45,11 +47,11 @@ export async function nativeJourney({key,setStage}){
   setStage('register-a');await challenge('register',accounts.A,password);
   setStage('separate-sign-in-a');await challenge('sign-in',accounts.A,password);const tokenA=await token();
   const aName='Private A '+suffix,bName='Private B '+suffix;
-  setStage('native-save-a');const fixture=JSON.parse(await readFile(new URL('../../public/examples/finder-3851-changeover-panel.json',import.meta.url)));fixture.id=randomUUID();fixture.name=aName;await page.locator('.menu-file-control input[type=file]').first().setInputFiles({name:'disposable-native.adigunelectrocad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await page.locator('.project-status strong').filter({hasText:aName}).waitFor();await save(aName,'browser');await save(aName,'cloud');
+  setStage('native-save-a');const fixture=JSON.parse(await readFile(new URL('../../public/examples/finder-3851-changeover-panel.json',import.meta.url)));fixture.id=randomUUID();fixture.name=aName;await page.locator('.menu-file-control input[type=file]').first().setInputFiles({name:'disposable-native.adigunelectrocad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await page.locator('.project-status strong').filter({hasText:aName}).waitFor();await page.locator('.schematic-component').first().waitFor();await save(aName,'browser');await save(aName,'cloud');
   const aRead=await rest(tokenA,'?select=id,user_id,name,document&name=eq.'+encodeURIComponent(aName));assert.equal(aRead.status,200);assert.equal(aRead.body?.length,1);const aRow=aRead.body[0];assert.ok(aRow.document.id===fixture.id&&aRow.document.sheets.length===fixture.sheets.length,'Native cloud content changed');
   setStage('restored-session');const mailCount=(await mails()).length;await page.reload({waitUntil:'domcontentloaded'});await page.locator('.account-button[data-login-status=signed-in]').waitFor();assert.equal((await mails()).length,mailCount,'Session restoration sent another email');const aList=await privateList();assert.equal(await aList.locator('li').count(),1);await aList.getByRole('button',{name:aName,exact:false}).click();await page.locator('.project-status strong').filter({hasText:aName}).waitFor();
   setStage('logout-a');await signout();const revoked=await rest(tokenA,'?select=id&id=eq.'+aRow.id);assert.ok(revoked.status===401||revoked.status===403||revoked.status===200&&revoked.body?.length===0,'Logged-out product session retained private authority');assert.ok(!(await page.locator('.project-status').textContent()).includes(aName));
-  setStage('register-b');await challenge('register',accounts.B,password);setStage('separate-sign-in-b');await challenge('sign-in',accounts.B,password);const tokenB=await token();assert.ok(!(await page.locator('.project-status').textContent()).includes(aName));const bList=await privateList();assert.equal(await bList.locator('li').count(),0);await bList.getByRole('button',{name:'Close',exact:true}).click();
+  setStage('register-b');await challenge('register',accounts.B,password);setStage('separate-sign-in-b');await challenge('sign-in',accounts.B,password);const tokenB=await token();assert.ok(!(await page.locator('.project-status').textContent()).includes(aName));assert.equal(await page.locator('.schematic-component').count(),0,'New identity retained another owner canvas');const bList=await privateList();assert.equal(await bList.locator('li').count(),0);await bList.getByRole('button',{name:'Close',exact:true}).click();
   setStage('native-save-b');await save(bName,'browser');await save(bName,'cloud');
   setStage('direct-owner-isolation');const deniedRead=await rest(tokenB,'?select=id&id=eq.'+aRow.id);assert.equal(deniedRead.status,200);assert.equal(deniedRead.body?.length,0);for(const method of ['PATCH','DELETE']){const denied=await rest(tokenB,'?id=eq.'+aRow.id,method,method==='PATCH'?{name:'Cross-owner attempt'}:undefined);assert.equal(denied.status,200);assert.equal(denied.body?.length,0);}const deniedCreate=await rest(tokenB,'','POST',{user_id:aRow.user_id,name:'Cross-owner attempt',document:aRow.document});assert.ok(deniedCreate.status===401||deniedCreate.status===403,'Caller-supplied owner bypassed server authority');
   setStage('return-to-a');await signout();await challenge('sign-in',accounts.A,password);const returned=await rest(await token(),'?select=id,name,document&id=eq.'+aRow.id);assert.equal(returned.status,200);assert.equal(returned.body?.length,1);assert.ok(returned.body[0].name===aName&&returned.body[0].document.id===fixture.id,'Other identity modified the preserved native project');const returnedList=await privateList();assert.equal(await returnedList.locator('li').count(),1);await returnedList.getByRole('button',{name:aName,exact:false}).click();await page.locator('.project-status strong').filter({hasText:aName}).waitFor();
