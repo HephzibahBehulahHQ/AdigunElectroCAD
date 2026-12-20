@@ -20,7 +20,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node --test tests/product-account-worker.test.mjs tests/owner-reviewed-frontend-release.test.mjs
+      - run: node --test tests/product-account-worker.test.mjs tests/owner-reviewed-frontend-release.test.mjs tests/electrocad-account-release.test.mjs
       - run: node scripts/product-release-gate.mjs --report
       - run: npm test
       - run: npm run build
@@ -37,4 +37,4 @@ jobs:
           node scripts/test-account-workspace.cjs
       - run: npm run verify:landing
       # Keep the exact-source gate mandatory while collecting native review evidence first.
-      - run: node scripts/owner-reviewed-frontend-release.mjs
+      - run: node scripts/release-authorization.mjs
