@@ -12,7 +12,7 @@ The existing native editor saves its project and custom-component bank under sha
 
 The isolated PGlite runner uses the committed verified-session predicate with controlled local claims/rows. It checks owner CRUD, mismatched and expired sessions, anonymous/cross-owner denial, actual TRUNCATE denial, column REFERENCES, and each retained service-role privilege. It performs zero provider queries/writes. This does **not** certify hosted two-account privacy.
 
-Provider application is centrally reviewed and coordinated; do not replay baseline SQL. This candidate has not been applied by this agent.
+Provider application is centrally reviewed and coordinated; do not replay baseline SQL. Root applied the independently reviewed exact SQL once to the existing provider as migration `20261220120207_adigunelectrocad_minimal_table_privileges` (SHA-256 `ed73b7031b12baa900d71a381551d1397e82f0318c13f83bd64b25e00d2ccf06`). Root post-verification confirmed all three restrictive policies, authenticated/service-role CRUD and anonymous column denial. Do not replay it. This agent performed no provider writes.
 
 ## Acceptance still pending
 
