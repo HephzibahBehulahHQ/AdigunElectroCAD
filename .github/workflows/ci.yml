@@ -39,5 +39,9 @@ jobs:
           done
           node scripts/test-account-workspace.cjs
       - run: npm run verify:landing
+        env:
+          LANDING_EVIDENCE_FILE: ${{ runner.temp }}/electrocad-landing-evidence.json
+      - name: Confirm verification preserved reviewed source
+        run: git diff --exit-code
       # Keep the exact-source gate mandatory while collecting native review evidence first.
       - run: node scripts/release-authorization.mjs
