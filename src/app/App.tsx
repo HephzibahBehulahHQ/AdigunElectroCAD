@@ -278,7 +278,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [guestState, setGuestState] = useState<"checking" | "active" | "expired" | "unavailable">("checking");
   const [guestRetry, setGuestRetry] = useState(0);
   const locked = !authUser && guestState !== "active";
-  useEffect(()=>{if((authOpen||locked)&&authDialog.current&&!authDialog.current.open)authDialog.current.showModal();},[authOpen,locked]);
+  useEffect(()=>{const sync=()=>{const dialog=authDialog.current;if(!dialog)return;if(/^(#studio|#lab|#cad)$/i.test(window.location.hash)){if((authOpen||locked)&&!dialog.open)dialog.showModal();}else{dialog.close();authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setAuthPassword("");setAuthOpen(false);setManualSave(null);setOwnedProjects(null);}};sync();window.addEventListener("hashchange",sync);return()=>window.removeEventListener("hashchange",sync);},[authOpen,locked]);
   const accessLocked = useRef(true);
   accessLocked.current = locked;
   const [authMessage, setAuthMessage] = useState("");
@@ -2882,6 +2882,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     {(authOpen || locked) && <dialog ref={authDialog} className={locked ? "auth-panel electro-auth-lock" : "auth-panel"} aria-label={a.title} onCancel={event=>{if(locked)event.preventDefault();else dismissAccount();}}>
       <div><strong>{a.title}</strong><p>{locked ? guestState === "checking" ? a.checking : guestState === "unavailable" ? a.unavailable : a.expired : a.intro}</p></div>
       {!locked && <button type="button" onClick={dismissAccount}>{a.close}</button>}
+      {locked&&<a data-account-home href="#" onClick={()=>{authDialog.current?.close();dismissAccount();}}>{t.overview}</a>}
       {locked&&<div className="auth-actions"><label>{t.language}<select value={locale} onChange={event=>onLocale(event.target.value as Locale)}>{Object.entries(languages).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><button type="button" onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{t.theme}</button><button type="button" onClick={()=>setHelpOpen(true)}>{t.help}</button></div>}
       {guestState === "unavailable" && <button type="button" onClick={() => {if(workspace.owner)retryVerified.current?.();else setGuestRetry((n) => n + 1);}}>{workspace.owner?a.retrySession:a.retry}</button>}
       {(!authUser || anonymousSession) && <form className="auth-fields" onSubmit={(event) => {
