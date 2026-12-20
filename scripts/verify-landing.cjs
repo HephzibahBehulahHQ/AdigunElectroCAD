@@ -43,10 +43,11 @@ async function main(){
     await page.locator('[data-panel=info]').click();assert(await page.getByText('SIL OFL 1.1',{exact:true}).isVisible());await page.keyboard.press('Escape');
    }else assert.equal(await page.locator('.ec-background').evaluate(v=>v.paused),true,'Reduced motion pauses background');
    assert.equal(accountStarts,0,'Landing does not start account access');assert.equal(await page.evaluate(()=>localStorage.getItem('adigun-electro-cad.project.v2')),before,'Practice does not overwrite project');assert.deepEqual(outside,[],'Landing loads no external runtime dependencies');
-   await page.locator('#ec-top-entry').click();await page.locator('.projects-menu>summary').waitFor();assert.equal(new URL(page.url()).hash,'#studio');assert(!await page.locator('.ec-title').isVisible());await page.locator('#hb-company-header .hb-studio-link').click();await page.locator('.ec-title').waitFor();assert.equal(errors.length,0,errors.join('\n'));
+   await page.locator('#ec-top-entry').click();await page.locator('.projects-menu>summary').waitFor();assert.equal(new URL(page.url()).hash,'#studio');assert(!await page.locator('.ec-title').isVisible());const lockedAccount=page.locator('dialog.electro-auth-lock[open]');if(await lockedAccount.count())await lockedAccount.locator('[data-account-home]').click();else await page.locator('#hb-company-header .hb-studio-link').click();await page.locator('.ec-title').waitFor();assert.equal(errors.length,0,errors.join('\n'));
    evidence.viewports.push({width,height,layout:true,topEntryAndReturn:true,errors,outsideRuntimeRequests:outside});await context.close();console.log(`PASS ${width}x${height}`);
   }
-  await fs.mkdir('development',{recursive:true});await fs.writeFile('development/cinematic-native-evidence.json',JSON.stringify(evidence,null,2)+'\n');
+  const evidenceFile=process.env.LANDING_EVIDENCE_FILE||'development/cinematic-native-evidence.json';
+  await fs.mkdir(path.dirname(evidenceFile),{recursive:true});await fs.writeFile(evidenceFile,JSON.stringify(evidence,null,2)+'\n');
  }finally{await browser?.close();if(server)await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

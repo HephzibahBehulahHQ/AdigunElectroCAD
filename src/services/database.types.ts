@@ -4,7 +4,7 @@ export interface Database {
   public: {
     Tables: Record<string, never>;
     Views: Record<string, never>;
-    Functions: { adigunelectrocad_has_verified_product_session: { Args: Record<string, never>; Returns: boolean } };
+    Functions: { adigunelectrocad_has_verified_product_session: { Args: Record<string, never>; Returns: boolean }; adigunelectrocad_session_info:{Args:Record<string,never>;Returns:Json};adigunelectrocad_revoke_product_session:{Args:Record<string,never>;Returns:boolean} };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

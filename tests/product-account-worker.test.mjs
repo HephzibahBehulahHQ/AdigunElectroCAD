@@ -97,6 +97,14 @@ test("product registration and every sign-in require email OTP before releasing 
     );
     assert.equal(account, undefined);
     const challenge = cookieFrom(registration);
+    const beforeResume = sent;
+    assert.deepEqual(await (await post({step:"status"}, challenge)).json(), {step:"verify", mode:"register"});
+    assert.equal(sent, beforeResume, "Challenge resume must not resend email");
+    assert.deepEqual(await (await post({step:"status"})).json(), {step:"idle"});
+    const cancellation = await post({step:"cancel"}, challenge);
+    assert.deepEqual(await cancellation.json(), {step:"cancelled"});
+    assert.match(cancellation.headers.get("Set-Cookie"), /Max-Age=0/);
+    assert.deepEqual(await (await post({step:"status"}, cookieFrom(cancellation))).json(), {step:"idle"});
     const tampered =
       challenge.slice(0, -1) + (challenge.endsWith("0") ? "1" : "0");
     assert.equal((await verify(tampered)).status, 400);

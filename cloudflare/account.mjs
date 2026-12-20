@@ -37,6 +37,12 @@ async function handleRequest(request, env, origin) {
     if (!(await env.ACCOUNT_LIMITER.limit({ key: bucket + ip })).success)
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
+    if (body?.step === "cancel") return reply(200, {step: "cancelled"}, cookie("", 0));
+    if (body?.step === "status") {
+      const challenge = await open(env, readCookie(request, cookieName));
+      const pending = challenge && challenge.origin === origin && challenge.expiresAt > Date.now();
+      return reply(200, pending ? {step: "verify", mode: challenge.mode} : {step: "idle"});
+    }
     if (body?.step === "begin") {
       return await begin(body, env, origin);
     }

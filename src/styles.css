@@ -513,7 +513,7 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
 
 .view-menu-popover { max-height: calc(100dvh - 110px); overflow: auto; }
 
-.electro-auth-lock { position: fixed !important; top: 50% !important; left: 50% !important; right: auto !important; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; grid-template-columns: minmax(0, 1fr); align-items: stretch; border: 1px solid var(--border); border-radius: 8px; z-index: 10000; box-shadow: 0 0 0 100vmax rgb(4 12 23 / 75%); }
+.electro-auth-lock { box-shadow: 0 12px 36px #0007; }
 
 .wire-canvas-message {
   position: absolute;
@@ -796,3 +796,18 @@ footer { display: grid; grid-template-columns: max-content max-content minmax(17
   @media (max-width: 900px) { .floating-studio .sheet-tabs-dock { bottom: 72px; max-width: calc(100% - 135px); } }
 }
 @media print { .studio-chrome-menu, .canvas-text-editor, .sheet-tabs-dock { display: none; } }
+
+/* Account dialogs remain contained in both native Studio layouts. */
+.auth-panel[open] { position:fixed; inset:12px 12px auto auto; margin:0; width:min(440px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; grid-template-columns:minmax(0,1fr); align-items:stretch; color:var(--text); border:1px solid var(--border); border-radius:8px; z-index:10000; }
+.auth-panel.electro-auth-lock[open] { margin:0; }
+.auth-panel::backdrop { background:#020a15b8; }
+.auth-panel .auth-fields { grid-template-columns:minmax(0,1fr); }
+.auth-panel label { overflow-wrap:anywhere; }
+.auth-panel input[type=checkbox] { width:auto; }
+.auth-panel button { min-height:36px; }
+
+/* Compact account form, shared by guest, verification and member screens. */
+.studio-viewport dialog.auth-panel[open], body.hb-studio-mode .studio-viewport dialog.auth-panel[open], dialog.auth-panel.electro-auth-lock[open] { inset:0; margin:auto; width:min(400px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); height:fit-content; padding:20px; background:var(--surface-2,#102238); }
+.auth-panel .auth-fields > .auth-actions > button:first-child { background:#e9bb57; color:#102238; border-color:#e9bb57; font-weight:800; }
+.auth-panel .auth-fields input { min-height:40px; font-size:16px; }
+.auth-panel strong { font-size:1rem; }

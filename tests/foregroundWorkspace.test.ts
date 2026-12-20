@@ -1,0 +1,6 @@
+import{describe,it,expect}from'vitest';import{ForegroundWorkspace}from'../src/services/foregroundWorkspace';
+describe('foreground private workspace verification',()=>{
+ it('rejects hide/show/hide response and requires a fresh visible verification',()=>{const gate=new ForegroundWorkspace<{name:string}>(),draft={name:'private A'};gate.hide(draft);const first=gate.show()!;gate.hide();expect(first.isCurrent()).toBe(false);const next=gate.show()!;expect(next.snapshot).toBe(draft);expect(next.isCurrent()).toBe(true);expect(first.isCurrent()).toBe(false);});
+ it('retains the exact locked draft on failed or unavailable network retries',()=>{const gate=new ForegroundWorkspace<object>(),draft={bytes:'unsaved'};gate.hide(draft);const first=gate.show()!;const retry=gate.show()!;expect(first.isCurrent()).toBe(false);expect(retry.snapshot).toBe(draft);gate.hide({bytes:'must not replace pending'});expect(gate.show()!.snapshot).toBe(draft);});
+ it('clears only the captured snapshot after success or actual owner/session change',()=>{const gate=new ForegroundWorkspace<object>(),a={},b={};gate.hide(a);const old=gate.show()!;gate.discard(a);gate.hide(b);gate.discard(a);expect(old.isCurrent()).toBe(false);expect(gate.show()!.snapshot).toBe(b);gate.discard(b);expect(gate.show()).toBe(null);});
+});
