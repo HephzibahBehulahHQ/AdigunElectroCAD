@@ -20,8 +20,11 @@ export class WorkspaceOwnership {
     let value:{id?:unknown;name?:unknown};try{value=JSON.parse(serialized);}catch{return this.write(this.key(kind),serialized);}
     if(typeof value.id!=="string"||!value.id||typeof value.name!=="string")return this.write(this.key(kind),serialized);
     const stored=this.write(this.key(kind)+"."+encodeURIComponent(value.id),serialized);
+    if(!stored){this.memory.set(this.key(kind),serialized);return false;}
     const entries=this.catalog(kind).filter(item=>item.id!==value.id);entries.unshift({id:value.id,name:value.name,updatedAt:Date.now()});
-    return this.write(this.key(kind+"-index"),JSON.stringify(entries))&&this.write(this.key(kind),serialized)&&stored;
+    const indexed=this.write(this.key(kind+"-index"),JSON.stringify(entries));
+    const latest=this.write(this.key(kind),serialized);
+    return indexed&&latest;
   }
   checkpoint(draft: string) { return this.storeDocument("draft",draft); }
   readDraft(id?:string) { return this.read(id?this.key("draft")+"."+encodeURIComponent(id):this.key("draft")); }
