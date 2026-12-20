@@ -18,7 +18,7 @@ export function supabaseClient(): SupabaseClient<Database, "adigunelectrocad"> {
   const config = runtimeConfig();
   client = createClient<Database, "adigunelectrocad">(config.supabaseUrl, config.supabaseAnonKey, {
     db: { schema: config.supabaseSchema },
-    auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false },
+    auth: { persistSession: true, storageKey: "adigunelectrocad.auth.v1", autoRefreshToken: true, detectSessionInUrl: false },
   });
   return client;
 }

@@ -23,10 +23,19 @@ export async function accountRequest(body: object): Promise<AccountResult> {
   return result;
 }
 
-export async function verifiedUser() {
-  const client = supabaseClient();
-  const {data, error} = await client.auth.getUser();
-  if (error || !data.user?.email_confirmed_at || data.user.is_anonymous) return null;
-  const result = await client.schema("public").rpc("adigunelectrocad_has_verified_product_session");
-  return result.error || result.data !== true ? null : data.user;
+// Keep accessToken in operation-local memory only; never put it in a native project or log.
+export interface VerifiedSessionAuthority {userId:string;sessionEpoch:string;expiresAt:number;serverNow:number;observedAt:number;accessToken:string;}
+export async function verifiedAccount():Promise<{user:import('@supabase/supabase-js').User;authority:VerifiedSessionAuthority}|null>{
+ const client=supabaseClient();const cached=await client.auth.getSession(),token=cached.data.session?.access_token;
+ if(cached.error||!token)return null;
+ const identity=await client.auth.getUser(token);if(identity.error||!identity.data.user?.email_confirmed_at||identity.data.user.is_anonymous)return null;
+ const observedAt=performance.now();
+ const checked=await client.schema('public').rpc('adigunelectrocad_session_info').setHeader('Authorization','Bearer '+token);
+ const info=checked.data as unknown as Partial<VerifiedSessionAuthority>|null;
+ if(checked.error||!info||info.userId!==identity.data.user.id||typeof info.sessionEpoch!=='string'||!Number.isSafeInteger(info.expiresAt)||!Number.isSafeInteger(info.serverNow)||(info.expiresAt as number)<=(info.serverNow as number))return null;
+ return{user:identity.data.user,authority:{userId:info.userId,sessionEpoch:info.sessionEpoch,expiresAt:info.expiresAt!,serverNow:info.serverNow!,observedAt,accessToken:token}};
+}
+export async function revokeCapturedSession(authority:VerifiedSessionAuthority){
+ const result=await supabaseClient().schema('public').rpc('adigunelectrocad_revoke_product_session').setHeader('Authorization','Bearer '+authority.accessToken);
+ if(result.error||typeof result.data!=='boolean')throw Error('Session revocation could not be confirmed.');return result.data;
 }

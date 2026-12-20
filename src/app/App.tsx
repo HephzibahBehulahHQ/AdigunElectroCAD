@@ -1,3 +1,10 @@
+import {verifiedAccount,revokeCapturedSession,type VerifiedSessionAuthority} from "../services/productAccount";
+import {ownedProjectStore} from "../projects/ownedProjectStore";
+import {OwnedProjects} from "../components/OwnedProjects";
+import {accountWords} from "../services/accountCopy";
+import {AccountRestoration,accountRestorationKey} from "../services/accountRestoration";
+import {ManualProjectSave,type SaveDestination} from "../components/ManualProjectSave";
+import { WorkspaceOwnership, type GuestTransferConsent } from "../services/workspaceOwnership";
 import { useInterfaceTheme } from "./useInterfaceTheme";
 import { automaticWireBends, newWireRoute, wireRouteObstacles } from "../cad/automaticWireRoute";
 import { copyComponentSelection, pasteComponentSelection, type ComponentClipboard } from "../cad/documentOps";
@@ -50,7 +57,7 @@ import { templateLibrary } from "../projects/templateLibrary";
 import { SOURCE_BACKED_DOL_TEMPLATE_ID } from "../projects/sourcedDolTemplate";
 import { verifyProjectTemplate } from "../projects/templateVerification";
 import { isAnonymousUser, signOut } from "../services/auth";
-import { accountRequest, verifiedUser } from "../services/productAccount";
+import { accountRequest } from "../services/productAccount";
 import { loadLatestCloudProject, saveCloudProject, saveUserPreferences } from "../services/cloudProjects";
 import { supabaseClient } from "../services/supabase";
 import { encodeCustomComponent, encodeProject, parseCustomComponentJson, parseProjectJson } from "../projects/projectSerialization";
@@ -72,10 +79,9 @@ import { CatalogTree } from "../components/CatalogTree";
 import { ComponentSymbolPreview } from "../components/ComponentSymbolPreview";
 import { LadderEditor } from "../components/LadderEditor";
 import { LiveCopilot } from "../components/LiveCopilot";
-import { copy, type Locale } from "./localization";
+import { copy, languages, type Locale } from "./localization";
 import { HeaderUtilities } from "../components/HeaderUtilities";
 import { MAX_PROJECT_SHEETS } from "../projects/projectLimits";
-import { readLocalProject, writeLocalProject } from "../projects/projectLocalStore";
 import { bindProjectExitPrompt } from "../projects/projectExitSave";
 import { readCloudProjectSelection, rememberCloudProjectSelection, selectedCloudProjectId, type CloudProjectSelection } from "../services/cloudProjectSelection";
 import { ProjectLibraryPanel } from "../components/ProjectLibraryPanel";
@@ -88,11 +94,11 @@ import { StarDeltaLab } from "../components/StarDeltaLab";
 
 type Theme = "dark" | "light";
 
-const CUSTOM_COMPONENTS_STORAGE_KEY = "adigun-electro-cad.custom-components.v1";
+// Unassigned legacy component/project records are quarantined; never adopted automatically.
 
-function readCustomComponents(): ComponentInstance[] {
+function readCustomComponents(key: string): ComponentInstance[] {
   try {
-    const entries: unknown = JSON.parse(window.localStorage.getItem(CUSTOM_COMPONENTS_STORAGE_KEY) ?? "[]");
+    const entries: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
     if (!Array.isArray(entries)) return [];
     return entries.flatMap(entry => {
       try {
@@ -103,7 +109,7 @@ function readCustomComponents(): ComponentInstance[] {
   } catch { return []; }
 }
 
-const STORAGE_KEY = "adigun-electro-cad.project.v2";
+
 const fixedReferenceComponentIds = new Set(["supply", "breaker", "contactor", "overload", "motor", "control", "stop", "start"]);
 
 const isUserSymbolDefinition = (definitionId: string) => definitionId === "user.indicator-lamp" || definitionId === "user.drawn-symbol";
@@ -123,6 +129,9 @@ function readStudioPanels(): [boolean, boolean, boolean] {
 }
 
 export function App({ locale = "en", onLocale = () => undefined }: { locale?: Locale; onLocale?: (value: Locale) => void } = {}) {
+  const [workspace] = useState(() => new WorkspaceOwnership({getItem:key=>{try{return window.localStorage.getItem(key);}catch{return null;}},setItem:(key,value)=>window.localStorage.setItem(key,value)}));
+  const [restoration]=useState(()=>new AccountRestoration({getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value),removeItem:key=>window.localStorage.removeItem(key)}));
+  const renderAuthority=workspace.capture();
   const [initialPanels] = useState(readStudioPanels);
   const [project, setProject] = useState<ElectricalProject>(() => createBlankProject());
   const latestProject = useRef(project);
@@ -141,7 +150,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [history, setHistory] = useState<ProjectHistory>({ undo: [], redo: [] });
   const [selectedComponentId, setSelectedComponentId] = useState("");
   const [selectedComponentIds, setSelectedComponentIds] = useState<string[]>([]);
-  const [customComponents, setCustomComponents] = useState(readCustomComponents);
+  const [customComponents, setCustomComponents] = useState<ReturnType<typeof readCustomComponents>>([]);
   const [replacement, setReplacement] = useState<{ sheetId: string; componentId: string; definitionId: string } | null>(null);
   const [selectedDefinitionId, setSelectedDefinitionId] = useState("supply.three-phase");
   const [componentPanelOpen, setComponentPanelOpen] = useState(initialPanels[0]);
@@ -150,6 +159,10 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [theme, setTheme] = useInterfaceTheme();
 
   const [dirty, setDirty] = useState(false);
+  const [lastSaveConfirmed,setLastSaveConfirmed]=useState(false);
+  const savedStateRef=useRef({dirty,lastSaveConfirmed});savedStateRef.current={dirty,lastSaveConfirmed};
+  const [ownedProjects,setOwnedProjects]=useState<{recovery:boolean;valid:()=>boolean;entries:{id:string;name:string;updatedAt:number}[]}|null>(null);
+  const [manualSave,setManualSave]=useState<{snapshot:ElectricalProject;reference:ElectricalProject;valid:()=>boolean;preferred:SaveDestination|"";owner:User|null;expiredGuest:boolean}|null>(null);
   const [botOpen, setBotOpen] = useState(false);
   const [botActivation, setBotActivation] = useState(0);
   const [botUnread, setBotUnread] = useState(false);
@@ -252,6 +265,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const helpDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (helpOpen) helpDialog.current?.showModal(); }, [helpOpen]);
   const [authOpen, setAuthOpen] = useState(false);
+  const authDialog=useRef<HTMLDialogElement>(null);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [authMode, setAuthMode] = useState<"sign-in" | "register" | "reset-password">("sign-in");
@@ -261,14 +275,22 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   const [guestState, setGuestState] = useState<"checking" | "active" | "expired" | "unavailable">("checking");
   const [guestRetry, setGuestRetry] = useState(0);
   const locked = !authUser && guestState !== "active";
+  useEffect(()=>{if((authOpen||locked)&&authDialog.current&&!authDialog.current.open)authDialog.current.showModal();},[authOpen,locked]);
   const accessLocked = useRef(true);
   accessLocked.current = locked;
   const [authMessage, setAuthMessage] = useState("");
   const [cloudSelection, setCloudSelection] = useState<CloudProjectSelection | null>(null);
   const activeAuthUserId = useRef<string | null>(null);
+  const activeAuthority=useRef<VerifiedSessionAuthority|null>(null),authorityDeadline=useRef(0),authorityTimer=useRef<number|undefined>(undefined),signingOut=useRef(false);
   const authEventVersion = useRef(0);
+  const authRequestVersion=useRef(0), mayStartGuest=useRef(true);
+  const denialChannel=useRef<BroadcastChannel|null>(null),lastDenial=useRef<string|null>(null);
+  const installingSession=useRef<{access_token:string}|null>(null);
+  const guestConsent=useRef<GuestTransferConsent|null>(null);
+  const [offerGuestDraft,setOfferGuestDraft]=useState(false);
+  const [authReady,setAuthReady]=useState(false);
   const cloudProjectId = selectedCloudProjectId(cloudSelection, authUser?.id);
-  const t = copy[locale];
+  const t = copy[locale],a=accountWords[locale];
   const anonymousSession = isAnonymousUser(authUser);
 
   const setComponentSelection = (componentId: string) => {
@@ -439,30 +461,107 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     window.document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  useEffect(() => {
-    let active = true;
-    let timer: number | undefined;
-    const { data: { subscription } } = supabaseClient().auth.onAuthStateChange((_event, session) => {
-      const version = ++authEventVersion.current;
-      window.clearTimeout(timer);
-      if (!session) {
-        activeAuthUserId.current = null;
-        setAuthUser(null);
-        return;
-      }
-      timer = window.setTimeout(() => {
-        void verifiedUser().catch(() => null).then((user) => {
-          if (!active || version !== authEventVersion.current) return;
-          activeAuthUserId.current = user?.id ?? null;
-          setAuthUser(user);
-        });
-      }, 0);
-    });
-    return () => { active = false; window.clearTimeout(timer); subscription.unsubscribe(); };
-  }, []);
+  function clearOwnedWorkspace(nextOwner: string | null, consent: GuestTransferConsent | null = null, force=false) {
+    if(!workspace.transition(nextOwner,JSON.stringify(encodeProject(latestProject.current)),consent,force))return;
+    accessLocked.current=true;activeAuthority.current=null;authorityDeadline.current=0;window.clearTimeout(authorityTimer.current);
+    const blank=createBlankProject();latestProject.current=blank;latestActiveSheetId.current=blank.sheets[0].id;
+    setProject(blank);setActiveSheetId(blank.sheets[0].id);setHistory({undo:[],redo:[]});componentClipboard.current=null;
+    setComponentSelection("");setSelectedWireId("");setSelectedContinuationId("");setSelectedAnnotationId("");setSelectedGraphicId("");setSelectedGraphicIds([]);
+    setComponentContextMenu(null);setQuickInspector(null);setReplacement(null);setPlacementDefinitionId("");setCatalogDragId("");setSearch("");setFavorites([]);setSelectedDefinitionId("supply.three-phase");setDraggedSheetId("");setAlternateWireElbow(false);canToggleWireElbow.current=false;
+    setWireMode(false);setWireStart(null);setWireBends([]);setWireBranchStart(null);setWireRouteEditId("");setReconnectingWireId("");setCrossSheetContinuationMode(false);setCrossSheetContinuationStart(null);setCrossSheetContinuationExtendId("");
+    setAnnotationMode(false);setGraphicMode(null);setRuntimeDocument(null);setSimulation(initialDolState());setIsRunning(false);
+    setCloudSelection(null);setManualSave(null);setOwnedProjects(null);setLastSaveConfirmed(false);setDirty(false);setBotEditsUnsaved(false);setBotOpen(false);setBotUnread(false);setBotActivation(0);setReportsOpen(false);setShowPrintLayout(false);closeProjectsMenu();
+    setShowGuideEditor(false);setShowGridEditor(false);setRightDockView("properties");setPlcInputA(false);setPlcInputB(false);setPlcPreviousInputA(false);setPlcLatch(false);
+    setLevelPercent(50);setIndustrialDirection("hold");setIndustrialPressureBar(100);setIndustrialTemperatureC(22);setIndustrialSolarIrradiance(800);setIndustrialCableCurrentA(10);setIndustrialSafetyA(true);setIndustrialSafetyB(true);
+    setAuthEmail("");setAuthPassword("");setEmailCode("");setCodeSent(false);setAuthBusy(false);
+    setNotice(({en:"Workspace cleared. Open your own saved project or choose a file.",de:"Arbeitsbereich geleert. Eigenes Projekt oder eine Datei öffnen.",yo:"A ti ṣàlàfo ibi iṣẹ́. Ṣí iṣẹ́ tirẹ tàbí yan fáìlì.",pcm:"Workspace clear. Open your own saved project or choose file."})[locale]);
+    setCustomComponents(nextOwner?readCustomComponents(workspace.key("components")):[]);
+  }
+  function dismissAccount(){authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);setAuthPassword("");setAuthOpen(false);}
+  function captureAuthority(){const ticket=workspace.capture(),owner=workspace.owner,epoch=activeAuthority.current?.sessionEpoch;return()=>ticket()&&(owner===null||activeAuthority.current?.userId===owner&&activeAuthority.current.sessionEpoch===epoch&&performance.now()<authorityDeadline.current);}
+  function activateVerifiedUser(user: User, authority:VerifiedSessionAuthority, consent: GuestTransferConsent | null = null){
+    if(authority.userId!==user.id||!restoration.canRestore(user.id)){setAuthMessage(a.browserUnavailable);return false;}
+    const changedEpoch=activeAuthority.current!==null&&activeAuthority.current.sessionEpoch!==authority.sessionEpoch;
+    mayStartGuest.current=false;clearOwnedWorkspace(user.id,consent,changedEpoch);activeAuthUserId.current=user.id;activeAuthority.current=authority;
+    authorityDeadline.current=authority.observedAt+(authority.expiresAt-authority.serverNow);window.clearTimeout(authorityTimer.current);
+    const ticket=workspace.capture();authorityTimer.current=window.setTimeout(()=>{if(!ticket()||activeAuthority.current?.sessionEpoch!==authority.sessionEpoch)return;authRequestVersion.current++;activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("expired");},Math.max(0,authorityDeadline.current-performance.now()));
+    setAuthUser(user);setAuthReady(true);return true;
+  }
+  async function signOutAccount(){
+    const closing=activeAuthority.current;authRequestVersion.current++;authEventVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);mayStartGuest.current=false;
+    const denial=restoration.deny();lastDenial.current=denial.previous;try{denialChannel.current?.postMessage({kind:"deny",previous:denial.previous});}catch{}
+    activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("expired");setAuthOpen(true);setAuthPassword("");setEmailCode("");
+    const request=authRequestVersion.current,ticket=workspace.capture();let confirmed=true;
+    try{if(closing)await revokeCapturedSession(closing);}catch{confirmed=false;}
+    if(request!==authRequestVersion.current||!ticket()||restoration.permit()!=="0")return;
+    try{await supabaseClient().auth.stopAutoRefresh();signingOut.current=true;await signOut();}catch{confirmed=false;}finally{signingOut.current=false;if(request===authRequestVersion.current&&ticket()&&restoration.permit()==="0")restoration.clearCredential();}
+    if(request===authRequestVersion.current&&ticket())setAuthMessage(confirmed?({en:"Signed out.",de:"Abgemeldet.",yo:"O ti jáde.",pcm:"You don sign out."})[locale]:({en:"Remote sign-out could not be confirmed. This browser remains locked; sign in again to continue.",de:"Remote-Abmeldung nicht bestätigt. Browser bleibt gesperrt; erneut anmelden.",yo:"A kò lè jẹ́rìí ìjáde lórí ẹ̀rọ ìpamọ́. Aṣàwákiri ṣì ti pa; tún wọlé.",pcm:"We no fit confirm remote sign-out. This browser stay locked; sign in again."})[locale]);
+  }
 
   useEffect(() => {
-    if (authUser) return;
+    let active=true;let timer:number|undefined;
+    const {data:{subscription}}=supabaseClient().auth.onAuthStateChange((event,session)=>{
+      if(event==="SIGNED_OUT"&&signingOut.current)return;
+      if(event==="SIGNED_IN"&&installingSession.current?.access_token&&installingSession.current.access_token===session?.access_token)return;
+      const expectedPermit=restoration.permit();
+      const version=++authEventVersion.current;authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);window.clearTimeout(timer);
+      if(!session||session.user.id!==workspace.owner){activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("checking");}
+      if(!session){setAuthReady(true);if(!mayStartGuest.current)setGuestState("expired");return;}
+      timer=window.setTimeout(()=>{void verifiedAccount().catch(()=>null).then(account=>{
+        if(!active||version!==authEventVersion.current)return;
+        if(account&&restoration.resumeVerified(account.user.id,expectedPermit))activateVerifiedUser(account.user,account.authority);else{activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("unavailable");setAuthReady(true);}
+      });},0);
+    });
+    return()=>{active=false;window.clearTimeout(timer);subscription.unsubscribe();};
+  }, []);
+
+  useEffect(()=>{
+    const changed=(event:StorageEvent)=>{
+      if(event.key!==accountRestorationKey)return;
+      if(event.newValue==="0"&&lastDenial.current===event.oldValue){restoration.block();return;}
+      lastDenial.current=event.newValue==="0"?event.oldValue:null;
+      const version=++authEventVersion.current;authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);
+      activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);mayStartGuest.current=false;setGuestState("expired");
+      const expected=restoration.permit();if(!restoration.owner(expected)){restoration.block();return;}
+      void verifiedAccount().catch(()=>null).then(account=>{if(version!==authEventVersion.current)return;if(account&&restoration.resumeVerified(account.user.id,expected))activateVerifiedUser(account.user,account.authority);});
+    };
+    let channel:BroadcastChannel|null=null;
+    if(typeof BroadcastChannel==="function")try{channel=new BroadcastChannel("adigunelectrocad.auth-denial");denialChannel.current=channel;channel.onmessage=event=>{
+      const message=event.data;if(message?.kind!=="deny"||typeof message.previous!=="string"||lastDenial.current===message.previous)return;
+      const current=restoration.permit();if(current!=="0"&&current!==message.previous)return;
+      lastDenial.current=message.previous;restoration.block();authEventVersion.current++;authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);
+      activeAuthUserId.current=null;clearOwnedWorkspace(null,null,true);setAuthUser(null);mayStartGuest.current=false;setGuestState("expired");
+    };}catch{}
+    window.addEventListener("storage",changed);return()=>{window.removeEventListener("storage",changed);channel?.close();denialChannel.current=null;};
+  },[]);
+
+  // Suspend BFCache/background documents before revalidating their actual server session.
+  useEffect(()=>{
+    let pending:{project:ElectricalProject;owner:string;epoch:string;permit:string|null;sheet:string;dirty:boolean;confirmed:boolean;valid:()=>boolean}|null=null;
+    let checking=false;
+    const suspend=()=>{const authority=activeAuthority.current;if(!authority||pending)return;
+      const snapshot=structuredClone(latestProject.current),sheet=latestActiveSheetId.current,permit=restoration.permit(),saveState=savedStateRef.current;
+      authEventVersion.current++;authRequestVersion.current++;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);
+      activeAuthUserId.current=null;mayStartGuest.current=false;clearOwnedWorkspace(authority.userId,null,true);setAuthUser(null);setGuestState("checking");
+      pending={project:snapshot,owner:authority.userId,epoch:authority.sessionEpoch,permit,sheet,dirty:saveState.dirty,confirmed:saveState.lastSaveConfirmed,valid:workspace.capture()};
+    };
+    const resume=async()=>{if(!pending||checking)return;const saved=pending;checking=true;
+      const account=await verifiedAccount().catch(()=>null);checking=false;
+      if(pending!==saved)return;if(!saved.valid()){pending=null;return;}pending=null;
+      if(!account||account.user.id!==saved.owner||account.authority.sessionEpoch!==saved.epoch||!restoration.resumeVerified(saved.owner,saved.permit)){
+        clearOwnedWorkspace(null,null,true);setAuthUser(null);setGuestState("unavailable");return;
+      }
+      if(!activateVerifiedUser(account.user,account.authority))return;
+      latestProject.current=saved.project;setProject(saved.project);setActiveSheetId(saved.sheet);setDirty(saved.dirty);setLastSaveConfirmed(saved.confirmed);
+    };
+    const visibility=()=>{if(window.document.visibilityState==="hidden")suspend();else void resume();};
+    const shown=(event:PageTransitionEvent)=>{if(event.persisted){suspend();void resume();}};
+    window.document.addEventListener("visibilitychange",visibility);window.addEventListener("pagehide",suspend);window.addEventListener("pageshow",shown);
+    return()=>{pending=null;window.document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",suspend);window.removeEventListener("pageshow",shown);};
+  },[]);
+
+  useEffect(() => {
+    if (authUser || !authReady || !mayStartGuest.current) return;
     let active = true;
     let timer: number | undefined;
     setGuestState("checking");
@@ -471,12 +570,13 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       if (step !== "guest" || typeof remainingMs !== "number" || !Number.isInteger(remainingMs) || remainingMs < 0 || remainingMs > 240000) throw new Error("Invalid guest trial");
       setGuestState(remainingMs ? "active" : "expired");
       if (remainingMs) timer = window.setTimeout(() => {
+        if(!active)return;clearOwnedWorkspace(null,null,true);
         setGuestState("expired");
         setIsRunning(false);
       }, remainingMs);
     }).catch(() => { if (active) setGuestState("unavailable"); });
     return () => { active = false; window.clearTimeout(timer); };
-  }, [authUser, guestRetry]);
+  }, [authUser, authReady, guestRetry]);
 
   useEffect(() => {
     try { setCloudSelection(readCloudProjectSelection(window.localStorage, authUser?.id)); }
@@ -485,7 +585,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
 
   useEffect(() => {
     if (!authUser || anonymousSession) return;
-    void saveUserPreferences(authUser.id, { theme, locale, favorites }).catch(() => undefined);
+    const valid=captureAuthority(),authority=activeAuthority.current;
+    if(authority)void saveUserPreferences(authUser.id, { theme, locale, favorites },valid,authority.accessToken).catch(() => undefined);
   }, [authUser, anonymousSession, favorites, locale, theme]);
 
   useEffect(() => {
@@ -503,6 +604,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   }, [isRunning, isReferenceProject, project]);
 
   useEffect(() => bindProjectExitPrompt(window, () => dirty || botEditsUnsaved, () => {
+    workspace.checkpoint(JSON.stringify(encodeProject(latestProject.current)));
     const blank = createBlankProject();
     latestProject.current = blank;
     setProject(blank);
@@ -533,6 +635,8 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     setBotEditsUnsaved(false);
     setNotice("Blank canvas ready. Saved projects remain available in Projects.");
   }), [dirty, botEditsUnsaved]);
+
+  useEffect(()=>{if((dirty||botEditsUnsaved)&&latestProject.current===project)workspace.checkpoint(JSON.stringify(encodeProject(project)));},[project,dirty,botEditsUnsaved]);
 
   const recordEdit = (next: ElectricalProject) => {
     setHistory((state) => recordProjectEdit(state, project));
@@ -908,55 +1012,28 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     else setRuntimeDocument(resetCircuitClock(createProjectRuntimeDocument(project), catalogById));
   };
 
-  const saveLocally = () => {
-    if (botEditsUnsaved && (!authUser || anonymousSession)) { setAuthOpen(true); setAuthMessage("Sign in to a permanent account before saving Bot edits. They remain on the canvas until you save or leave."); return; }
-    try {
-      writeLocalProject(window.localStorage, STORAGE_KEY, project);
-      setDirty(false);
-      setBotEditsUnsaved(false);
-      setNotice(t.projectSaved);
-    } catch {
-      setDirty(true);
-      setNotice("The local save failed. Your current work remains in memory; export JSON to keep a copy.");
-    }
+  const openManualSave = (preferred:SaveDestination|""="") => {
+    const user=authUser&&workspace.owner===authUser.id?authUser:null;
+    if(!user&&guestState!=="active"&&guestState!=="expired"){setAuthOpen(true);return;}
+    let snapshot=project;const expiredGuest=!user&&guestState==="expired";
+    if(expiredGuest){const draft=workspace.readDraft();if(!draft){setAuthMessage(({en:"No guest draft is available to export.",de:"Kein Gastentwurf zum Exportieren vorhanden.",yo:"Kò sí àkọ́pamọ́ àlejò láti gbé jáde.",pcm:"No guest draft dey to export."})[locale]);return;}try{snapshot=parseProjectJson(draft);}catch{setAuthMessage("The guest draft could not be read.");return;}}
+    setManualSave({snapshot:structuredClone(snapshot),reference:project,valid:captureAuthority(),preferred:user?preferred:"file",owner:user,expiredGuest});
   };
-
-  const saveToCloud = async () => {
-    if (botEditsUnsaved && (!authUser || anonymousSession)) { setAuthOpen(true); setAuthMessage("Sign in to a permanent account before saving Bot edits."); return; }
-    if (!authUser) {
-      setAuthOpen(true);
-      setAuthMessage("Sign in or create an account before saving a new cloud project.");
-      return;
-    }
-    if (anonymousSession && !cloudProjectId) {
-      setAuthOpen(true);
-      setAuthMessage("Anonymous accounts can read, update, and delete their owned rows, but cannot create a cloud project. Upgrade this account to create one.");
-      return;
-    }
-    try {
-      const saved = await saveCloudProject(authUser.id, project, cloudProjectId || undefined);
-      if (activeAuthUserId.current !== authUser.id) { setNotice("Cloud save finished for the previous account. Sign back in to load it."); return; }
-      const selection = { userId: authUser.id, projectId: saved.id };
-      setCloudSelection(selection);
-      try { rememberCloudProjectSelection(window.localStorage, selection); } catch { /* The current session still retains its selection. */ }
-      if (latestProject.current !== project) { setNotice("The cloud saved the earlier project snapshot. Newer edits remain unsaved."); return; }
-      setDirty(false);
-      setBotEditsUnsaved(false);
-      setNotice(`${project.name} saved to the authenticated cloud account.`);
-    } catch (error) {
-      setNotice(`Cloud save failed: ${error instanceof Error ? error.message : "unknown error"}`);
-    }
-  };
+  const saveLocally=()=>openManualSave();
+  const saveToCloud=async()=>openManualSave("cloud");
 
   const loadFromCloud = async () => {
+    const isCurrent=captureAuthority();
     if (!authUser) {
       setAuthOpen(true);
       setAuthMessage("Sign in before loading a cloud project.");
       return;
     }
     try {
-      const saved = await loadLatestCloudProject(authUser.id);
-      if (activeAuthUserId.current !== authUser.id) { setNotice("Cloud load ignored because the active account changed."); return; }
+      const authority=await verifiedAccount();
+      if(!isCurrent()||!authority||authority.user.id!==authUser.id||authority.authority.sessionEpoch!==activeAuthority.current?.sessionEpoch)return;
+      const saved = await loadLatestCloudProject(authUser.id,isCurrent,authority.authority.accessToken);
+      if (!isCurrent() || activeAuthUserId.current !== authUser.id) { setNotice("Cloud load ignored because the active account changed."); return; }
       if (!saved) {
         setNotice("No cloud project is available for this account.");
         return;
@@ -975,71 +1052,75 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       try { rememberCloudProjectSelection(window.localStorage, selection); } catch { /* The current session still retains its selection. */ }
       setDirty(false);
       setBotEditsUnsaved(false);
-      setNotice(`${restored.name} loaded from the authenticated cloud account.`);
+      setLastSaveConfirmed(true);setNotice(`${restored.name} loaded from the authenticated cloud account.`);
     } catch (error) {
+      if(!isCurrent())return;
       setNotice(`Cloud load failed: ${error instanceof Error ? error.message : "unknown error"}`);
     }
   };
 
   const authenticate = async (mode: typeof authMode) => {
+    const request=++authRequestVersion.current;
     setAuthBusy(true);
     try {
       if (!codeSent) {
+        workspace.cancelTransfer();guestConsent.current=null;
+        if(mode==="sign-in"&&offerGuestDraft&&workspace.owner===null){const snapshot=guestState==="expired"?workspace.readDraft():JSON.stringify(encodeProject(latestProject.current));if(snapshot)guestConsent.current=workspace.beginGuestTransfer(snapshot);}
         const result = await accountRequest({step: "begin", mode, email: authEmail, password: authPassword});
         if (result.step !== "verify") throw new Error("Could not request an email code.");
+        if(request!==authRequestVersion.current)return;
         setAuthMode(mode);
         setCodeSent(true);
-        setAuthMessage("Enter the code sent to your email.");
+        setAuthMessage(a.codeSent);
         return;
       }
       const result = await accountRequest({step: "verify", code: emailCode});
+      if(request!==authRequestVersion.current)return;
       if (result.step === "signed-in" && result.session) {
+        installingSession.current=result.session;
         const {error} = await supabaseClient().auth.setSession(result.session);
+        installingSession.current=null;
+        if(request!==authRequestVersion.current)return;
         if (error) throw error;
-        const user = await verifiedUser();
+        const verified = await verifiedAccount();const user=verified?.user;
+        if(request!==authRequestVersion.current)return;
         if (!user) throw new Error("Could not verify your ElectroCAD session.");
-        activeAuthUserId.current = user.id;
-        setAuthUser(user);
-        setAuthMessage("Signed in.");
+        if(!verified||!restoration.authorizeInteractive(user.id)||!activateVerifiedUser(user,verified.authority,guestConsent.current))throw new Error(a.browserUnavailable);
+        const hasTransfer=guestConsent.current!==null,transferCurrent=workspace.capture();guestConsent.current=null;setOfferGuestDraft(false);
+        if(hasTransfer&&window.confirm(a.guestConfirm+"\n"+(user.email??""))&&transferCurrent()){const draft=workspace.confirmGuestTransfer();if(draft){const imported=parseProjectJson(draft);latestProject.current=imported;setProject(imported);setHistory({undo:[],redo:[]});setActiveSheetId(imported.sheets[0].id);setDirty(true);setLastSaveConfirmed(false);setNotice(a.importedGuest);}}
+        workspace.cancelTransfer();
+        void supabaseClient().auth.startAutoRefresh();
+        setAuthMessage(a.signedIn);
       } else if (result.step === "registered") {
-        setAuthMessage("Account verified. Sign in with your ElectroCAD password and a fresh email code.");
+        setAuthMessage(a.registered);
       } else if (result.step === "password-reset") {
-        setAuthMessage("Password reset. Sign in with your new password.");
+        setAuthMessage(a.reset);
       } else throw new Error("Could not verify the email code.");
       setCodeSent(false);
       setAuthMode("sign-in");
     } catch (error) {
-      setAuthMessage(error instanceof Error ? error.message : "Authentication failed.");
+      if(request!==authRequestVersion.current)return;workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);
+      setAuthMessage(error instanceof Error ? error.message : a.error);
     } finally {
-      setAuthPassword("");
-      setEmailCode("");
-      setAuthBusy(false);
+      installingSession.current=null;
+      if(request===authRequestVersion.current){setAuthPassword("");setEmailCode("");setAuthBusy(false);}
     }
   };
 
-  const loadLocalSave = () => {
-    try {
-      const saved = readLocalProject(window.localStorage, STORAGE_KEY);
-      if (!saved) { setNotice("No saved local project was found."); return; }
-      const restored = saved.project;
-      const firstSheet = restored.sheets[0];
-      recordEdit(restored);
-      setActiveSheetId(firstSheet.id);
-      setComponentSelection(firstSheet.document.components[0]?.id ?? "");
-      setSelectedWireId("");
-      setWireMode(false);
-      setWireStart(null);
-      setDirty(false);
-      setNotice(`${restored.name} restored from ${saved.source === "previous" ? "the previous local save; the current record remains unchanged" : "local storage"}.`);
-    } catch {
-      setNotice("The saved local project is invalid and was not loaded.");
-    }
+  const loadLocalSave = async(recovery=false) => {
+    if(!authUser||workspace.owner!==authUser.id){setAuthOpen(true);return;}
+    const valid=captureAuthority();try{const entries=recovery?workspace.drafts():await ownedProjectStore(authUser.id,valid).all();if(valid())setOwnedProjects({recovery,valid,entries});}catch{if(valid())setNotice("Browser projects could not be read. Your current project is preserved.");}
+  };
+  const openOwnedProject = async(id:string) => {
+    const choice=ownedProjects,user=authUser;if(!choice||!choice.valid()||!user)return;
+    let source:string|null;try{const record=choice.recovery?null:await ownedProjectStore(user.id,choice.valid).get(id);source=choice.recovery?workspace.readDraft(id):record?JSON.stringify(encodeProject(record)):null;}catch{if(choice.valid())setNotice("This browser record could not be read.");return;}if(!source||!choice.valid())return;
+    if((dirty||botEditsUnsaved)&&!window.confirm("Replace the current workspace? Unsaved recovery remains in your account’s browser namespace."))return;
+    if(!choice.valid())return;
+    try{const restored=parseProjectJson(source);latestProject.current=restored;setProject(restored);setHistory({undo:[],redo:[]});setActiveSheetId(restored.sheets[0].id);setComponentSelection("");setSelectedWireId("");setWireMode(false);setWireStart(null);setCloudSelection(null);setDirty(choice.recovery);setLastSaveConfirmed(!choice.recovery);setOwnedProjects(null);setNotice(restored.name);}catch{setNotice("This owned record could not be read. Its bytes remain preserved.");}
   };
 
-  const exportProject = () => {
-    downloadBlob(new Blob([JSON.stringify(encodeProject(project), null, 2)], { type: "application/json" }), "adigun-electro-cad-project.json");
-    setNotice("Project JSON exported.");
-  };
+  const exportProject = () => openManualSave("file");
+  useEffect(()=>{const saveKey=(event:KeyboardEvent)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();if(!manualSave&&!authOpen&&!locked)openManualSave();}};window.addEventListener("keydown",saveKey);return()=>window.removeEventListener("keydown",saveKey);},[project,authUser,guestState,manualSave,authOpen,locked]);
 
   const exportCustomComponent = () => {
     if (!selectedComponent || !isUserSymbolDefinition(selectedComponent.definitionId)) return;
@@ -1055,7 +1136,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
     const saved = { ...parseCustomComponentJson(encoded), id: "saved-component-" + crypto.randomUUID() };
     const next = [...customComponents, saved];
     try {
-      window.localStorage.setItem(CUSTOM_COMPONENTS_STORAGE_KEY, JSON.stringify(next.map(component => ({ id: component.id, file: encodeCustomComponent(component) }))));
+      window.localStorage.setItem(workspace.key("components"), JSON.stringify(next.map(component => ({ id: component.id, file: encodeCustomComponent(component) }))));
     } catch { return false; }
     setCustomComponents(next);
     setSelectedDefinitionId(saved.id);
@@ -1063,12 +1144,13 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const importCustomComponent = async (event: ChangeEvent<HTMLInputElement>) => {
+    const isCurrent=captureAuthority();
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
     if (!file || isReferenceSheet) return;
     try {
       const source = parseCustomComponentJson(await file.text());
-      if (latestProject.current !== project || latestActiveSheetId.current !== activeSheetId || accessLocked.current) {
+      if (!isCurrent() || latestProject.current !== project || latestActiveSheetId.current !== activeSheetId || accessLocked.current) {
         setNotice("The editor changed while reading the file. Import the component again on the target sheet.");
         return;
       }
@@ -1227,11 +1309,12 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const importProject = async (event: ChangeEvent<HTMLInputElement>) => {
+    const isCurrent=captureAuthority();
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
     if (!file) return;
     try {
-      const imported = parseProjectJson(await file.text());
+      const imported = parseProjectJson(await file.text());if(!isCurrent()||accessLocked.current)return;
       const hasOverlap = imported.sheets.some(({ document }) => componentClearanceWarnings(document).length > 0);
       const guidance = hasOverlap ? "Component clearance overlaps found. See Reports → Entire project." : "Save to keep this project copy.";
       loadProjectIntoEditor(imported, `${imported.name} imported locally. ${guidance}`);
@@ -1241,6 +1324,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const loadProjectIntoEditor = (starter: ElectricalProject, noticeText: string) => {
+    setCloudSelection(null);setLastSaveConfirmed(false);
     recordEdit(starter);
     const firstSheet = starter.sheets[0];
     setActiveSheetId(firstSheet.id);
@@ -1269,10 +1353,11 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
   };
 
   const openEngineeringDrawing = async (id: EngineeringDrawingId) => {
+    const isCurrent=captureAuthority();
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}examples/${id}.json`);
       if (!response.ok) throw new Error(`Drawing unavailable (HTTP ${response.status}).`);
-      const drawing = parseProjectJson(await response.text());
+      const drawing = parseProjectJson(await response.text());if(!isCurrent()||accessLocked.current)return;
       if (!window.confirm(`Open ${drawing.name} and replace the current project? Save or export the current project first if you need to keep it.`)) return;
       loadProjectIntoEditor(drawing, `${drawing.name} opened. Undo restores the previous project.`);
       closeProjectsMenu();
@@ -2334,13 +2419,13 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
           <div className="brand-identity"><strong>Hephzibah Behulah</strong><small>GLOBAL · HB ELEKTRONIKER</small></div>
           <div className="product-brand"><strong>⚡ Adigun<span>ElectroCAD</span></strong><small>BY HB ELEKTRONIKER</small></div>
         </div>
-        <div className="project-status"><strong>{project.name}</strong><span className={isRunning ? "simulation-pill active" : "simulation-pill"}>{isRunning ? t.running : t.stopped}</span></div>
-        <HeaderUtilities saved={!dirty && !botEditsUnsaved} signedIn={Boolean(authUser && !anonymousSession)} accountOpen={authOpen} locale={locale} theme={theme} search={search} grid={showGrid} onAccount={() => setAuthOpen((open) => !open)} onDismissAccount={() => setAuthOpen(false)} onLocale={onLocale} onTheme={(value) => setTheme(value as Theme)} onSearch={setSearch} onGrid={setShowGrid} onHelp={() => setHelpOpen(true)} />
+        <div className="project-status"><button type="button" title="Name and save project" onClick={saveLocally}><strong>{project.name}</strong></button><span className={isRunning ? "simulation-pill active" : "simulation-pill"}>{isRunning ? t.running : t.stopped}</span></div>
+        <HeaderUtilities saved={lastSaveConfirmed && !dirty && !botEditsUnsaved} signedIn={Boolean(authUser && !anonymousSession)} accountOpen={authOpen} locale={locale} theme={theme} search={search} grid={showGrid} onAccount={() => {if(authOpen)dismissAccount();else setAuthOpen(true);}} onDismissAccount={dismissAccount} onLocale={onLocale} onTheme={(value) => setTheme(value as Theme)} onSearch={setSearch} onGrid={setShowGrid} onHelp={() => setHelpOpen(true)} />
       </header>
 
       {isLabPage && <><nav className="lab-route-nav" aria-label="Laboratory navigation"><a href="#studio">← {t.backStudio}</a><strong>{t.laboratory}</strong></nav><button type="button" className="lab-chrome-toggle" aria-expanded={labChrome} onClick={() => setLabChrome(value => !value)}>{labChrome ? "Hide lab panels" : "Show lab panels"}</button></>}
 
-      {!isLabPage &&       <LiveCopilot canvas={document} projectId={project.id} catalog={catalogById} selectedId={selectedComponentId} simulationState={isRunning ? "running" : runtimeDocument ? "paused" : "stopped"} liveOutput={activeSheetModelRuns.find((run) => run.componentId === selectedComponentId)?.output} owner={authUser?.id ?? "guest"} cloudOwner={authUser && !anonymousSession ? authUser.id : null} activation={botActivation} onShow={() => setBotActivation((value) => value + 1)} onUnread={setBotUnread} onOpen={setBotOpen} editable={!isReferenceSheet} onApply={(next) => { if (isReferenceSheet) throw new Error("Reference-sheet wiring is fixed. Use a free sheet for Bot wire fixes."); if (!updateDocument(next)) throw new Error("The edit affects a locked drafting layer."); setBotEditsUnsaved(true); setNotice("Bot wire fix applied without saving. Undo reverses it. Sign in and explicitly save to preserve it."); }} />}
+      {!isLabPage &&       <LiveCopilot key={workspace.generation} canvas={document} projectId={project.id} catalog={catalogById} selectedId={selectedComponentId} simulationState={isRunning ? "running" : runtimeDocument ? "paused" : "stopped"} liveOutput={activeSheetModelRuns.find((run) => run.componentId === selectedComponentId)?.output} owner={workspace.owner ?? workspace.key("copilot")} cloudOwner={authUser && !anonymousSession ? authUser.id : null} activation={botActivation} onShow={() => setBotActivation((value) => value + 1)} onUnread={setBotUnread} onOpen={setBotOpen} editable={!isReferenceSheet} onApply={(next) => { if(!renderAuthority())throw new Error("Account changed."); if (isReferenceSheet) throw new Error("Reference-sheet wiring is fixed. Use a free sheet for Bot wire fixes."); if (!updateDocument(next)) throw new Error("The edit affects a locked drafting layer."); setBotEditsUnsaved(true); setNotice("Bot wire fix applied without saving. Undo reverses it. Sign in and explicitly save to preserve it."); }} />}
 
       <nav className="menu-row" aria-label="Project actions" onPointerOver={(event) => {
         const current = resolveTopLevelMenu(event.target as Element, event.currentTarget);
@@ -2385,7 +2470,7 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
           }, 0);
         }
       }}>
-        <details><summary>{t.file}</summary><div className="menu-popover"><button onClick={restoreDol}>{t.restore}</button><button onClick={saveLocally}>{t.save}</button><button onClick={() => void saveToCloud()}>Save to cloud</button><button onClick={loadLocalSave}>Load local save</button><button onClick={() => void loadFromCloud()}>Load cloud project</button><button onClick={exportProject}>{t.export}</button><button onClick={() => exportSchematicSvg()}>Export SVG</button><button onClick={() => exportSchematicSvg("frame")}>Export frame SVG</button><button onClick={exportSchematicPng}>Export PNG</button>{metricProfiles.length > 0 && <button onClick={exportMetricProfiles}>Export metric profiles DXF</button>}<button onClick={printSchematic}>Print schematic</button><button onClick={printWorkbook}>Print project PDF</button><label className="menu-file-control">Import JSON<input type="file" accept="application/json,.json" onChange={importProject} /></label>{!isReferenceSheet && <label className="menu-file-control">Import custom component<input aria-label="Import custom component" type="file" accept="application/json,.json" onChange={importCustomComponent} /></label>}{selectedComponent && isUserSymbolDefinition(selectedComponent.definitionId) && <><button onClick={exportCustomComponent}>Export custom component</button><button onClick={() => { try { setNotice(saveCustomComponentToBank(selectedComponent) ? "Component saved in My Components." : "The browser could not save the component bank."); } catch (error) { setNotice(error instanceof Error ? error.message : "The component could not be saved."); } }}>Save to My Components</button></>}</div></details>
+        <details><summary>{t.file}</summary><div className="menu-popover"><button onClick={restoreDol}>{t.restore}</button><button onClick={saveLocally}>{t.save}</button><button onClick={() => void saveToCloud()}>Save to cloud</button><button onClick={()=>loadLocalSave()}>Load local save</button><button onClick={()=>loadLocalSave(true)}>{a.recovery}</button><button onClick={() => void loadFromCloud()}>Load cloud project</button><button onClick={exportProject}>{t.export}</button><button onClick={() => exportSchematicSvg()}>Export SVG</button><button onClick={() => exportSchematicSvg("frame")}>Export frame SVG</button><button onClick={exportSchematicPng}>Export PNG</button>{metricProfiles.length > 0 && <button onClick={exportMetricProfiles}>Export metric profiles DXF</button>}<button onClick={printSchematic}>Print schematic</button><button onClick={printWorkbook}>Print project PDF</button><label className="menu-file-control">Import JSON<input type="file" accept="application/json,.json" onChange={importProject} /></label>{!isReferenceSheet && <label className="menu-file-control">Import custom component<input aria-label="Import custom component" type="file" accept="application/json,.json" onChange={importCustomComponent} /></label>}{selectedComponent && isUserSymbolDefinition(selectedComponent.definitionId) && <><button onClick={exportCustomComponent}>Export custom component</button><button onClick={() => { try { setNotice(saveCustomComponentToBank(selectedComponent) ? "Component saved in My Components." : "The browser could not save the component bank."); } catch (error) { setNotice(error instanceof Error ? error.message : "The component could not be saved."); } }}>Save to My Components</button></>}</div></details>
         <details><summary>{t.edit}</summary><div className="menu-popover"><button onClick={undo} disabled={!history.undo.length}>{t.undo}</button><button onClick={redo} disabled={!history.redo.length}>{t.redo}</button></div></details>
 
         <details><summary>{t.view}</summary><div className="menu-popover view-menu-popover"><button aria-pressed={!componentPanelOpen && !rightPanelOpen && consoleCollapsed} onClick={() => {
@@ -2773,31 +2858,39 @@ export function App({ locale = "en", onLocale = () => undefined }: { locale?: Lo
       </ol>
       <form method="dialog"><button autoFocus>{t.close}</button></form>
     </dialog>}
-    {(authOpen || locked) && <section className={locked ? "auth-panel electro-auth-lock" : "auth-panel"} role={locked ? "dialog" : undefined} aria-modal={locked || undefined} aria-label="ElectroCAD account">
-      <div><strong>ElectroCAD account</strong><p>{locked ? guestState === "checking" ? "Checking guest access…" : guestState === "unavailable" ? "Could not verify guest access." : "Your four-minute guest trial has ended." : "Use your ElectroCAD password and a fresh email code."}</p></div>
-      {!locked && <button type="button" onClick={() => setAuthOpen(false)}>Close</button>}
-      {guestState === "unavailable" && <button type="button" onClick={() => setGuestRetry((n) => n + 1)}>Retry guest access</button>}
+    {ownedProjects&&<OwnedProjects closeLabel={a.close} title={ownedProjects.recovery?a.recovery:({en:"My browser projects",de:"Meine Browserprojekte",yo:"Àwọn iṣẹ́ aṣàwákiri mi",pcm:"My browser projects"})[locale]} entries={ownedProjects.entries} onOpen={id=>void openOwnedProject(id)} onClose={()=>setOwnedProjects(null)}/>}
+    {manualSave&&<ManualProjectSave project={manualSave.snapshot} locale={locale} owner={manualSave.owner?.email??({en:"Guest workspace",de:"Gast-Arbeitsbereich",yo:"Ibi iṣẹ́ àlejò",pcm:"Guest workspace"})[locale]} guest={!manualSave.owner} preferred={manualSave.preferred} isCurrent={manualSave.valid} onClose={()=>setManualSave(null)}
+      saveBrowser={async(candidate,valid)=>{if(!valid()||!manualSave.owner)throw Error("Account changed.");return ownedProjectStore(manualSave.owner.id,valid).save(candidate);}}
+      saveCloud={async(candidate,valid)=>{if(!valid()||!manualSave.owner)throw Error("Account changed.");const authority=await verifiedAccount();if(!valid()||!authority||authority.user.id!==manualSave.owner.id||authority.authority.sessionEpoch!==activeAuthority.current?.sessionEpoch)throw Error("Account session changed.");const saved=await saveCloudProject(manualSave.owner.id,candidate,cloudProjectId||undefined,valid,authority.authority.accessToken);if(!valid()||saved.document.id!==candidate.id||saved.document.name!==candidate.name)throw Error("Save unconfirmed.");const selection={userId:manualSave.owner.id,projectId:saved.id};setCloudSelection(selection);rememberCloudProjectSelection(window.localStorage,selection);return{durable:true};}}
+      onComplete={(candidate,_destination,durable)=>{if(!manualSave.valid()||manualSave.expiredGuest||latestProject.current!==manualSave.reference)return;latestProject.current=candidate;setProject(candidate);setDirty(!durable);setLastSaveConfirmed(durable);setBotEditsUnsaved(false);workspace.checkpoint(JSON.stringify(encodeProject(candidate)));if(candidate.id!==manualSave.snapshot.id)setCloudSelection(null);}}/>}
+    {(authOpen || locked) && <dialog ref={authDialog} className={locked ? "auth-panel electro-auth-lock" : "auth-panel"} aria-label={a.title} onCancel={event=>{if(locked)event.preventDefault();else dismissAccount();}}>
+      <div><strong>{a.title}</strong><p>{locked ? guestState === "checking" ? a.checking : guestState === "unavailable" ? a.unavailable : a.expired : a.intro}</p></div>
+      {!locked && <button type="button" onClick={dismissAccount}>{a.close}</button>}
+      {locked&&<div className="auth-actions"><label>{t.language}<select value={locale} onChange={event=>onLocale(event.target.value as Locale)}>{Object.entries(languages).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><button type="button" onClick={()=>setTheme(theme==="dark"?"light":"dark")}>{t.theme}</button><button type="button" onClick={()=>setHelpOpen(true)}>{t.help}</button></div>}
+      {guestState === "unavailable" && <button type="button" onClick={() => setGuestRetry((n) => n + 1)}>{a.retry}</button>}
       {(!authUser || anonymousSession) && <form className="auth-fields" onSubmit={(event) => {
         event.preventDefault();
         const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
         void authenticate(submitter?.value === "register" ? "register" : authMode === "register" && !codeSent ? "sign-in" : authMode);
       }}>
-        {codeSent ? <label>Email code<input value={emailCode} onChange={(event) => setEmailCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6,10}" maxLength={10} /></label> : <>
-          <label>Email<input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="username" required /></label>
-          <label>{authMode === "reset-password" ? "New password" : "Password"}<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === "reset-password" ? "new-password" : "current-password"} minLength={12} maxLength={256} required /></label>
+        {codeSent ? <label>{a.code}<input value={emailCode} onChange={(event) => setEmailCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6,10}" maxLength={10} /></label> : <>
+          <label>{a.email}<input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="username" required /></label>
+          <label>{authMode === "reset-password" ? a.newPassword : a.password}<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === "reset-password" ? "new-password" : "current-password"} minLength={12} maxLength={256} required /></label>
         </>}
         <div className="auth-actions">
-          <button disabled={authBusy}>{codeSent ? "Verify code" : authMode === "reset-password" ? "Send reset code" : "Sign in"}</button>
-          {!codeSent && authMode !== "reset-password" && <button value="register" disabled={authBusy}>Create account</button>}
+          <button disabled={authBusy}>{codeSent ? a.verify : authMode === "reset-password" ? a.sendReset : a.signIn}</button>
+          {!codeSent && authMode !== "reset-password" && <button value="register" disabled={authBusy}>{a.create}</button>}
           <button type="button" disabled={authBusy} onClick={() => {
+            workspace.cancelTransfer();guestConsent.current=null;setOfferGuestDraft(false);authRequestVersion.current++;
             setAuthMode(codeSent || authMode === "reset-password" ? "sign-in" : "reset-password");
             setCodeSent(false); setEmailCode(""); setAuthPassword(""); setAuthMessage("");
-          }}>{codeSent ? "Start again" : authMode === "reset-password" ? "Back to sign in" : "Forgot password?"}</button>
+          }}>{codeSent ? a.startAgain : authMode === "reset-password" ? a.back : a.forgot}</button>
         </div>
       </form>}
-      {authUser && !anonymousSession && <div className="auth-actions"><span>{authUser.email}</span><button onClick={() => void signOut().catch(() => setAuthMessage("Sign out failed."))}>Sign out</button></div>}
+      {authUser && !anonymousSession && <div className="auth-actions"><span>{authUser.email}</span><button onClick={() => void signOutAccount()}>{a.signOut}</button></div>}
+      {!authUser&&<><p>{a.guestWarning}</p>{!codeSent&&<label><input type="checkbox" checked={offerGuestDraft} onChange={event=>setOfferGuestDraft(event.target.checked)}/>{a.guestChoice}</label>}<button type="button" onClick={exportProject}>{a.guestExport}</button></>}
       {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
-    </section>}
+    </dialog>}
     </>
   );
 }
