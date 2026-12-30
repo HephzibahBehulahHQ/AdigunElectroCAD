@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "AdigunElectroCAD",
+  "short_name": "ElectroCAD",
+  "description": "Electrical design workspace with component libraries, schematic tools and simulation controls.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071323",
+  "theme_color": "#071323",
+  "icons": [
+    {
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
