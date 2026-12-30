@@ -23,7 +23,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node --test tests/product-account-worker.test.mjs tests/owner-reviewed-frontend-release.test.mjs tests/electrocad-account-release.test.mjs
+      - run: node --test tests/product-account-worker.test.mjs tests/owner-reviewed-frontend-release.test.mjs tests/electrocad-account-release.test.mjs tests/public-pwa-release.test.mjs
       - run: node scripts/product-release-gate.mjs --report
       - run: npm test
       - run: npm run build
